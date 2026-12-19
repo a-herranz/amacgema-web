@@ -8,7 +8,7 @@ actualiza sola en uno o dos minutos.
 
 Cada página de la web tiene un archivo con el mismo nombre dentro de la
 carpeta `pages/`. Para saber el nombre, mira la dirección de la página en
-el navegador: si es `.../amacgema-web/linfedema.html`, el archivo es
+el navegador: si termina en `/linfedema.html`, el archivo es
 `linfedema.html`.
 
 1. Entra en el proyecto en GitHub: https://github.com/a-herranz/amacgema-web

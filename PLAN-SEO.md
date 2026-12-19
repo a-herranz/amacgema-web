@@ -125,6 +125,9 @@ contar, una entrada breve con fotos:
       Mejor seis al año de verdad que una al mes de relleno.
 - [ ] **Las Jornadas, cada año en su página** con resumen, vídeo o fotos y
       ponentes: es el contenido que más enlaces y búsquedas atrae.
+      Hecho en parte (dic. 2026): la página de la Jornada de cáncer de mama
+      recoge las ediciones de 2004 a 2016 recuperadas de la web antigua, sin
+      número de edición hasta que la asociación confirme la numeración.
 - [ ] **Historias de socias** **(con permiso por escrito)**: el contenido más
       difícil de copiar y el que más confianza da.
 

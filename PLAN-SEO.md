@@ -88,7 +88,7 @@ entidad es real y reconocida.
 ### Enlaces (lo que más mueve el posicionamiento)
 
 Nunca comprar enlaces ni intercambiarlos en masa. Pedirlos donde ya hay
-relación **(asociación, con un correo modelo que se puede preparar)**:
+relación **(asociación; lista, correos modelo y datos para Wikidata en [ENLACES.md](ENLACES.md))**:
 
 | Quién | Qué pedir |
 |---|---|

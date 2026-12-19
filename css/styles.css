@@ -1023,6 +1023,25 @@ html[data-letra] .boton-letra {
   margin-top: 0.5rem;
 }
 
+/* Los cuatro servicios, debajo del botón: enlaces de texto en una fila */
+.cierre-apoyo-servicios {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.6rem;
+  list-style: none;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.cierre-apoyo-servicios a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Cuándo y dónde (portada): horario y sede al lado del mensaje, para que
    nadie llame un viernes por la tarde sin saber que no hay atención. */
 .hero-info {

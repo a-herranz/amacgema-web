@@ -46,7 +46,7 @@ Objetivo: que Google conozca la web y la asocie con la asociación.
       la indexación de la portada y de las diez páginas principales.
 - [ ] **Bing Webmaster Tools**: importar desde Search Console (cinco minutos;
       Bing alimenta también a otros buscadores y asistentes).
-- [ ] **Google Business Profile** **(asociación)**: categoría «Asociación
+- [ ] **Google Business Profile** **(asociación; no depende del dominio, se puede hacer ya: guía paso a paso en [GOOGLE-MAPS.md](GOOGLE-MAPS.md))**: categoría «Asociación
       benéfica» o «Grupo de apoyo»; dirección exacta («1º izquierda»),
       horario, teléfono, web, servicios, 10 fotos reales de la sede y del
       equipo. Verificación por carta o vídeo: puede tardar semanas, empezar ya.

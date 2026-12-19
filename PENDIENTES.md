@@ -201,7 +201,7 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
          publicar y pulsar «Verificar».
       4. En «Sitemaps», enviar `sitemap.xml`.
       Con dominio propio, repetir con la nueva dirección.
-- [ ] **Google Business Profile**: crear o reclamar la ficha de la sede
+- [ ] **Google Business Profile** (guía y datos listos en [GOOGLE-MAPS.md](GOOGLE-MAPS.md); se puede hacer ya): crear o reclamar la ficha de la sede
       (dirección, horario, teléfono, fotos) para aparecer en Maps al buscar
       «asociación cáncer de mama Zaragoza».
 - [ ] **Estadísticas de visitas (GoatCounter)**: preparadas y desactivadas

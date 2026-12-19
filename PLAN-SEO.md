@@ -1,0 +1,191 @@
+# Plan de SEO y posicionamiento a largo plazo (2027-2028)
+
+Objetivo: que una mujer de Aragón que acaba de recibir un diagnóstico, o su
+familia, encuentre AMAC-GEMA en Google y en Google Maps, confíe en lo que lee
+y llame o escriba. No se trata de tener muchas visitas, sino de que lleguen
+las personas a las que la asociación puede ayudar.
+
+Este plan empieza el día en que la web se publique en mujerycancer.org (ver
+[PUBLICAR-EN-DOMINIO.md](PUBLICAR-EN-DOMINIO.md)). Lo que es solo de la
+asociación está marcado con **(asociación)**.
+
+## Punto de partida (diciembre de 2026)
+
+- **Técnica, bien:** Lighthouse 98-100, canonical, sitemap con fechas,
+  datos estructurados (asociación, rutas, preguntas frecuentes, eventos),
+  títulos y descripciones revisados, redirecciones de la web antigua.
+- **Visibilidad, nula:** la web está en una dirección provisional, sin Search
+  Console, sin ficha de Google Maps y sin estadísticas. Google no la muestra.
+- **Activo principal sin usar:** mujerycancer.org, de 2004, con enlaces de
+  años (Ayuntamiento, prensa, otras asociaciones).
+- **Punto débil:** el contenido de salud no tiene revisión profesional, y
+  Google exige más a las webs de salud que a ninguna otra.
+
+## Las búsquedas que importan
+
+Tres tipos, por orden de importancia para la asociación:
+
+| Tipo | Ejemplos | Página que debe salir |
+|---|---|---|
+| **Local: busco ayuda** | asociación cáncer de mama Zaragoza · apoyo psicológico cáncer Zaragoza · fisioterapia linfedema Zaragoza · pelucas oncológicas Zaragoza · voluntarias hospital cáncer de mama | Portada, Qué hacemos, cada servicio, Contacto, ficha de Google Maps |
+| **Me acaban de diagnosticar** | qué hacer tras diagnóstico cáncer de mama · preguntas para el oncólogo · estadios cáncer de mama · ganglio centinela qué es | Primeros pasos, Diagnóstico, Tratamiento, Glosario |
+| **Información general** | síntomas cáncer de ovario · autoexploración mamaria · linfedema brazo · cáncer de endometrio sangrado | Páginas de Hablando de cáncer |
+
+Las de tipo general compiten con la AECC, la SEOM y los hospitales: no son
+la prioridad. Las locales sí se pueden ganar, y son las que traen socias.
+
+**Una página por búsqueda.** Si dos páginas compiten por lo mismo (por
+ejemplo, Diagnóstico y Cómo se diagnostica), Google duda entre ellas. Cada
+página nueva o cambio grande se comprueba contra esta tabla.
+
+## Fase 1 · Primer mes tras el cambio de dominio
+
+Objetivo: que Google conozca la web y la asocie con la asociación.
+
+- [ ] **Search Console**: propiedad de dominio, enviar `sitemap.xml`, pedir
+      la indexación de la portada y de las diez páginas principales.
+- [ ] **Bing Webmaster Tools**: importar desde Search Console (cinco minutos;
+      Bing alimenta también a otros buscadores y asistentes).
+- [ ] **Google Business Profile** **(asociación)**: categoría «Asociación
+      benéfica» o «Grupo de apoyo»; dirección exacta («1º izquierda»),
+      horario, teléfono, web, servicios, 10 fotos reales de la sede y del
+      equipo. Verificación por carta o vídeo: puede tardar semanas, empezar ya.
+- [ ] **Estadísticas (GoatCounter)** **(asociación crea la cuenta)**: ya
+      cuenta las llamadas, los correos y las descargas del folleto.
+- [ ] **Mismos datos en todas partes** **(asociación)**: nombre, dirección,
+      teléfono y web idénticos en la guía del Ayuntamiento (hoy dice «3º C»),
+      FECMA, Gobierno de Aragón, Facebook, Instagram y Google Maps.
+- [ ] **Vigilar la web antigua** en Search Console: el informe de páginas no
+      encontradas dirá qué direcciones antiguas siguen recibiendo visitas;
+      añadir regla en `WEB_ANTIGUA` a las que falten.
+
+## Fase 2 · Meses 1 a 3: confianza (lo que más pesa en salud)
+
+Google valora en las webs de salud quién escribe, quién revisa y si la
+entidad es real y reconocida.
+
+- [ ] **Revisión profesional** **(asociación)** de las páginas de Hablando de
+      cáncer, empezando por Primeros pasos, Diagnóstico, Tratamiento y
+      Linfedema. Al revisar cada una, poner `revision:` en su cabecera.
+- [ ] **«Revisado por» visible y en los datos para Google**: nombre, cargo y
+      fecha al final de cada página, y en sus datos estructurados
+      (`MedicalWebPage` con `reviewedBy` y `lastReviewed`). Técnico: preparar
+      ya la plantilla para que salga sola al rellenar `revision:`.
+- [ ] **Quitar el aviso de IA** de cada página en cuanto esté revisada.
+- [ ] **Página de equipo con nombre y cara** **(asociación, fotos y permisos)**:
+      psicooncóloga, fisioterapeuta, trabajadora social, junta. Datos
+      estructurados `Person` enlazados a la asociación.
+- [ ] **Actualizar lo antiguo**: Tratamiento sin inmunoterapia, factores de
+      riesgo revisados. Una página desfasada resta a toda la web.
+- [ ] **Wikidata**: crear la ficha de AMAC-GEMA (fundación, sede, web, redes)
+      y enlazarla desde los datos de la asociación (`sameAs`). Ayuda a que
+      Google la reconozca como entidad. Wikipedia solo si fuentes de prensa
+      independientes lo justifican, y escrita por alguien ajeno a la
+      asociación.
+
+## Fase 3 · Meses 3 a 12: autoridad local y contenido vivo
+
+### Enlaces (lo que más mueve el posicionamiento)
+
+Nunca comprar enlaces ni intercambiarlos en masa. Pedirlos donde ya hay
+relación **(asociación, con un correo modelo que se puede preparar)**:
+
+| Quién | Qué pedir |
+|---|---|
+| Ayuntamiento de Zaragoza | Guía de asociaciones, fichas de subvenciones, noticias de la ciudad |
+| Gobierno de Aragón | Cartera de servicios, Salud Informa, programa de detección precoz |
+| Hospitales (Miguel Servet, Clínico, Provincial) | Información para pacientes de las unidades de mama y ginecología |
+| FECMA, GEPAC, POP, Europa Donna | Listado de asociaciones miembro |
+| AECC Zaragoza, ASACO, asociaciones afines | Enlaces recíprocos en recursos |
+| Medios (Heraldo, COPE, Aragón TV, Aragón Digital, El Periódico de Aragón) | Que las noticias enlacen a la web; cada nota de prensa con el enlace |
+| Empresas colaboradoras (Martín Martín, Ruberte, Pedrola…) | Enlace en su web o en su memoria de responsabilidad social |
+| Universidad de Zaragoza | Prácticas de Trabajo Social y Psicología, proyectos |
+
+- [ ] **Página «Prensa»**: notas de prensa, fotos descargables, logo, datos de
+      contacto para medios y la cifra clave del año. Los periodistas enlazan
+      lo que les ponen fácil.
+
+### Calendario de contenido
+
+Fechas fijas en las que la gente busca y la prensa escribe. Para cada una,
+una cita en la Agenda (sale en Google como evento) y, si hay algo que
+contar, una entrada breve con fotos:
+
+| Fecha | Ocasión |
+|---|---|
+| 4 de febrero | Día Mundial contra el Cáncer |
+| 5 de febrero | Santa Águeda |
+| Mayo | Día Mundial del Cáncer de Ovario (8 de mayo) · Marcha por la Salud · Jornada de cáncer ginecológico |
+| Septiembre | Mes de concienciación del cáncer ginecológico |
+| Octubre | 19 de octubre, Día del Cáncer de Mama · Jornada Aragonesa de Cáncer de Mama |
+| Cada trimestre | Inicio de talleres y actividades |
+
+- [ ] **Sección «Actualidad»** (la web antigua tenía «Noticias» y fue lo más
+      visitado): entradas cortas con fecha, foto y enlace a la página que toque.
+      Mejor seis al año de verdad que una al mes de relleno.
+- [ ] **Las Jornadas, cada año en su página** con resumen, vídeo o fotos y
+      ponentes: es el contenido que más enlaces y búsquedas atrae.
+- [ ] **Historias de socias** **(con permiso por escrito)**: el contenido más
+      difícil de copiar y el que más confianza da.
+
+### Contenido nuevo que falta (respondiendo a búsquedas reales)
+
+Decidir con los datos de Search Console (qué buscan quienes ya llegan).
+Candidatas, por la experiencia de la asociación:
+- Imagen y cuidados durante el tratamiento: pelo, pelucas, piel, ropa y
+  bañadores adaptados, prótesis (la web antigua lo tenía).
+- Qué llevar al hospital el día de la operación.
+- Derechos laborales y trámites, paso a paso (con la trabajadora social).
+- Cáncer de mama en hombres (se busca mucho y casi nadie lo explica cerca).
+
+## Fase 4 · Año 2 en adelante
+
+- [ ] **Vídeo**: charlas de las Jornadas y explicaciones cortas de las
+      profesionales en YouTube, incrustadas en su página. Google muestra
+      vídeos en muchas búsquedas de salud.
+- [ ] **Guías descargables** (alimentación, linfedema, primeros pasos), con
+      su página HTML: el PDF solo no posiciona.
+- [ ] **Revisión anual del contenido médico** (cada página con su fecha de
+      última revisión) y de las cifras de la memoria.
+- [ ] **Auditoría técnica anual**: enlaces rotos, velocidad, accesibilidad,
+      datos estructurados (el flujo «Revisar calidad» ya mide lo técnico cada
+      mes).
+
+## Medir
+
+Revisión de **30 minutos al mes** (quien edite la web) y **una al trimestre**
+con la junta.
+
+| Qué | Dónde | Señal de que va bien |
+|---|---|---|
+| Búsquedas en que aparece la web y clics | Search Console | Suben las locales («… Zaragoza») |
+| Posición en las búsquedas locales de la tabla de arriba | Search Console | Primera página en 6-12 meses |
+| Llamadas, cómo llegar y visitas a la web desde Maps | Google Business Profile | Crecen cada trimestre |
+| Clics en «Llamar», correos y descargas del folleto | GoatCounter | Crecen |
+| Páginas no encontradas | Search Console | Cero, o con su redirección |
+| Lo que de verdad importa | Registro de la asociación | ¿Cómo nos conociste? en la acogida: anotar «por internet» |
+
+Expectativa realista: con el dominio antiguo y la ficha de Maps, las
+búsquedas con el nombre de la asociación en semanas; las locales de
+servicios, entre 3 y 12 meses; las de información general, solo algunas y a
+largo plazo.
+
+## Qué no hacer
+
+- Comprar enlaces, publicar en «directorios» de pago o en granjas de
+  artículos: Google castiga y en salud no se recupera fácil.
+- Contenido médico sin revisar, o textos para buscadores en vez de para
+  personas.
+- Cambiar direcciones de páginas sin añadir su redirección
+  (`REDIRECCIONES` en `build.py`).
+- Dos páginas para lo mismo.
+- Dejar caducar el dominio, o cambiar los datos de contacto en un sitio y no
+  en los demás.
+
+## Quién hace qué
+
+| Tarea | Quién |
+|---|---|
+| Datos, fotos, permisos, revisión médica, Google Maps, pedir enlaces | Asociación |
+| Search Console, estadísticas, datos estructurados, redirecciones, auditorías | Técnico |
+| Agenda, actualidad, revisión mensual | Persona de la asociación que edite la web (con [COMO-EDITAR.md](COMO-EDITAR.md)) |

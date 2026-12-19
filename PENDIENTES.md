@@ -146,6 +146,8 @@ cuestionario para la junta).
 
 ## Prioridad 3: técnica y visibilidad
 
+Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
+
 - [x] **Índice del buscador**: lo genera GitHub Actions en cada publicación.
 - [x] **Publicación con GitHub Actions** (fase 1 del plan, nov. 2026): activa.
       Solo se publica la web generada; el código y estos documentos ya no.

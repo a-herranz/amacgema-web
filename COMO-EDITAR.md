@@ -68,15 +68,20 @@ todas las versiones anteriores (botón «History» de cada archivo).
 
 ## 5. Cuando un profesional revise una página médica
 
-Las páginas marcadas como «Contenido elaborado con inteligencia artificial»
-necesitan una revisión profesional. Cuando una esté revisada:
+Todas las páginas de «Hablando de cáncer» necesitan una revisión
+profesional; las marcadas como «Contenido elaborado con inteligencia
+artificial», las primeras. Cuando una esté revisada:
 
-1. Edita la página y añade una línea en el bloque del principio, debajo de
-   `aviso: ia`, con quién la revisó y cuándo. Por ejemplo:
+1. Edita la página y añade una línea en el bloque del principio (debajo de
+   `nav:`) con quién la revisó, su cargo y cuándo. Por ejemplo:
 
    ```
-   revision: Dra. Nombre Apellido, oncóloga · marzo de 2027
+   revision: Dra. Nombre Apellido, oncóloga del Hospital Miguel Servet · 2027-03
    ```
+
+   La fecha puede ir como `2027-03` o `marzo de 2027`. Al publicar, la página
+   muestra al final «Revisado por…» con la fecha, y el aviso grande de
+   inteligencia artificial desaparece (queda mencionado en esa misma línea).
 
 2. Anota la revisión en el registro del final de `PENDIENTES.md`.
 

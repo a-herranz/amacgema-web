@@ -67,7 +67,7 @@ entidad es real y reconocida.
 - [ ] **Revisión profesional** **(asociación)** de las páginas de Hablando de
       cáncer, empezando por Primeros pasos, Diagnóstico, Tratamiento y
       Linfedema. Al revisar cada una, poner `revision:` en su cabecera.
-- [ ] **«Revisado por» visible y en los datos para Google**: nombre, cargo y
+- [x] **«Revisado por» visible y en los datos para Google** (preparado en dic. 2026; sale solo al poner `revision:`): nombre, cargo y
       fecha al final de cada página, y en sus datos estructurados
       (`MedicalWebPage` con `reviewedBy` y `lastReviewed`). Técnico: preparar
       ya la plantilla para que salga sola al rellenar `revision:`.
@@ -101,7 +101,7 @@ relación **(asociación, con un correo modelo que se puede preparar)**:
 | Empresas colaboradoras (Martín Martín, Ruberte, Pedrola…) | Enlace en su web o en su memoria de responsabilidad social |
 | Universidad de Zaragoza | Prácticas de Trabajo Social y Psicología, proyectos |
 
-- [ ] **Página «Prensa»**: notas de prensa, fotos descargables, logo, datos de
+- [x] **Página «Prensa»** (dic. 2026, [prensa.html](pages/prensa.html); faltan las notas de prensa): notas de prensa, fotos descargables, logo, datos de
       contacto para medios y la cifra clave del año. Los periodistas enlazan
       lo que les ponen fácil.
 

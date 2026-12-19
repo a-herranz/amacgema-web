@@ -34,6 +34,20 @@ Hola:
 
 Un saludo.
 
+[prensa]
+asunto: Consulta de un medio de comunicación
+
+Hola:
+
+Escribo desde [medio] para [entrevista, reportaje, información…] sobre [tema].
+
+Nombre:
+Medio:
+Teléfono:
+Fecha límite:
+
+Un saludo.
+
 # ---------- Cómo ayudar ----------
 
 [hazte-socia]

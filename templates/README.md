@@ -131,9 +131,16 @@ nav: contacto.html
   contenido elaborado con inteligencia artificial
   (`templates/aviso-ia.html`). Toda página redactada con IA debe llevarlo y
   figurar en el registro de revisión de `PENDIENTES.md`.
-- `revision` (opcional, junto con `aviso: ia`) → quién revisó la página y
-  cuándo, por ejemplo `revision: Dra. Nombre Apellido, oncóloga · marzo de 2027`.
-  Sin esta línea, el aviso dice «Pendiente de revisión por un profesional».
+- `revision` (opcional) → quién revisó la página, su cargo y cuándo:
+  `revision: Dra. Nombre Apellido, oncóloga · 2027-03` (o `· marzo de 2027`).
+  En Hablando de cáncer, el build pone al final de la página «Revisado
+  por…» con la fecha, quita el aviso grande de IA (lo menciona en esa línea)
+  y los avisos de IA de los recuadros, y lo añade a los datos para Google
+  (`MedicalWebPage` con `reviewedBy` y `lastReviewed`). Todas las páginas
+  de salud llevan `MedicalWebPage`, revisadas o no (`SIN_PAGINA_MEDICA` =
+  las portadas de sección); el build avisa de cuántas siguen sin revisar.
+  Fuera de Hablando de cáncer, con `aviso: ia`, solo cambia el texto del
+  aviso a «Revisado por…».
 
 ### La sección "Qué hacemos" gira en torno a 2 frentes
 

@@ -181,10 +181,15 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
 - [ ] **Enlaces hacia la web**: pedir a FECMA, el Ayuntamiento, los hospitales
       y los medios que han entrevistado a la asociación (COPE, Aragón
       Digital, Aragón TV, Heraldo) que enlacen a la web nueva.
-- [ ] **«Revisado por» en el contenido de salud**: cuando un profesional
-      revise una página (registro de abajo), poner `revision:` en su
-      cabecera para que muestre quién y cuándo. Google es especialmente
-      exigente con las páginas de salud.
+- [ ] **«Revisado por» en el contenido de salud**: preparado (dic. 2026).
+      Cuando un profesional revise una página (registro de abajo), poner
+      `revision:` en su cabecera: la página muestra quién y cuándo, y Google
+      lo recibe en sus datos. Falta lo principal: que alguien revise
+      (22 páginas de Hablando de cáncer, ninguna revisada aún).
+- [x] **Página «Prensa»** (dic. 2026): contacto para medios, datos clave,
+      fechas, logo descargable y apariciones en medios. Falta que la
+      asociación confirme a la portavoz y, cuando las haya, añadir notas
+      de prensa.
 - [ ] **Dominio propio** (por ejemplo amacgema.org): comprarlo, cambiar
       `SITE_URL` en [scripts/build.py](scripts/build.py) (el build crea el
       archivo CNAME solo) y configurar el dominio en GitHub Pages.
@@ -265,8 +270,9 @@ registrada aquí.
 1. Rellena su fila: quién la revisó, la fecha y qué se cambió.
 2. Añade a los metadatos de la página una línea con quien la revisó y cuándo,
    por ejemplo `revision: Dra. Nombre Apellido, oncóloga · marzo de 2027`.
-   El aviso de la página pasará de «Pendiente de revisión por un
-   profesional» a «Revisado por Dra. Nombre Apellido, oncóloga · marzo de 2027».
+   El aviso grande desaparece y al final de la página aparece «Texto
+   elaborado con ayuda de inteligencia artificial y revisado por Dra. Nombre
+   Apellido, oncóloga · Última revisión: marzo de 2027».
 3. Vuelve a generar la web con `python scripts/build.py`.
 
 El aviso de que el contenido se elaboró con IA se mantiene siempre, también

@@ -88,6 +88,71 @@ CIERRE_FILES = {
 AVISO_IA_FILE = "templates/aviso-ia.html"
 
 
+def leer_revision(texto):
+    """«Dra. Ana López, oncóloga · 2027-03» → (quién, cargo, fecha ISO, fecha
+    legible). La fecha puede ir como 2027-03, 2027-03-15 o «marzo de 2027»;
+    sin fecha, o con una que no se entiende, la fecha ISO queda vacía."""
+    quien, _, cuando = texto.partition("·")
+    quien, cuando = quien.strip(), cuando.strip()
+    nombre, _, cargo = quien.partition(",")
+    iso, legible = "", cuando
+    m = re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", cuando)
+    if m:
+        iso = cuando
+        legible = "%s de %s" % (MESES[int(m.group(2)) - 1], m.group(1))
+    else:
+        m = re.fullmatch(r"([a-záéíóú]+) de (\d{4})", cuando.lower())
+        if m and m.group(1) in MESES:
+            iso = "%s-%02d" % (m.group(2), MESES.index(m.group(1)) + 1)
+    return nombre.strip(), cargo.strip(), iso, legible
+
+
+# Al final de cada página de Hablando de cáncer revisada por un profesional:
+# quién la revisó y cuándo. Lo pone el build a partir de «revision:».
+# Páginas de Hablando de cáncer que solo reparten a otras (no llevan los
+# datos de página de salud ni cuentan como pendientes de revisión)
+SIN_PAGINA_MEDICA = {"hablando-de-cancer.html", "aspectos-generales.html",
+                     "cancer-de-mama.html", "cancer-ginecologico.html", "glosario.html"}
+NOTA_IA_RECUADRO = ('<p class="nota">Resumen elaborado con inteligencia artificial a partir '
+                    'de esta página, pendiente de revisión profesional.</p>')
+
+
+def nota_revision(revision, con_ia):
+    nombre, cargo, _, fecha = leer_revision(revision)
+    esc = html.escape
+    quien = "<strong>%s</strong>%s" % (esc(nombre), ", " + esc(cargo) if cargo else "")
+    return ('\n<aside class="revision-medica contenedor" aria-label="Revisión profesional">\n'
+            '  <p>%s %s%s.</p>\n</aside>\n'
+            % ("Texto elaborado con ayuda de inteligencia artificial y revisado por" if con_ia
+               else "Revisado por", quien,
+               " · Última revisión: %s" % esc(fecha) if fecha else ""))
+
+
+def pagina_medica(meta, fname, titulos, page_path):
+    """MedicalWebPage: para Google, una página de información de salud, para
+    pacientes, de una asociación; con quién la revisó y cuándo, si consta."""
+    carpeta = os.path.normpath(page_path).split(os.sep)
+    tema = ("Cáncer de mama" if "cancer-de-mama" in carpeta
+            else "Cáncer ginecológico" if "cancer-ginecologico" in carpeta
+            else "Cáncer")
+    datos = {"@context": "https://schema.org", "@type": "MedicalWebPage",
+             "name": titulos.get(fname, ""), "url": SITE_URL + fname,
+             "inLanguage": "es",
+             "about": {"@type": "MedicalCondition", "name": tema},
+             "medicalAudience": {"@type": "MedicalAudience", "audienceType": "Patient"},
+             "publisher": {"@type": "NGO", "name": "AMAC-GEMA", "url": SITE_URL},
+             "dateModified": fecha_modificacion(page_path)}
+    if meta.get("revision"):
+        nombre, cargo, iso, _ = leer_revision(meta["revision"])
+        persona = {"@type": "Person", "name": nombre}
+        if cargo:
+            persona["jobTitle"] = cargo
+        datos["reviewedBy"] = persona
+        if iso:
+            datos["lastReviewed"] = iso
+    return json_ld(datos)
+
+
 def aviso_ia(plantilla, revision, en_hablando):
     if revision:
         estado = "Revisado por %s." % revision
@@ -1362,6 +1427,7 @@ def build():
 
     built = []
     sin_revisar = []
+    sin_revision_medica = []
 
     for page_path in page_paths:
         fname = os.path.basename(page_path)
@@ -1395,8 +1461,24 @@ def build():
             content = poner_boton_imprimir(content, tiempo)
         content += anterior_siguiente(fname, titulos)
 
-        if meta.get("aviso") == "ia":
-            content = aviso_ia(aviso_ia_tpl, meta.get("revision", ""), en_hablando) + content
+        revision = meta.get("revision", "")
+        con_ia = meta.get("aviso") == "ia"
+        # Revisada: el aviso grande de IA desaparece y la revisión (con la
+        # mención a la IA, si la hubo) va al final de la página
+        if con_ia and not (en_hablando and revision):
+            content = aviso_ia(aviso_ia_tpl, revision, en_hablando) + content
+        if en_hablando and revision:
+            # Pegada al contenido: antes de «Anterior / Siguiente», si lo hay
+            nota = nota_revision(revision, con_ia)
+            content = content.replace(NOTA_IA_RECUADRO, "")
+            if '<nav class="anterior-siguiente"' in content:
+                content = content.replace('\n<nav class="anterior-siguiente"',
+                                          nota + '<nav class="anterior-siguiente"', 1)
+            else:
+                content += nota
+        medica = en_hablando and fname not in SIN_PAGINA_MEDICA
+        if medica and not revision:
+            sin_revision_medica.append(fname)
 
         cierre_html = ""
         cierre_key = meta.get("cierre", "")
@@ -1428,7 +1510,8 @@ def build():
                      + ("" if fname in sin_indexar or fname == "404.html"
                         else migas(fname, meta, subnav_templates.get(subnav_key), titulos))
                      + (preguntas_estructuradas(content) if fname == "preguntas-frecuentes.html" else "")
-                     + (eventos_estructurados(citas_futuras) if fname == "agenda.html" else ""))
+                     + (eventos_estructurados(citas_futuras) if fname == "agenda.html" else "")
+                     + (pagina_medica(meta, fname, titulos, page_path) if medica else ""))
             .replace("{{CABECERA_EXTRA}}", cabecera_extra())
             .replace("{{TEXTO_ANALITICA}}", TEXTO_ANALITICA[bool(GOATCOUNTER)])
             .replace("{{PROVEEDOR_ESTADISTICAS}}",
@@ -1468,6 +1551,9 @@ def build():
     if sin_revisar:
         avisar("contenido elaborado con IA sin revisión profesional en: "
                + ", ".join(sorted(sin_revisar)) + " (ver PENDIENTES.md)")
+    if sin_revision_medica:
+        avisar("%d páginas de Hablando de cáncer sin «revision:» (nadie ha "
+               "revisado su contenido médico)" % len(sin_revision_medica))
 
     escribir_sitemap(built, sin_indexar, seen)
     escribir_cname()

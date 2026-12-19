@@ -8,15 +8,15 @@ repositorio**: la genera `scripts/build.py` en la carpeta `publicar/` (que
 git ignora) y GitHub Actions la publica en cada push a `main`. Se genera a
 partir de:
 
-- `templates/layout.html` — el esqueleto común de toda página (doctype,
+- `templates/layout.html` · el esqueleto común de toda página (doctype,
   `<head>`, body, orden de navbar/subnav/contenido/footer).
-- `templates/navbar.html` — el menú principal, igual en todas las páginas.
-- `templates/footer.html` — el pie de página, igual en todas las páginas.
-- `templates/subnav/*.html` — los submenús de sección: cada grupo de
+- `templates/navbar.html` · el menú principal, igual en todas las páginas.
+- `templates/footer.html` · el pie de página, igual en todas las páginas.
+- `templates/subnav/*.html` · los submenús de sección: cada grupo de
   páginas con un índice y subpáginas (Quiénes somos, Qué hacemos, Ayuda
-  profesional, Ayuda testimonial, Educación y divulgación, Solidaridad e
+  profesional, Ayuda testimonial, Charlas, jornadas y campañas, Solidaridad e
   investigación, Cómo ayudar, y los 3 de "Hablando de cáncer") tiene el suyo.
-- `pages/**/*.html` — el contenido propio de cada página (lo que va dentro
+- `pages/**/*.html` · el contenido propio de cada página (lo que va dentro
   de `<main>`), organizado en subcarpetas por sección.
 
 Importante: las subcarpetas de `pages/` son solo organización interna del
@@ -101,7 +101,7 @@ así que una página borrada o renombrada en `pages/` desaparece sola.
 ## Para cambiar el contenido de una página
 
 Busca el archivo en `pages/` (mismo nombre que la página final, en la
-subcarpeta de su sección — usa el mapa de arriba). El archivo empieza con
+subcarpeta de su sección · usa el mapa de arriba). El archivo empieza con
 un bloque de metadatos:
 
 ```
@@ -149,7 +149,7 @@ trabajo, y ningún grupo de páginas queda fuera de esa estructura:
 
 - **Atención a las mujeres y sus familias** → Ayuda profesional, Ayuda
   testimonial, Actividades guiadas.
-- **Sensibilización** → Educación y divulgación (que incluye los
+- **Sensibilización** → Charlas, jornadas y campañas (que incluye los
   proyectos de divulgación: Contigo, las Jornadas, Yo me muevo por…, El
   espacio del cuerpo) y Solidaridad e investigación (que incluye la
   Marcha por la Salud).
@@ -186,7 +186,7 @@ Después de editar, haz commit y push (o genera en local para verlo antes).
 - **Etiquetas para compartir** (WhatsApp, Facebook): título, descripción e
   imagen. La portada usa `img/compartir.jpg` (el logo); cada una de las
   demás páginas, una imagen que el build dibuja con Pillow en
-  `publicar/img/compartir/` con su sección (la `sobrelinea`), su título y
+  `publicar/img/compartir/` con el nombre de la asociación, su título y
   el logo. Usan la dirección pública definida en `SITE_URL`, al principio
   de `build.py`; si la web pasa a un dominio propio, cambia solo esa línea.
 - **Botón «Imprimir esta página»**: en las páginas de Hablando de cáncer

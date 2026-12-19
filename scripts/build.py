@@ -748,10 +748,10 @@ def imagen_compartir(fname, titulo, content, tema=""):
     # El arco de la «M» del logo, grande y suave, asomando por la derecha
     draw.arc((890, 200, 1370, 680), 180, 360, fill=c["arco"], width=64)
 
-    m = re.search(r'<p class="sobrelinea">(.*?)</p>', content, re.S)
-    sobrelinea = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else "AMAC-GEMA"
+    # Arriba, el nombre de la asociación (las páginas ya no llevan
+    # antetítulo: lo quitó la auditoría antislop de diciembre de 2026).
     fuente = ImageFont.truetype("fonts/poppins-600-latin.woff2", 26)
-    draw.text((margen, 90), sobrelinea.upper(), font=fuente, fill=c["sobrelinea"])
+    draw.text((margen, 90), "AMAC-GEMA", font=fuente, fill=c["sobrelinea"])
 
     # El título, lo más grande posible sin pasar de tres líneas
     titulo = html.unescape(titulo.split(" | ")[0]).strip()

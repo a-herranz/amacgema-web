@@ -36,6 +36,8 @@ Algunos textos no están en una página sino en piezas comunes a todas:
 3. No toques el bloque del principio entre las dos líneas `---` salvo para
    cambiar el título (`title:`) o la descripción (`description:`) de la
    página.
+4. Si escribes un texto nuevo, léete antes la [guía de tono](GUIA-DE-TONO.md):
+   cómo hablamos en la web (de tú, cerca, sin palabras de folleto).
 
 ## 3. Guardar y publicar
 
@@ -89,3 +91,26 @@ artificial», las primeras. Cuando una esté revisada:
 
 Crear o borrar páginas, cambiar el diseño, los menús desplegables o
 cualquier cosa de las carpetas `css/`, `js/`, `scripts/` y `.github/`.
+
+## 7. Fotos de la sede, del equipo y de las actividades
+
+La web no tiene todavía ninguna foto real, y es lo que más la acerca a la
+gente. Las hace Alberto (diciembre de 2026). Reglas:
+
+- Solo fotos reales, con luz natural. Nunca de banco de imágenes ni
+  ilustraciones.
+- Nadie sale en una foto sin su **permiso por escrito**.
+- Cada foto, con una descripción corta para quien no puede verla («Sala de
+  fisioterapia de la sede, con la camilla y las ventanas a la plaza»).
+
+Dónde va cada una (colocarlas es tarea de la parte técnica; en la portada
+y en Contacto hay un comentario `FOTO` en el código que lo explica):
+
+| Foto | Página | Sitio |
+|---|---|---|
+| La sede o un café de los martes | Portada | Junto a «No estás sola», encima de «Cuándo y dónde» |
+| Una por servicio (consulta, sala de fisioterapia, una clase) | Portada | Dentro de cada tarjeta de «Cómo te ayudamos» |
+| El portal con la placa | Contacto | En «Cómo llegar», para reconocer el portal |
+| El equipo, con nombre y cargo | Equipo y organización | Bloque «Quiénes te atienden», ya preparado |
+| Las salas | Contacto | Apartado «La sede», ya preparado y oculto |
+| Charlas de «Contigo», Marcha, Jornadas | Su página de proyecto | Arriba, junto al texto |

@@ -597,6 +597,14 @@ html[data-letra="muy-grande"] .cabecera {
   font-size: 1.2rem;
 }
 
+/* En escritorio, las dos aes y la palabra «Letra» (solo las aes no se
+   entendían); en el menú de móvil, el texto completo con el tamaño. */
+.boton-letra-corto {
+  margin-left: 0.35rem;
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
 /* En escritorio, solo el icono; en el menú de móvil, también el texto */
 .nav-letra-texto {
   position: absolute;
@@ -756,25 +764,25 @@ html[data-letra] .boton-letra {
   font-weight: 600;
   font-size: 0.92rem;
   color: var(--color-texto);
-  padding: 0.55rem 1.2rem;
-  border-radius: var(--radio-pill);
-  background-color: var(--color-blanco);
-  border: 1px solid var(--color-borde);
-  transition: background-color var(--transicion), color var(--transicion), border-color var(--transicion);
+  /* Las páginas hermanas, como pestañas de texto: la actual, subrayada
+     en grueso. Antes eran pastillas iguales a la ruta y no se distinguía
+     dónde estás de adónde puedes ir (auditoría antislop, punto 14). */
+  padding: 0.55rem 0.15rem 0.4rem;
+  margin: 0 0.4rem;
+  border-bottom: 3px solid transparent;
+  transition: color var(--transicion), border-color var(--transicion);
 }
 
 .subnav a:hover,
 .subnav a:focus {
-  background-color: var(--color-primario-claro);
-  border-color: var(--color-primario-claro);
+  border-bottom-color: var(--color-primario);
   color: var(--color-texto);
   text-decoration: none;
 }
 
 .subnav a[aria-current="page"] {
-  background-color: var(--color-accion);
-  border-color: var(--color-accion);
-  color: var(--color-blanco);
+  border-bottom-color: var(--color-accion);
+  color: var(--color-accion);
 }
 
 /* Niveles de ruta del subnav: en todas las secciones, el subnav muestra el
@@ -791,6 +799,7 @@ html[data-letra] .boton-letra {
 .subnav li.subnav-nivel a {
   background: none;
   border: none;
+  margin: 0;
   padding: 0.55rem 0;
   color: var(--color-acento);
   font-weight: 700;
@@ -985,9 +994,7 @@ html[data-letra] .boton-letra {
   font-family: var(--fuente-titulos);
   font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
   margin-bottom: 0.1rem;
-  text-transform: uppercase;
 }
 
 /* --- Hero de portada, con imagen al lado --- */
@@ -1091,9 +1098,7 @@ html[data-letra] .boton-letra {
 .boton-primario {
   background-color: var(--color-accion);
   color: var(--color-blanco);
-  box-shadow: var(--sombra-suave);
 }
-
 .boton-primario:hover,
 .boton-primario:focus {
   background-color: var(--color-acento);
@@ -1142,15 +1147,11 @@ html[data-letra] .boton-letra {
   background-color: var(--color-blanco);
   border-radius: var(--radio-borde);
   padding: 2rem;
-  box-shadow: var(--sombra-suave);
-  border-top: 4px solid var(--color-secundario);
-  transition: transform var(--transicion);
+  border: 1px solid var(--color-borde);
 }
-
 .tarjeta:hover {
-  transform: translateY(-4px);
+  border-color: var(--color-secundario);
 }
-
 .tarjeta-enlace {
   color: var(--color-texto);
   display: block;
@@ -1163,23 +1164,6 @@ html[data-letra] .boton-letra {
   text-decoration: none;
 }
 
-/* Icono de línea de cada servicio ({{ICONO:...}}, templates/iconos/) */
-.icono-tarjeta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: 1rem;
-  border-radius: 50%;
-  background-color: var(--color-primario-claro);
-  color: var(--color-acento);
-}
-
-.icono-tarjeta .icono {
-  width: 1.75rem;
-  height: 1.75rem;
-}
 
 .tarjeta-enlace > span {
   color: var(--color-acento);
@@ -1229,9 +1213,7 @@ html[data-letra] .boton-letra {
   max-width: 100%;
   object-fit: contain;
   border-radius: 4px;
-  box-shadow: var(--sombra-suave);
 }
-
 /* Aviso cuando un enlace de correo no abre nada (lo crea js/script.js) */
 .aviso-correo {
   position: fixed;
@@ -1288,8 +1270,6 @@ html[data-letra] .boton-letra {
   color: var(--color-secundario-oscuro);
   font-family: var(--fuente-titulos);
   font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 /* Sellos de reconocimiento bajo el título (Quiénes somos): pastillas
@@ -1330,12 +1310,10 @@ html[data-letra] .boton-letra {
 
 .cifras li {
   background: var(--color-blanco);
-  border-top: 4px solid var(--color-primario);
   border-radius: var(--radio-borde);
-  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--color-borde);
   padding: 1.4rem 1rem;
 }
-
 .cifra-numero {
   display: block;
   color: var(--color-acento);
@@ -1407,19 +1385,15 @@ html[data-letra] .boton-letra {
   font-family: var(--fuente-titulos);
   font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
   margin-bottom: 0.4rem;
-  text-transform: uppercase;
 }
 
 .bloque-destacado {
   background: var(--color-blanco);
-  border-left: 4px solid var(--color-secundario);
-  border-radius: 0 var(--radio-borde) var(--radio-borde) 0;
-  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
   padding: 2rem;
 }
-
 /* El botón de cierre de un bloque-destacado no necesita un <div
    style="margin-top:..."> envolviéndolo: ya lleva su propio espacio. */
 .bloque-destacado .boton {
@@ -1617,11 +1591,9 @@ html[data-letra] .boton-letra {
   background-color: var(--color-blanco);
   border-left: 4px solid var(--color-primario);
   border-radius: 0 var(--radio-chico) var(--radio-chico) 0;
-  box-shadow: var(--sombra-suave);
   padding: 1.1rem 1.4rem;
   margin-bottom: 1rem;
 }
-
 .cita-cuando {
   color: var(--color-secundario-oscuro);
   font-family: var(--fuente-titulos);
@@ -1676,9 +1648,7 @@ html[data-letra] .boton-letra {
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: var(--radio-chico);
-  box-shadow: var(--sombra-suave);
 }
-
 .galeria-foto img {
   width: 100%;
   height: 100%;
@@ -1863,8 +1833,6 @@ html[data-letra] .boton-letra {
   font-family: var(--fuente-titulos);
   font-size: 8.5pt;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .panel-numero {
@@ -2139,12 +2107,10 @@ html[data-letra] .boton-letra {
 
 .preguntas details {
   background-color: var(--color-blanco);
-  border-left: 4px solid var(--color-primario);
-  border-radius: 0 var(--radio-chico) var(--radio-chico) 0;
-  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-chico);
   margin-bottom: 0.8rem;
 }
-
 .preguntas summary {
   cursor: pointer;
   color: var(--color-acento);
@@ -2168,41 +2134,43 @@ html[data-letra] .boton-letra {
   padding: 0.9rem 1.2rem 1.1rem;
 }
 
-/* Deliberadamente distintas de .tarjeta: menos opciones, más grandes y un
-   único acento de color, para no añadir carga de decisión a quien acaba de
-   llegar y puede estar angustiada. */
+/* «¿Qué necesitas ahora mismo?»: una pregunta y tres respuestas, sin
+   cajas. Cada respuesta es una columna con una línea arriba que se
+   colorea al pasar por encima. Pocas opciones y grandes, para no añadir
+   carga de decisión a quien acaba de llegar y puede estar angustiada. */
 .opciones-ahora {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
+  gap: 1.5rem 2.5rem;
 }
 
 .opcion-ahora {
   display: block;
-  background-color: var(--color-blanco);
-  border-radius: var(--radio-borde);
-  border-top: 5px solid var(--color-primario);
-  padding: 2.2rem 1.8rem;
+  border-top: 3px solid var(--color-borde);
+  padding: 1.4rem 0 0.4rem;
   color: var(--color-texto);
-  box-shadow: var(--sombra-suave);
-  transition: transform var(--transicion), box-shadow var(--transicion);
+  transition: border-color var(--transicion);
 }
 
 .opcion-ahora:hover,
 .opcion-ahora:focus-visible {
-  transform: translateY(-4px);
-  box-shadow: var(--sombra-elevada);
+  border-top-color: var(--color-accion);
   text-decoration: none;
   color: var(--color-texto);
 }
 
 .opcion-ahora h3 {
-  font-size: 1.25rem;
+  font-size: 1.45rem;
   margin-bottom: 0.5rem;
 }
 
+.opcion-ahora:hover h3,
+.opcion-ahora:focus-visible h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
 .opcion-ahora p {
-  color: var(--color-texto-suave);
   margin-bottom: 0.8rem;
 }
 
@@ -2211,6 +2179,34 @@ html[data-letra] .boton-letra {
   font-family: var(--fuente-titulos);
   font-weight: 600;
   font-size: 0.95rem;
+}
+
+/* Quiénes somos, «Para qué estamos»: los tres objetivos como lista
+   numerada grande, no como tres tarjetas iguales. */
+.lista-proposito {
+  counter-reset: proposito;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista-proposito li {
+  counter-increment: proposito;
+  position: relative;
+  padding: 0 0 1.4rem 3.4rem;
+  font-size: 1.1rem;
+}
+
+.lista-proposito li::before {
+  content: counter(proposito);
+  position: absolute;
+  left: 0;
+  top: -0.2rem;
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--color-acento);
 }
 
 /* ==========================================================================
@@ -2301,8 +2297,6 @@ ol.lista-apoyo li::before {
   font-family: var(--fuente-titulos);
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   margin: 0 0 0.4rem;
 }
 
@@ -2584,10 +2578,6 @@ h2[id],
   line-height: calc(var(--arbol-codo) * 2);
 }
 
-.arbol-titulo::after {
-  content: "\00a0→";
-  font-weight: 600;
-}
 
 .arbol-desc {
   display: block;
@@ -2698,18 +2688,14 @@ h2[id],
   border-radius: var(--radio-pill);
   text-align: center;
   z-index: 2;
-  box-shadow: var(--sombra-suave);
   border: 3px solid var(--color-fondo-alt);
 }
-
 .cronologia-contenido {
   background-color: var(--color-blanco);
   border-radius: var(--radio-borde);
   padding: 1.6rem 1.8rem;
-  box-shadow: var(--sombra-suave);
-  border-top: 4px solid var(--color-secundario);
+  border: 1px solid var(--color-borde);
 }
-
 .cronologia-contenido h3 {
   margin-bottom: 0.5rem;
 }
@@ -2793,9 +2779,7 @@ img.foto-proyecto-grande {
   width: 100%;
   height: auto;
   border-radius: var(--radio-chico);
-  box-shadow: var(--sombra-suave);
 }
-
 .layout-jornada .columna-info {
   flex: 1.2;
   min-width: 300px;
@@ -2816,13 +2800,11 @@ img.foto-proyecto-grande {
 
 .bloque-info {
   background: var(--color-blanco);
-  border-left: 4px solid var(--color-primario);
+  border: 1px solid var(--color-borde);
   padding: 1rem 1.5rem;
   margin-bottom: 1.5rem;
-  border-radius: 0 var(--radio-chico) var(--radio-chico) 0;
-  box-shadow: var(--sombra-suave);
+  border-radius: var(--radio-chico);
 }
-
 /* --- Mapa y redes sociales (página de contacto) --- */
 /* Dirección + botones de Google Maps, encima del mapa de Contacto */
 .como-llegar {
@@ -2832,13 +2814,11 @@ img.foto-proyecto-grande {
   justify-content: space-between;
   gap: 1.2rem 2rem;
   background-color: var(--color-blanco);
-  border-left: 4px solid var(--color-primario);
-  border-radius: 0 var(--radio-borde) var(--radio-borde) 0;
-  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-borde);
   padding: 1.5rem 2rem;
   margin-bottom: 1.5rem;
 }
-
 .como-llegar-direccion {
   margin: 0;
   font-size: 1.1rem;
@@ -2854,10 +2834,8 @@ img.foto-proyecto-grande {
 .mapa-contenedor {
   border-radius: var(--radio-borde);
   overflow: hidden;
-  box-shadow: var(--sombra-suave);
   line-height: 0; /* evita el hueco extra bajo el iframe */
 }
-
 .mapa-contenedor iframe {
   border: 0;
 }
@@ -2924,18 +2902,14 @@ img.foto-proyecto-grande {
 .vias-contacto li {
   background-color: var(--color-blanco);
   border-radius: var(--radio-borde);
-  border-top: 4px solid var(--color-primario);
-  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--color-borde);
   padding: 2rem 1.5rem;
   text-align: center;
 }
-
 .via-contacto-etiqueta {
   font-family: var(--fuente-titulos);
   font-weight: 700;
   font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--color-secundario-oscuro);
   margin-bottom: 0.5rem;
 }
@@ -3010,9 +2984,7 @@ a.via-contacto-dato:focus-visible {
   font-family: var(--fuente-titulos);
   font-weight: 700;
   color: var(--color-blanco);
-  text-transform: uppercase;
   font-size: 0.85rem;
-  letter-spacing: 0.04em;
   margin-bottom: 0.7rem;
 }
 
@@ -3061,12 +3033,10 @@ a.via-contacto-dato:focus-visible {
 
 .guia-momento {
   background-color: var(--color-blanco);
-  border-top: 4px solid var(--color-primario);
   border-radius: var(--radio-borde);
-  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--color-borde);
   padding: 2rem;
 }
-
 .guia-botones {
   display: flex;
   flex-wrap: wrap;
@@ -3120,9 +3090,7 @@ a.via-contacto-dato:focus-visible {
   font-family: var(--fuente-titulos);
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
   margin: 0;
-  text-transform: uppercase;
 }
 
 .guia-sin-elegir {
@@ -3146,12 +3114,10 @@ a.via-contacto-dato:focus-visible {
 
 .guia:not(.guia-momento) .guia-panel {
   background-color: var(--color-blanco);
-  border-left: 4px solid var(--color-primario);
+  border: 1px solid var(--color-borde);
   border-radius: var(--radio-chico);
-  box-shadow: var(--sombra-suave);
   padding: 1.6rem 1.8rem !important;
 }
-
 .guia-panel-sub {
   color: var(--color-acento);
   font-family: var(--fuente-titulos);
@@ -3195,9 +3161,6 @@ a.via-contacto-dato:focus-visible {
   margin-bottom: 0.2rem;
 }
 
-.guia-enlace-titulo::after {
-  content: "\00a0→";
-}
 
 .guia-enlace-desc {
   display: block;
@@ -3233,12 +3196,10 @@ a.via-contacto-dato:focus-visible {
 
 .desplegable {
   background-color: var(--color-blanco);
-  border-left: 4px solid var(--color-primario);
-  border-radius: 0 var(--radio-chico) var(--radio-chico) 0;
-  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-chico);
   margin-bottom: 0.8rem;
 }
-
 .desplegable summary {
   display: flex;
   align-items: center;
@@ -3291,13 +3252,10 @@ a.via-contacto-dato:focus-visible {
 .lista-marcable {
   background-color: var(--color-blanco);
   border: 1px solid var(--color-borde);
-  border-top: 4px solid var(--color-primario);
   border-radius: var(--radio-borde);
-  box-shadow: var(--sombra-suave);
   margin-bottom: 2rem;
   padding: 1.4rem 1.8rem;
 }
-
 .lista-marcable-intro {
   margin-bottom: 0.6rem;
 }
@@ -3314,10 +3272,8 @@ a.via-contacto-dato:focus-visible {
   font-family: var(--fuente-titulos);
   font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
   margin-bottom: 0.3rem;
   padding: 0;
-  text-transform: uppercase;
 }
 
 .lista-marcable label {
@@ -3403,7 +3359,6 @@ a.via-contacto-dato:focus-visible {
   background-color: var(--color-blanco);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-chico);
-  box-shadow: var(--sombra-suave);
   color: var(--color-texto);
   padding: 0.9rem 1.2rem;
   text-decoration: none;
@@ -3429,8 +3384,6 @@ a.via-contacto-dato:focus-visible {
   font-family: var(--fuente-titulos);
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .paso-anterior .paso-etiqueta::before {
@@ -3471,9 +3424,6 @@ a.via-contacto-dato:focus-visible {
 }
 
 /* --- Quiénes somos: «Cómo lo hacemos» bajo los objetivos --- */
-.como-lo-hacemos {
-  margin-top: 2.5rem;
-}
 
 /* --- Historia: los primeros años de la cronología, plegados --- */
 .cronologia-antes {
@@ -3527,13 +3477,11 @@ a.via-contacto-dato:focus-visible {
 .paso {
   position: relative;
   background-color: var(--color-blanco);
-  border-left: 4px solid var(--color-primario);
+  border: 1px solid var(--color-borde);
   border-radius: var(--radio-chico);
-  box-shadow: var(--sombra-suave);
   margin-bottom: 1rem;
   padding: 1.3rem 1.5rem 1.3rem 4.6rem;
 }
-
 .paso::before {
   content: attr(data-numero);
   position: absolute;
@@ -3556,9 +3504,7 @@ a.via-contacto-dato:focus-visible {
   font-family: var(--fuente-titulos);
   font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
   margin: 0;
-  text-transform: uppercase;
 }
 
 .paso h3 {
@@ -3853,13 +3799,10 @@ a.via-contacto-dato:focus-visible {
 .mi-lista {
   background-color: var(--color-blanco);
   border: 1px solid var(--color-borde);
-  border-top: 4px solid var(--color-primario);
   border-radius: var(--radio-borde);
-  box-shadow: var(--sombra-suave);
   margin-bottom: 3rem;
   padding: 1.8rem 2rem;
 }
-
 .mi-lista-intro {
   margin-bottom: 1rem;
 }
@@ -3876,10 +3819,8 @@ a.via-contacto-dato:focus-visible {
   font-family: var(--fuente-titulos);
   font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
   margin-bottom: 0.4rem;
   padding: 0;
-  text-transform: uppercase;
 }
 
 /* Cada pregunta: casilla grande y toda la fila pulsable */
@@ -4016,11 +3957,9 @@ a.via-contacto-dato:focus-visible {
 
 .derecho {
   background-color: var(--color-fondo-alt);
-  border-left: 4px solid var(--color-primario);
   border-radius: var(--radio-chico);
   padding: 1.1rem 1.3rem;
 }
-
 .derecho h3 {
   font-size: 1.05rem;
   margin-bottom: 0.3rem;
@@ -4167,6 +4106,10 @@ a.via-contacto-dato:focus-visible {
     margin: 0;
     overflow: visible;
     clip: auto;
+  }
+
+  .boton-letra-corto {
+    display: none;
   }
 
   .nav-buscar-texto {
@@ -4371,7 +4314,7 @@ a.via-contacto-dato:focus-visible {
   }
 
   .opcion-ahora {
-    padding: 1.2rem 1.25rem;
+    padding: 1rem 0 0.2rem;
   }
 
   .opcion-ahora h3 {

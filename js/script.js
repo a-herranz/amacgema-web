@@ -246,7 +246,7 @@ document.addEventListener('DOMContentLoaded', function () {
       '<li><a href="ayuda-testimonial.html">Ayuda testimonial</a></li>' +
       '<li><a href="actividades-guiadas.html">Actividades guiadas</a></li>' +
       '<li class="submenu-frente">Sensibilización</li>' +
-      '<li><a href="sensibilizacion.html">Educación y divulgación</a></li>' +
+      '<li><a href="sensibilizacion.html">Charlas, jornadas y campañas</a></li>' +
       '<li><a href="investigacion.html">Solidaridad e investigación</a></li></ul>'
     );
     // Marca la parte de Qué hacemos en la que estás, también desde sus

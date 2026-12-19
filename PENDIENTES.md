@@ -4,6 +4,8 @@ Lista de lo que falta por hacer tras la revisión de la web (noviembre de 2026).
 Casi todo depende de datos o decisiones de la asociación; cuando estén, el
 cambio en la web es rápido.
 
+Todo texto nuevo sigue la [guía de tono](GUIA-DE-TONO.md).
+
 ## Prioridad 1: lo que hoy frena a la gente
 
 ### 1. Hacerse socia

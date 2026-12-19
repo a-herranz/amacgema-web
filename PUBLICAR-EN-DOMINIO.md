@@ -15,10 +15,13 @@ falta. Hoy falla, como es normal: el dominio sigue apuntando al WordPress.
       Arsys / Nicline; el DNS se gestiona en Interdominios. Si no se recupera
       el acceso a tiempo, pedir al menos que lo renueven.
 - [ ] **Recuperar el acceso** al panel de Interdominios (o de Arsys) con
-      permiso para cambiar el DNS. Ver el documento para la junta.
-- [ ] **Averiguar si alguien usa el correo** `@mujerycancer.org`. El dominio
-      tiene servidor de correo propio (`mail.mujerycancer.org`). El cambio no
-      lo toca, pero el alojamiento actual **no** se puede dar de baja.
+      permiso para cambiar el DNS. Lo está haciendo Alberto (dic. 2026).
+- [x] **Correo `@mujerycancer.org`**: nadie lo usa (confirmado en dic. 2026);
+      el correo oficial es amacgema@gmail.com. El dominio tiene servidor de
+      correo propio (`mail.mujerycancer.org`); el cambio no lo toca. Como no
+      se usa, el alojamiento actual se puede dar de baja después del cambio,
+      pero **nunca antes de renovar el dominio** ni sin comprobar que la
+      renovación del dominio no va en el mismo contrato.
 - [ ] **Copia del WordPress actual** desde su panel de Plesk (aunque solo
       tenga contenido de ejemplo).
 - [ ] **Datos legales** del aviso legal y la política de privacidad: con el
@@ -87,7 +90,6 @@ A mano, además:
 - [ ] Escanear el QR del folleto impreso nuevo: lleva a la dirección nueva.
 - [ ] Una dirección de la web antigua .php, por ejemplo
       `mujerycancer.org/noticia.php?ID=120`, acaba en la Agenda.
-- [ ] Mandar un correo a una dirección `@mujerycancer.org` (si se usa).
 
 ### Si algo falla
 

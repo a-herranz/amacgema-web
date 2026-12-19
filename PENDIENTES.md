@@ -174,7 +174,8 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
       Pages.
       Plan completo, paso a paso: [PUBLICAR-EN-DOMINIO.md](PUBLICAR-EN-DOMINIO.md).
 - [ ] **Mismos datos en toda internet**: la guía del Ayuntamiento dice
-      «Plaza del Pilar, 14, 3º C» y la web «1º izquierda». Pedir que se
+      «Plaza del Pilar, 14, 3º C»; la buena es «1º izquierda» (confirmado
+      en dic. 2026). Pedir que se
       actualicen nombre, dirección, teléfono y web en la guía del
       Ayuntamiento, FECMA, el Gobierno de Aragón (cartera de servicios),
       Facebook e Instagram (poner la web en la biografía).
@@ -187,9 +188,9 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
       lo recibe en sus datos. Falta lo principal: que alguien revise
       (22 páginas de Hablando de cáncer, ninguna revisada aún).
 - [x] **Página «Prensa»** (dic. 2026): contacto para medios, datos clave,
-      fechas, logo descargable y apariciones en medios. Falta que la
-      asociación confirme a la portavoz y, cuando las haya, añadir notas
-      de prensa.
+      fechas, logo descargable y apariciones en medios. Portavoz: la
+      presidenta (confirmado en dic. 2026). Falta añadir notas de prensa
+      cuando las haya.
 - [ ] **Dominio propio** (por ejemplo amacgema.org): comprarlo, cambiar
       `SITE_URL` en [scripts/build.py](scripts/build.py) (el build crea el
       archivo CNAME solo) y configurar el dominio en GitHub Pages.

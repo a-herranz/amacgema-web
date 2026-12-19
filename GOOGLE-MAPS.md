@@ -36,7 +36,7 @@ marcados con ⚠ (están en el cuestionario para la junta).
 | Categoría principal | `Organización sin ánimo de lucro` (si no sale, `Organización benéfica`) |
 | Categorías secundarias | `Grupo de apoyo` · `Asociación u organización` (elegir solo las que salgan en el desplegable y describan lo que se hace) |
 | ¿Recibes visitas en una ubicación? | Sí |
-| Dirección | Plaza del Pilar, 14, 1º izquierda, 50003 Zaragoza ⚠ (confirmar piso y puerta: la guía del Ayuntamiento aún dice «3º C», la sede antigua) |
+| Dirección | Plaza del Pilar, 14, 1º izquierda, 50003 Zaragoza (confirmado en dic. 2026; la guía del Ayuntamiento aún dice «3º C», la sede antigua, y hay que pedir que la corrijan) |
 | Zona de servicio | Provincia de Zaragoza, Provincia de Huesca, Provincia de Teruel |
 | Teléfono | 976 29 77 64 |
 | Sitio web | `https://a-herranz.github.io/amacgema-web/?utm_source=google-maps` (el día del cambio: `https://mujerycancer.org/?utm_source=google-maps`). El final `?utm_source=…` permite saber en las estadísticas cuánta gente llega desde Maps |
@@ -78,8 +78,8 @@ por mujeres».
 
 ## Fotos
 
-Las fichas con fotos reciben muchas más visitas y llamadas. Mínimo para
-empezar (fotos reales, con luz natural, sin personas que no hayan dado
+Las fichas con fotos reciben muchas más visitas y llamadas. Las hace
+Alberto (dic. 2026). Mínimo para empezar (fotos reales, con luz natural, sin personas que no hayan dado
 permiso por escrito):
 
 1. **Logo** (cuadrado): el de `img/amac-gema-logo.png`.
@@ -99,9 +99,9 @@ Google pedirá una de estas, según el caso:
 - **Vídeo** (lo más habitual ahora): un vídeo continuo, sin cortes, que
   muestre la calle y el portal con el número, la placa o el cartel de la
   asociación y el interior de la sede, y algo que pruebe que es vuestra
-  (abrir la puerta con la llave, un documento con el nombre). Si no hay placa
-  o cartel en el portal, conviene ponerlo antes: sin él la verificación suele
-  fallar.
+  (abrir la puerta con la llave, un documento con el nombre). Hay placa en
+  el portal (confirmado en dic. 2026): que salga bien en el vídeo. Lo graba
+  Alberto.
 - **Carta** con un código a la dirección de la sede (tarda unas dos semanas):
   avisar a quien recoja el correo.
 - Llamada o correo, si Google lo ofrece.

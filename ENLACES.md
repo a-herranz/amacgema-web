@@ -69,7 +69,7 @@ respuesta.
 >
 > [Dos o tres líneas con la noticia: qué, cuándo, dónde, cifra clave.]
 >
-> La portavoz es [nombre], [cargo], disponible para entrevistas en el
+> La portavoz es María José Rivas Rubio, presidenta de AMAC-GEMA, disponible para entrevistas en el
 > 976 297 764. Datos de la asociación, logo y fotos en
 > https://mujerycancer.org/prensa.html
 >

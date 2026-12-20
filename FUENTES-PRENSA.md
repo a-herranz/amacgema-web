@@ -102,11 +102,12 @@ Cómo usarlo:
 
 | Año | Fuente | Qué aporta | Usada en |
 |---|---|---|---|
-| | [IIS Aragón: una camiseta especial tras la cirugía](https://www.iisaragon.es/una-camiseta-especial-tras-la-cirugia-del-cancer-de-mama/) | Prenda para pacientes con drenajes (Jornadas de Humanización) | |
+| 2025 | [IIS Aragón: una camiseta especial tras la cirugía](https://www.iisaragon.es/una-camiseta-especial-tras-la-cirugia-del-cancer-de-mama/) | «Me voy a casa»: camiseta con bolsillos para drenajes, cirujanas del Servet con AECC y AMAC-GEMA; presentada el 10 de abril en la IV Jornada de Humanización | Sensibilización (la voz de las pacientes) |
 | 2026 | [Fundación Ibercaja: V Jornada de Humanización en Cáncer de Mama](https://www.fundacionibercaja.es/actividades/congresos-y-jornadas/v-jornada-aragonesa-de-humanizacion-en-cancer-de-mama-en-zaragoza-zaragoza/) | Organiza el IIS Aragón; AMAC-GEMA colabora | |
 | 2026 | [IIS Aragón: decisiones compartidas en cáncer de mama](https://www.iisaragon.es/personas-con-cancer-de-mama-familiares-y-profesionales-defienden-las-decisiones-compartidas-para-que-el-tratamiento-se-adapte-a-su-vida-y-no-al-reves/) | Jornada con pacientes y profesionales (también en [Infobae](https://www.infobae.com/america/agencias/2026/12/03/pacientes-y-profesionales-sanitarios-reivindican-la-toma-de-decisiones-compartidas-en-el-abordaje-del-cancer-de-mama/) e [IM Médico](https://www.immedicohospitalario.es/noticia/59263/la-calidad-de-vida-tambien-debe-orientar-las-decisiones-clinicas-en.html)) | |
-| 2024 | [AECC: folleto del Congreso de Aragón 2024](https://congresos.contraelcancer.es/aragon/wp-content/uploads/sites/3/2024/10/FOLLETO_Congreso-Aragon-2024-1.pdf) | Charla de la psicooncóloga de AMAC-GEMA | |
-| 2025 | [AECC: folleto del Congreso de Aragón 2025](https://congresos.contraelcancer.es/aragon/wp-content/uploads/sites/3/2025/10/FOLLETO_Congreso-Aragon-2025-3.pdf) | Programa del congreso | |
+| 2024 | [AECC: folleto del Congreso de Aragón 2024](https://congresos.contraelcancer.es/aragon/wp-content/uploads/sites/3/2024/10/FOLLETO_Congreso-Aragon-2024-1.pdf) | IX Congreso, 8 y 9 de noviembre: taller «La risa como reguladora emocional», de Cristina Garcés Ramón, psicóloga de AMAC-GEMA | Sensibilización (la voz de las pacientes) |
+| 2025 | [AECC: folleto del Congreso de Aragón 2025](https://congresos.contraelcancer.es/aragon/wp-content/uploads/sites/3/2025/10/FOLLETO_Congreso-Aragon-2025-3.pdf) | 14 y 15 de noviembre: taller «La risa y el humor, los "analgésicos" naturales de la vida», de Cristina Garcés, psicóloga de AMAC-GEMA | Sensibilización (la voz de las pacientes) |
+| 2017 | [Quirónsalud Zaragoza: «¿Ser madre después de un cáncer?»](https://www.quironsalud.com/zaragoza/es/comunicacion/actualidad/madre-despues-cancer-tema-central-sesion-informativa-quiron) | Sesión informativa de Quirónsalud y AMAC-GEMA el 20 de marzo de 2017 sobre cómo preservar la fertilidad, con un ginecólogo de oncología mamaria y el director de Reproducción Asistida | Sensibilización (la voz de las pacientes) |
 | | [Quirónsalud Zaragoza: «Un mes en rosa»](https://www.quironsalud.com/zaragoza-oncologia/es/proyectos/mes-rosa) | Actos de octubre con asociaciones | |
 | | [Quirónsalud: Jornada 360º en cáncer de mama](https://www.quironsalud.com/es/comunicacion/eventos/jornada-360-cancer-mama) | Jornada formativa | |
 
@@ -118,14 +119,10 @@ Cómo usarlo:
 | [Zaragoza, subvenciones: Prevención y atención biopsicosocial](https://www.zaragoza.es/ciudad/gestionmunicipal/ayudasysubvenciones/detalleSub_AyudasSubvenciones?id=7086) | Proyecto subvencionado |
 | [Zaragoza, subvenciones: Formación del voluntariado](https://www.zaragoza.es/ciudad/gestionmunicipal/ayudasysubvenciones/detalleSub_AyudasSubvenciones?id=24213) | Varias convocatorias (también id 6630, 12945, 18938, 26350, 34698, 37547) |
 | [Zaragoza, subvenciones: Acción Social y Familia 2023](https://www.zaragoza.es/ciudad/gestionmunicipal/ayudasysubvenciones/detalleSub_AyudasSubvenciones?id=38251) | Convocatoria 2023 |
+| [Casa de la Mujer de Zaragoza: Guía de colectivos de mujeres (PDF, 2011)](https://www.zaragoza.es/contenidos/sectores/mujer/guiamujeres.pdf) | Ficha de la asociación: Plaza del Pilar 14, 3.º C, teléfono 976 29 77 64, amacgema@gmail.com, www.mujerycancer.org (la misma dirección del registro municipal) |
 
 ## Pendientes de revisar
 
-Aparecieron en búsquedas, pero no se ha comprobado qué dicen de AMAC-GEMA:
-- [Redacción Médica: Aragón visibiliza la labor de sus investigadores (2019)](https://www.redaccionmedica.com/autonomias/20190302/aragon-visibiliza-la-labor-de-sus-investigadores-en-el-ambito-oncologico/118290_0.amp.html)
-- [Quirónsalud: «Madre después del cáncer», sesión informativa](https://www.quironsalud.com/zaragoza/es/comunicacion/actualidad/madre-despues-cancer-tema-central-sesion-informativa-quiron)
-- [Quirónsalud: el acompañamiento a pacientes oncológicos](https://www.quironsalud.com/zaragoza/es/comunicacion/contenidos-salud/acompanamiento-pacientes-oncologicos-ayuda-bienestar-reduci)
-- [SEOM: memoria 2008, asociaciones de pacientes (PDF)](https://www.seom.org/seomcms/images/stories/recursos/conoceseom/memoriaseom/2008/asociacion_pacientes.pdf)
-- [AECC: proyecto «Me voy a casa» en el Miguel Servet](https://www.contraelcancer.es/es/actualidad/noticias/presentado-proyecto-me-voy-casa-hospital-universitario-miguel-servet-zaragoza-colaboracion-con-asociacion-espanola-contra-cancer-que-humaniza)
-- Revistas de Aspanoa ([2019](https://www.aspanoa.org/wp-content/uploads/2021/10/REVISTA-2019.pdf), [2022](https://www.aspanoa.org/wp-content/uploads/2022/02/Revista-2022.pdf), [2023](https://www.aspanoa.org/wp-content/uploads/2024/03/Revista2023.pdf))
-- [Zaragoza: guía de recursos para mujeres (PDF)](https://www.zaragoza.es/contenidos/sectores/mujer/guiamujeres.pdf)
+Ahora mismo no queda ninguna por revisar.
+
+Revisadas sin mención a AMAC-GEMA (no se usan): memoria 2008 de la SEOM (solo cita a FECMA), revistas de Aspanoa 2019, 2022 y 2023; Quirónsalud, «El acompañamiento a los pacientes oncológicos» (solo habla de la AECC).

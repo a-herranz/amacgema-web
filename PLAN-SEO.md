@@ -39,6 +39,9 @@ Hablando de cáncer y de servicios lleva en su `title:` la frase que la
 gente escribe («Síntomas del cáncer de mama», «Cáncer de ovario: síntomas,
 diagnóstico y tratamiento»), no solo el nombre del apartado. El título
 visible de la página (el `<h1>`) no cambia.
+Medida orientativa: título de 30 a 70 caracteres y descripción de 70 a
+160 (Google corta lo que pasa de ahí). Revisado en dic. 2026: todas
+cumplen salvo Aviso legal, que no importa.
 
 **Una página por búsqueda.** Si dos páginas compiten por lo mismo (por
 ejemplo, Diagnóstico y Cómo se diagnostica), Google duda entre ellas. Cada

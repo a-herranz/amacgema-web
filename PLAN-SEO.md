@@ -109,7 +109,7 @@ entidad es real y reconocida.
 ### Enlaces (lo que más mueve el posicionamiento)
 
 Nunca comprar enlaces ni intercambiarlos en masa. Pedirlos donde ya hay
-relación **(asociación; lista, correos modelo y datos para Wikidata en [ENLACES.md](ENLACES.md))**:
+relación **(asociación; lista, correos modelo y datos para Wikidata en [ENLACES.md](ENLACES.md))**. Las noticias y páginas que ya hablan de AMAC-GEMA están en [FUENTES-PRENSA.md](FUENTES-PRENSA.md):
 
 | Quién | Qué pedir |
 |---|---|

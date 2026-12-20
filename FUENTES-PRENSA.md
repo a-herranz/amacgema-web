@@ -48,6 +48,7 @@ Cómo usarlo:
 | Año | Fuente | Qué aporta | Usada en |
 |---|---|---|---|
 | 2016 | [ASACO: actividades del Día Mundial del Cáncer de Ovario 2016](https://www.asociacionasaco.es/actividades-dmco-2016-madrid-zaragoza-cordoba-barcelona-valencia-santander/) | Conferencia en Zaragoza con AMAC-GEMA | Jornada ginecológica |
+| 2017 | [Zaragoza: Globeathon 2017](https://www.zaragoza.es/sede/servicio/noticia/225830) | 16 de septiembre, plaza del Pilar; lo organiza ASACO con el apoyo de AMAC-GEMA | |
 | 2018 | [Aragón Hoy: III Jornada Aragonesa de Cáncer Ginecológico](https://www.aragonhoy.es/sanidad/inauguracion-iii-jornada-aragonesa-cancer-3294) | 8 de mayo, 17:30, Centro Joaquín Roncal | Jornada ginecológica |
 
 ## Almohada del corazón (Proyecto Micky)
@@ -71,6 +72,7 @@ Cómo usarlo:
 | 2019 | [Aragón Hoy: Gala XXV aniversario](https://www.aragonhoy.es/sanidad/gala-xxv-aniversario-amac-gema-9190) | Gala de los 25 años | Investigación (galas) |
 | 2020 | [ONCE: concierto en beneficio de AMAC-GEMA](https://www.once.es/noticias/concierto-en-beneficio-de-la-asociacion-amac-gema-en-el-marco-de-la-17-bienal-de-musica-once) | 17.ª Bienal de Música ONCE | Sensibilización (medios) |
 | | [Aragón Digital: Amac-Gema «pone cara» al cáncer de mama](http://www.aragondigital.es/noticia.asp?notid=149479) | Jornada festiva para recaudar fondos | |
+| 2020 | [La Comarca: la pandemia ha puesto en peligro la detección precoz](https://www.lacomarca.net/pandemia-puesto-peligro-deteccion-precoz-cancer-mama/) | Bodegas Care entrega 3.800 € (Care Solidarity Rosé, ventas de 2019); colaboración desde hace cinco años; 1.300 socias | Investigación (solidaridad) |
 | 2023 | [Aragón Digital: la Carrera de la Mujer abre inscripciones](https://www.aragondigital.es/articulo/deportes/la-carrera-de-la-mujer-abre-sus-inscripciones-para-su-cita-en-zaragoza-el-22-de-octubre/20230830104118844471.html) | Carrera de la Mujer de Zaragoza | |
 | 2025 | [Zaragoza: dorsales solidarios de la Carrera de la Mujer](https://www.zaragoza.es/sede/servicio/noticia/344069) | Dorsales a favor de AMAC-GEMA | Sensibilización (medios) |
 | 2026 | [Hoy Aragón: Martín Martín y Amac Gema, campaña «Think Pink»](https://www.hoyaragon.es/zaragoza/martin-martin-amac-gema-cancer-mama/20261019110702150028.html) | Campaña con empresa colaboradora | |
@@ -80,6 +82,7 @@ Cómo usarlo:
 | Año | Fuente | Qué aporta | Usada en |
 |---|---|---|---|
 | 2018 | [Zaragoza: AMAC-GEMA, Hija Predilecta de Zaragoza](https://www.zaragoza.es/sede/servicio/noticia/227931) | Hija Predilecta | Historia; Sensibilización |
+| 2024 | [Artículo 14: premios Mujeres Excelentes de Aragón](https://www.articulo14.es/sociedad/premios-mujeres-excelentes-de-aragon-quienes-son-las-premiadas-20241111.html) | Premio a María José Rivas, presidenta (1.ª edición, Museo Pablo Serrano) | Historia |
 | 2004 | [Ebrópolis: candidatura de AMAC-GEMA](https://ebropolis.es/candidaturas/amac-gema/) | Premio Ebrópolis a las buenas prácticas ciudadanas | Historia |
 
 ## Entrevistas y noticias sobre la asociación
@@ -87,6 +90,7 @@ Cómo usarlo:
 | Año | Fuente | Qué aporta | Usada en |
 |---|---|---|---|
 | | [Zaragoza Activa: «Café con… M.ª José Aybar»](https://zaragoza.es/zac/events/1199650) | Charla con la fundadora y primera presidenta | |
+| 2020 | [Zaragoza: Azcón agradece el trabajo de Amac Gema](https://www.zaragoza.es/sede/servicio/noticia/230969) | 19 de octubre, acto en el Ayuntamiento; manifiesto leído por María José Rivas sobre los retrasos por la pandemia | |
 | 2023 | [CSIF Zaragoza: entrevista sobre la labor de AMAC-GEMA](https://www.csif.es/es/articulo/zaragoza/general/32880) | Entrevista | Sensibilización (medios) |
 | 2024 | [COPE Aragón: «Hay que sacar lo que llevas dentro»](https://www.cope.es/emisoras/aragon/zaragoza-provincia/zaragoza/noticias/dia-internacional-cancer-mama-hay-sacar-llevas-te-ayudara-emocionalmente-y-te-dara-fuerza-20241018_3030344.html) | 19 de octubre de 2024 | |
 | 2025 | [Heraldo: las mujeres deben saber que no están solas](https://www.heraldo.es/noticias/aragon/2025/10/19/como-afrontar-diagnostico-cancer-mama-las-mujeres-deben-saber-que-no-estan-solas-apoyo-es-clave-1863014.html) | 19 de octubre de 2025 | |
@@ -119,13 +123,9 @@ Cómo usarlo:
 
 Aparecieron en búsquedas, pero no se ha comprobado qué dicen de AMAC-GEMA:
 - [Redacción Médica: Aragón visibiliza la labor de sus investigadores (2019)](https://www.redaccionmedica.com/autonomias/20190302/aragon-visibiliza-la-labor-de-sus-investigadores-en-el-ambito-oncologico/118290_0.amp.html)
-- [La Comarca: la pandemia puso en peligro la detección precoz](https://www.lacomarca.net/pandemia-puesto-peligro-deteccion-precoz-cancer-mama/)
 - [Quirónsalud: «Madre después del cáncer», sesión informativa](https://www.quironsalud.com/zaragoza/es/comunicacion/actualidad/madre-despues-cancer-tema-central-sesion-informativa-quiron)
 - [Quirónsalud: el acompañamiento a pacientes oncológicos](https://www.quironsalud.com/zaragoza/es/comunicacion/contenidos-salud/acompanamiento-pacientes-oncologicos-ayuda-bienestar-reduci)
 - [SEOM: memoria 2008, asociaciones de pacientes (PDF)](https://www.seom.org/seomcms/images/stories/recursos/conoceseom/memoriaseom/2008/asociacion_pacientes.pdf)
-- [Zaragoza: noticia 230969](https://www.zaragoza.es/sede/servicio/noticia/230969) y [noticia 344897](https://www.zaragoza.es/sede/servicio/noticia/344897)
 - [AECC: proyecto «Me voy a casa» en el Miguel Servet](https://www.contraelcancer.es/es/actualidad/noticias/presentado-proyecto-me-voy-casa-hospital-universitario-miguel-servet-zaragoza-colaboracion-con-asociacion-espanola-contra-cancer-que-humaniza)
 - Revistas de Aspanoa ([2019](https://www.aspanoa.org/wp-content/uploads/2021/10/REVISTA-2019.pdf), [2022](https://www.aspanoa.org/wp-content/uploads/2022/02/Revista-2022.pdf), [2023](https://www.aspanoa.org/wp-content/uploads/2024/03/Revista2023.pdf))
-- [Artículo 14: premios Mujeres Excelentes de Aragón (2024)](https://www.articulo14.es/sociedad/premios-mujeres-excelentes-de-aragon-quienes-son-las-premiadas-20241111.html): comprobar si AMAC-GEMA o alguien de la asociación fue premiada
-- [Zaragoza: Globeathon 2017](https://www.zaragoza.es/sede/servicio/noticia/225830), evento contra el cáncer ginecológico: comprobar si participó AMAC-GEMA
 - [Zaragoza: guía de recursos para mujeres (PDF)](https://www.zaragoza.es/contenidos/sectores/mujer/guiamujeres.pdf)

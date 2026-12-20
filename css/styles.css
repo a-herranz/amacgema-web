@@ -295,6 +295,66 @@ a[target="_blank"]:not(.logo-colaborador)::after {
   background-color: var(--color-fondo-alt);
 }
 
+/* El mismo arco de la «M» de las cabeceras, más grande y más suave, asoma
+   por la esquina inferior izquierda de las franjas: lado contrario al de la
+   cabecera, para que la página no repita la misma esquina. En la franja de
+   colaborar va en verde (el color de esa franja) y en el pie, en blanco. */
+.seccion-alt,
+.seccion-colabora,
+.pie {
+  position: relative;
+  overflow: hidden;
+}
+
+.seccion-alt::before,
+.seccion-colabora::before,
+.pie::before {
+  content: "";
+  position: absolute;
+  width: 24rem;
+  height: 24rem;
+  left: -6rem;
+  bottom: -15rem;
+  border: 3rem solid var(--color-primario);
+  border-radius: 50%;
+  clip-path: inset(0 0 50% 0);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.seccion-colabora::before {
+  border-color: var(--color-secundario);
+  left: auto;
+  right: -6rem;
+  opacity: 0.12;
+}
+
+.pie::before {
+  border-color: var(--color-blanco);
+  left: auto;
+  right: -5rem;
+  opacity: 0.06;
+}
+
+/* En móvil, más pequeño: a 24rem ocuparía media pantalla */
+@media (max-width: 600px) {
+  .seccion-alt::before,
+  .seccion-colabora::before,
+  .pie::before {
+    width: 15rem;
+    height: 15rem;
+    border-width: 2rem;
+    bottom: -9.5rem;
+  }
+}
+
+.seccion-alt > .contenedor,
+.seccion-colabora > .contenedor,
+.pie > .contenedor {
+  position: relative;
+  z-index: 1;
+}
+
 /* Franja en teal: marca que la sección se dirige a otro público (quien
    quiere colaborar, no quien busca apoyo) */
 .seccion-colabora {
@@ -4467,6 +4527,8 @@ a.via-contacto-dato:focus-visible {
    ========================================================================== */
 
 @media print {
+  .seccion-alt::before,
+  .seccion-colabora::before,
   .enlace-saltar,
   .cabecera,
   .subnav,

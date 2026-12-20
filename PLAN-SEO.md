@@ -152,6 +152,9 @@ contar, una entrada breve con fotos:
       donde las fuentes lo dan. La de cáncer ginecológico, sus primeras
       ediciones (2016-2018). Faltan las de 2017 a 2024 de mama y de 2019 a
       2024 de ginecológico (preguntado a la asociación).
+      Buscado en prensa (dic. 2026): no hay noticias de las ediciones de 2017
+      a 2024 de mama ni de 2019 a 2024 de ginecológico; solo puede darlas la
+      asociación.
 - [ ] **Historias de socias** **(con permiso por escrito)**: el contenido más
       difícil de copiar y el que más confianza da.
 
@@ -181,6 +184,11 @@ Candidatas, por la experiencia de la asociación:
 - [ ] **Auditoría técnica anual**: enlaces rotos, velocidad, accesibilidad,
       datos estructurados (el flujo «Revisar calidad» ya mide lo técnico cada
       mes).
+      Primera revisión hecha (dic. 2026): los 97 enlaces externos responden
+      (Facebook rechaza las comprobaciones automáticas, pero los enlaces
+      funcionan); cada página tiene un solo título principal y su dirección
+      canónica; ninguna imagen pasa de 150 KB. Lo más pesado es el PDF de los
+      Estatutos (2,7 MB, escaneado).
 
 ## Medir
 

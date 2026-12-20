@@ -143,9 +143,10 @@ contar, una entrada breve con fotos:
       ponentes: es el contenido que más enlaces y búsquedas atrae.
       Hecho en parte (dic. 2026): la página de la Jornada de cáncer de mama
       recoge las ediciones de 2003 a 2016 recuperadas de la web antigua
-      (textos, dípticos y recortes de prensa), sin
-      número de edición hasta que la asociación confirme la numeración.
-      La de cáncer ginecológico, los actos de 2016 y 2017 que la precedieron.
+      (textos, dípticos y recortes de prensa), con el número de edición
+      donde las fuentes lo dan. La de cáncer ginecológico, sus primeras
+      ediciones (2016-2018). Faltan las de 2017 a 2024 de mama y de 2019 a
+      2024 de ginecológico (preguntado a la asociación).
 - [ ] **Historias de socias** **(con permiso por escrito)**: el contenido más
       difícil de copiar y el que más confianza da.
 

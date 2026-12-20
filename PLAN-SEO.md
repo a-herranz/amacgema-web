@@ -34,6 +34,12 @@ Tres tipos, por orden de importancia para la asociación:
 Las de tipo general compiten con la AECC, la SEOM y los hospitales: no son
 la prioridad. Las locales sí se pueden ganar, y son las que traen socias.
 
+**Títulos de pestaña con la búsqueda** (dic. 2026): cada página de
+Hablando de cáncer y de servicios lleva en su `title:` la frase que la
+gente escribe («Síntomas del cáncer de mama», «Cáncer de ovario: síntomas,
+diagnóstico y tratamiento»), no solo el nombre del apartado. El título
+visible de la página (el `<h1>`) no cambia.
+
 **Una página por búsqueda.** Si dos páginas compiten por lo mismo (por
 ejemplo, Diagnóstico y Cómo se diagnostica), Google duda entre ellas. Cada
 página nueva o cambio grande se comprueba contra esta tabla.
@@ -128,6 +134,7 @@ contar, una entrada breve con fotos:
       Hecho en parte (dic. 2026): la página de la Jornada de cáncer de mama
       recoge las ediciones de 2004 a 2016 recuperadas de la web antigua, sin
       número de edición hasta que la asociación confirme la numeración.
+      La de cáncer ginecológico, los actos de 2016 y 2017 que la precedieron.
 - [ ] **Historias de socias** **(con permiso por escrito)**: el contenido más
       difícil de copiar y el que más confianza da.
 

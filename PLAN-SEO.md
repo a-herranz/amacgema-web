@@ -142,7 +142,8 @@ contar, una entrada breve con fotos:
 - [ ] **Las Jornadas, cada año en su página** con resumen, vídeo o fotos y
       ponentes: es el contenido que más enlaces y búsquedas atrae.
       Hecho en parte (dic. 2026): la página de la Jornada de cáncer de mama
-      recoge las ediciones de 2004 a 2016 recuperadas de la web antigua, sin
+      recoge las ediciones de 2003 a 2016 recuperadas de la web antigua
+      (textos, dípticos y recortes de prensa), sin
       número de edición hasta que la asociación confirme la numeración.
       La de cáncer ginecológico, los actos de 2016 y 2017 que la precedieron.
 - [ ] **Historias de socias** **(con permiso por escrito)**: el contenido más

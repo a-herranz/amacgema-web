@@ -1170,20 +1170,102 @@ WEB_ANTIGUA = [
     ("seccion", ""),
 ]
 
+# Páginas .php de la web de 2011-2019 que llevan a una página concreta
+# según su número (?ID=... o ?E=...). Sacadas de las copias del archivo de
+# internet (originales/web-antigua/textos/). Los números que no están aquí
+# siguen las reglas de WEB_ANTIGUA (agenda o portada).
+_JORNADA_MAMA = "proyecto-jornada-cancer-mama.html"
+_JORNADA_GINE = "proyecto-jornada-cancer-ginecologico.html"
+_MARCHA = "proyecto-marcha-por-la-salud.html"
+_YO_ME_MUEVO = "proyecto-yo-me-muevo.html"
+_CONTIGO = "proyecto-contigo.html"
+_PREMIOS = "historia.html#reconocimientos"
+_GALAS = "investigacion.html"
+WEB_ANTIGUA_ID = {
+    "seccion.php": ("ID", {
+        "97": "aspectos-psicologicos.html",
+        "98": "aspectos-sociales.html",
+        "99": "linfedema.html",
+        "101": "cancer-ginecologico.html",
+        "102": "cancer-ginecologico.html#anatomia",
+        "104": "prevencion-diagnostico-precoz.html",
+        "105": "tratamiento.html",
+        "106": "diagnostico.html",
+        "107": "sintomas.html",
+        "108": "cancer-de-mama.html#factores-de-riesgo",
+        "109": "cancer-de-mama.html#anatomia",
+        "111": "planteamiento-terapeutico.html",
+        "113": "concepto.html",
+        "114": "aspectos-generales.html",
+        "118": _PREMIOS,
+        "119": _PREMIOS,
+        "120": "historia.html#logo",
+        "121": "ayuda-profesional-psicooncologa.html",
+        "122": "sensibilizacion.html",
+        "123": "ayuda-testimonial.html",
+        "126": "quienes-somos.html",
+        "127": "quienes-somos.html",
+    }),
+    "seccion_std.php": ("ID", {
+        "130": "politica-privacidad.html",
+    }),
+    "noticia.php": ("ID", {
+        "20": _PREMIOS, "81": _PREMIOS, "106": _PREMIOS,
+        "26": _JORNADA_MAMA, "30": _JORNADA_MAMA, "40": _JORNADA_MAMA,
+        "63": _JORNADA_MAMA, "94": _JORNADA_MAMA,
+        "127": _JORNADA_GINE, "128": _JORNADA_GINE,
+        "78": _MARCHA, "105": _MARCHA, "129": _MARCHA,
+        "71": _YO_ME_MUEVO, "76": _YO_ME_MUEVO, "77": _YO_ME_MUEVO,
+        "82": _YO_ME_MUEVO, "83": _YO_ME_MUEVO, "84": _YO_ME_MUEVO,
+        "85": _YO_ME_MUEVO, "91": _YO_ME_MUEVO,
+        "86": _CONTIGO, "98": _CONTIGO,
+        "74": "historia.html", "88": "historia.html", "96": "historia.html",
+        "101": "historia.html",
+        "41": _GALAS, "62": _GALAS,
+        "119": "como-ayudar-voluntaria.html",
+    }),
+    "titular.php": ("ID", {
+        "8": _PREMIOS, "25": _PREMIOS, "37": _PREMIOS,
+        "18": _JORNADA_MAMA,
+        "21": _YO_ME_MUEVO,
+        "14": _CONTIGO, "26": _CONTIGO, "32": _CONTIGO,
+        "22": "historia.html", "33": "historia.html",
+        "17": _GALAS,
+    }),
+    "informaciongeneral.php": ("E", {
+        "38": _JORNADA_MAMA, "54": _JORNADA_MAMA, "55": _JORNADA_MAMA,
+        "77": _JORNADA_MAMA,
+        "70": _JORNADA_GINE, "71": _JORNADA_GINE,
+        "53": _MARCHA, "72": _MARCHA,
+        "37": _GALAS, "78": _GALAS, "86": _GALAS,
+    }),
+}
+
 
 def script_web_antigua():
     """Para la página 404: si la dirección pedida es de la web antigua (por
     ejemplo noticia.php?ID=120), lleva a su equivalente con WEB_ANTIGUA."""
     base = urlparse(SITE_URL).path
     reglas = json.dumps([list(r) for r in WEB_ANTIGUA if r[0]], ensure_ascii=False)
+    por_id = json.dumps({k: [v[0], v[1]] for k, v in WEB_ANTIGUA_ID.items()},
+                        ensure_ascii=False)
     return "\n".join([
         "<script>",
         "  (function () {",
         "    var reglas = %s;" % reglas,
+        "    var porId = %s;" % por_id,
         "    var ruta = decodeURIComponent(window.location.pathname);",
         "    if (ruta.indexOf(%s) === 0) ruta = ruta.slice(%d);" % (json.dumps(base), len(base)),
         "    ruta = ruta.replace(/^\\//, '');",
         "    if (!ruta) return;",
+        "    var conId = porId[ruta];",
+        "    if (conId) {",
+        "      var m = window.location.search.match(new RegExp('[?&]' + conId[0] + '=\\\\s*(\\\\d+)'));",
+        "      if (m && conId[1][m[1]]) {",
+        "        window.location.replace(%s + conId[1][m[1]]);" % json.dumps(SITE_URL),
+        "        return;",
+        "      }",
+        "    }",
         "    for (var i = 0; i < reglas.length; i++) {",
         "      if (ruta.indexOf(reglas[i][0]) === 0) {",
         "        window.location.replace(%s + reglas[i][1]);" % json.dumps(SITE_URL),
@@ -1206,6 +1288,12 @@ def escribir_web_antigua(paginas):
     """Una página de traslado en cada dirección conocida de la web antigua.
     Solo tiene sentido cuando la web se publica en mujerycancer.org; antes
     no estorba (son direcciones que nadie usa en github.io)."""
+    destinos = [d for _, d in WEB_ANTIGUA]
+    destinos += [d for _, mapa in WEB_ANTIGUA_ID.values() for d in mapa.values()]
+    for d in destinos:
+        pagina = d.split("#")[0]
+        if pagina and pagina not in paginas and pagina not in REDIRECCIONES:
+            raise ValueError("WEB_ANTIGUA lleva a una página que no existe: %s" % d)
     if not os.path.exists(WEB_ANTIGUA_FUENTE):
         return
     for linea in read(WEB_ANTIGUA_FUENTE).splitlines():

@@ -64,6 +64,11 @@ Objetivo: que Google conozca la web y la asocie con la asociación.
 - [ ] **Vigilar la web antigua** en Search Console: el informe de páginas no
       encontradas dirá qué direcciones antiguas siguen recibiendo visitas;
       añadir regla en `WEB_ANTIGUA` a las que falten.
+      Preparado (dic. 2026): las páginas `.php` de 2011-2019 con número
+      (`seccion.php?ID=99`, `noticia.php?ID=129`...) llevan a su página
+      equivalente (`WEB_ANTIGUA_ID` en `build.py`): temas médicos, premios,
+      Jornadas, Marcha, «Yo me muevo», Contigo. Las demás, a la Agenda o a
+      la portada.
 
 ## Fase 2 · Meses 1 a 3: confianza (lo que más pesa en salud)
 

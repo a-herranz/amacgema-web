@@ -186,8 +186,8 @@ Candidatas, por la experiencia de la asociación:
       mes).
       Primera revisión hecha (dic. 2026): los 97 enlaces externos responden
       (Facebook rechaza las comprobaciones automáticas, pero los enlaces
-      funcionan); cada página tiene un solo título principal y su dirección
-      canónica; ninguna imagen pasa de 150 KB. Lo más pesado es el PDF de los
+      funcionan); cada página indexable tiene un solo título principal y su dirección
+      canónica (404, buscador y folleto imprimible llevan noindex); ninguna imagen pasa de 150 KB. Lo más pesado es el PDF de los
       Estatutos (2,7 MB, escaneado).
 
 ## Medir

@@ -59,8 +59,9 @@ No hay ninguna forma de donar: todo pasa por «contacta».
       cérvix, «promiscuidad sexual» se cambió en nov. 2026 por una formulación
       no estigmatizante («haber tenido muchas parejas sexuales, porque aumenta la
       exposición al VPH»).
-- [ ] Actualizar los textos antiguos: Tratamiento no menciona la inmunoterapia
-      y hay expresiones imprecisas («células malas y buenas»).
+- [x] Actualizar los textos antiguos: Tratamiento ya menciona la inmunoterapia
+      (dic. 2026, con el mismo texto del glosario y de Cáncer de mama avanzado;
+      pendiente de revisión, ver la tabla) y ya no dice «células malas y buenas».
 - [ ] Añadir al final de cada página «Revisado por… · Última revisión: mes y año».
 
 ## Prioridad 2: contenidos que quedan
@@ -263,6 +264,7 @@ registrada aquí.
 | Folleto «Primeros pasos» | `pages/folleto-primeros-pasos.html` | Resumen de Me acaban de diagnosticar | Oncología (junto con esa página) | Pendiente | | |
 | Lectura fácil | `pages/lectura-facil.html` | Web de AMAC-GEMA | Validación de lectura fácil (entidad especializada y personas lectoras) | Pendiente | | |
 | Glosario: 9 términos añadidos (nov. 2026): CDK4/6, cuidados paliativos, densitometría, ensayo clínico, inmunoterapia, metástasis, PARP, triple negativo y vitrificación | `pages/hablando-de-cancer/glosario.html` | SEOM, AECC | Oncología (junto con las páginas médicas) | Pendiente | | El glosario no muestra aviso de IA porque el resto de términos son anteriores |
+| Tratamiento (mama): párrafo sobre inmunoterapia en «Medicamentos diana» y mención en el resumen (dic. 2026) | `pages/hablando-de-cancer/cancer-de-mama/tratamiento.html` | Glosario y Cáncer de mama avanzado de esta web | Oncología (junto con las páginas médicas) | Pendiente | | Sin aviso de IA: el resto de la página es anterior |
 | Si acompañas a alguien con cáncer (familiares) | `pages/hablando-de-cancer/familiares.html` | AECC, SEOM; Estatuto de los Trabajadores (permiso de 5 días) | Psicooncóloga y trabajadora social | Pendiente | | |
 | Preguntas frecuentes | `pages/preguntas-frecuentes.html` | Datos ya publicados en la web | Junta directiva | Pendiente | | |
 | Recuadros «Lo esencial» (nov. 2026) en Diagnóstico (mama), Cáncer de ovario, de endometrio, de cuello de útero y de vulva y vagina | `pages/hablando-de-cancer/cancer-de-mama/diagnostico.html` y `pages/hablando-de-cancer/cancer-ginecologico/` | Resumen de cada página, sin datos nuevos | Oncología o ginecología (junto con las páginas médicas) | Pendiente | | Cada recuadro lleva su propia nota de IA; el resto de la página es anterior |

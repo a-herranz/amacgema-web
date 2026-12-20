@@ -88,6 +88,8 @@ entidad es real y reconocida.
       estructurados `Person` enlazados a la asociación.
 - [ ] **Actualizar lo antiguo**: Tratamiento sin inmunoterapia, factores de
       riesgo revisados. Una página desfasada resta a toda la web.
+      Hecho en parte (dic. 2026): Tratamiento ya menciona la inmunoterapia.
+      Los factores de riesgo los tiene que revisar un profesional.
 - [x] **Ficha de la asociación más completa para Google** (dic. 2026):
       fundadoras, premios, redes de las que forma parte y un identificador
       común que enlaza la ficha con las páginas médicas y los eventos. Los

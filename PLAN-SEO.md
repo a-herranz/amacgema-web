@@ -88,6 +88,11 @@ entidad es real y reconocida.
       estructurados `Person` enlazados a la asociación.
 - [ ] **Actualizar lo antiguo**: Tratamiento sin inmunoterapia, factores de
       riesgo revisados. Una página desfasada resta a toda la web.
+- [x] **Ficha de la asociación más completa para Google** (dic. 2026):
+      fundadoras, premios, redes de las que forma parte y un identificador
+      común que enlaza la ficha con las páginas médicas y los eventos. Los
+      datos salen de Historia y de Equipo y organización (`datos_estructurados`
+      en `build.py`): si cambian allí, cambiarlos también ahí.
 - [ ] **Wikidata**: crear la ficha de AMAC-GEMA (fundación, sede, web, redes)
       y enlazarla desde los datos de la asociación (`sameAs`). Ayuda a que
       Google la reconozca como entidad. Wikipedia solo si fuentes de prensa

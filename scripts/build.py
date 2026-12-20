@@ -140,7 +140,7 @@ def pagina_medica(meta, fname, titulos, page_path):
              "inLanguage": "es",
              "about": {"@type": "MedicalCondition", "name": tema},
              "medicalAudience": {"@type": "MedicalAudience", "audienceType": "Patient"},
-             "publisher": {"@type": "NGO", "name": "AMAC-GEMA", "url": SITE_URL},
+             "publisher": {"@type": "NGO", "@id": ID_ASOCIACION, "name": "AMAC-GEMA", "url": SITE_URL},
              "dateModified": fecha_modificacion(page_path)}
     if meta.get("revision"):
         nombre, cargo, iso, _ = leer_revision(meta["revision"])
@@ -922,10 +922,16 @@ def marcar_clics(html):
 # ---------- Datos para buscadores (Google y similares) ----------
 # Ficha de la asociación en formato schema.org, solo en la portada: es lo
 # que permite a Google mostrar nombre, logo, dirección y redes juntos.
+# Identificador de la asociación en los datos estructurados: las páginas
+# médicas y los eventos lo citan para que Google los una a la misma ficha
+ID_ASOCIACION = SITE_URL + "#asociacion"
+
+
 def datos_estructurados():
     datos = {
         "@context": "https://schema.org",
         "@type": "NGO",
+        "@id": ID_ASOCIACION,
         "name": "AMAC-GEMA",
         "alternateName": "Asociación de Mujeres Aragonesas de Cáncer Genital y de Mama",
         "url": SITE_URL,
@@ -963,6 +969,24 @@ def datos_estructurados():
             "https://www.facebook.com/amac.gema/",
             "https://www.instagram.com/amacgema/",
         ],
+        # Lo mismo que cuentan Historia (fundadoras, #reconocimientos) y
+        # Equipo y organización (redes): si cambia allí, cambiar aquí
+        "founder": [{"@type": "Person", "name": nombre} for nombre in (
+            "María José Aybar", "Soledad Bolea", "Pilar Muñoz", "Aurora Gracia")],
+        "award": [
+            "Hija Predilecta de Zaragoza (2018)",
+            "Premio Solidario de Responsabilidad Social Empresarial, Ayuntamiento de Pedrola (2025)",
+            "IX Premio Martina Bescós, Programa Aragonés Mujer y Corazón (2018)",
+            "Aragoneses del Año, categoría Valores Humanos, El Periódico de Aragón (2015)",
+            "II Premio del Concurso de Cortos de la SEOM (2015)",
+            "I Premio Albert Jovell, GEPAC (2014)",
+            "Premio Sanitaria 2000 a la mejor asociación de pacientes de Aragón (2011)",
+            "Premio Ebrópolis a las buenas prácticas ciudadanas (2004)",
+        ],
+        "memberOf": [{"@type": "Organization", "name": nombre} for nombre in (
+            "Federación Española de Cáncer de Mama (FECMA)",
+            "Plataforma de Organizaciones de Pacientes (POP)",
+            "Grupo Español de Pacientes con Cáncer (GEPAC)")],
     }
     return json_ld(datos)
 
@@ -1025,7 +1049,7 @@ def eventos_estructurados(citas):
                   "name": cita["titulo"], "startDate": inicio,
                   "eventStatus": "https://schema.org/EventScheduled",
                   "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-                  "organizer": {"@type": "NGO", "name": "AMAC-GEMA", "url": SITE_URL}}
+                  "organizer": {"@type": "NGO", "@id": ID_ASOCIACION, "name": "AMAC-GEMA", "url": SITE_URL}}
         if cita.get("lugar"):
             evento["location"] = {"@type": "Place", "name": cita["lugar"], "address": cita["lugar"]}
         if cita["texto"]:

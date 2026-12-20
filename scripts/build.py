@@ -536,6 +536,101 @@ def proximas_citas_html(con_fecha):
             '</div>' % lista_citas(con_fecha[:CITAS_EN_PORTADA]))
 
 
+# ---------- Actualidad ----------
+# Las noticias viven en templates/actualidad.txt (formato explicado en el
+# propio archivo). {{ACTUALIDAD}} pinta la página completa, agrupada por
+# años, y {{ULTIMAS_NOTICIAS}} el bloque de la portada. Como la Agenda, la
+# página solo se enlaza (pie, portada, buscador, sitemap) si hay alguna
+# noticia de los últimos ACTUALIDAD_VISIBLE_MESES meses: una sección de
+# noticias parada da peor imagen que no tenerla.
+ACTUALIDAD_FUENTE = os.path.join("templates", "actualidad.txt")
+ACTUALIDAD_VISIBLE_MESES = 12
+NOTICIAS_EN_PORTADA = 3
+
+
+def leer_actualidad():
+    """Noticias de la más reciente a la más antigua."""
+    noticias, actual = [], None
+    for numero, linea in enumerate(read(ACTUALIDAD_FUENTE).splitlines(), 1):
+        if linea.startswith("#") or not linea.strip():
+            continue
+        m = re.match(r"^\[fecha:\s*(.+?)\]\s*$", linea)
+        if m:
+            try:
+                fecha = datetime.date.fromisoformat(m.group(1))
+            except ValueError:
+                raise ValueError("%s, línea %d: la fecha debe ser AAAA-MM-DD"
+                                 % (ACTUALIDAD_FUENTE, numero))
+            actual = {"fecha": fecha, "texto": [], "fuentes": []}
+            noticias.append(actual)
+            continue
+        if actual is None:
+            raise ValueError("%s, línea %d: texto fuera de una noticia" % (ACTUALIDAD_FUENTE, numero))
+        campo = re.match(r"^(titulo|enlace|fuente):\s*(.*)$", linea)
+        if not campo:
+            actual["texto"].append(linea.strip())
+        elif campo.group(1) == "fuente":
+            medio, _, url = campo.group(2).partition("|")
+            if not url.strip().startswith("http"):
+                raise ValueError("%s, línea %d: la fuente va como «Medio | https://...»"
+                                 % (ACTUALIDAD_FUENTE, numero))
+            actual["fuentes"].append((medio.strip(), url.strip()))
+        else:
+            actual[campo.group(1)] = campo.group(2).strip()
+    for noticia in noticias:
+        if not noticia.get("titulo"):
+            raise ValueError("%s: la noticia del %s no tiene título"
+                             % (ACTUALIDAD_FUENTE, noticia["fecha"].isoformat()))
+    return sorted(noticias, key=lambda n: n["fecha"], reverse=True)
+
+
+def noticia_html(noticia, nivel="h3", breve=False):
+    """breve: solo fecha y título (bloque de la portada)."""
+    esc = html.escape
+    fecha = noticia["fecha"]
+    titulo = esc(noticia["titulo"])
+    if noticia.get("enlace"):
+        titulo = '<a href="%s">%s</a>' % (esc(noticia["enlace"]), titulo)
+    partes = ['<li class="cita noticia">',
+              '  <p class="cita-cuando"><time datetime="%s">%d de %s de %d</time></p>'
+              % (fecha.isoformat(), fecha.day, MESES[fecha.month - 1], fecha.year),
+              '  <%s>%s</%s>' % (nivel, titulo, nivel)]
+    if noticia["texto"] and not breve:
+        partes.append("  <p>%s</p>" % esc(" ".join(noticia["texto"])))
+    if noticia["fuentes"] and not breve:
+        enlaces = ", ".join('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
+                            % (esc(url), esc(medio)) for medio, url in noticia["fuentes"])
+        partes.append('  <p class="noticia-fuente">%s: %s</p>'
+                      % ("Fuente" if len(noticia["fuentes"]) == 1 else "Fuentes", enlaces))
+    partes.append("</li>")
+    return "\n".join(partes)
+
+
+def actualidad_html(noticias):
+    if not noticias:
+        return ('<p class="citas-vacio">Todavía no hay noticias publicadas. Mientras, '
+                'puedes ver lo que hacemos en <a href="sensibilizacion.html">charlas, '
+                'jornadas y campañas</a>.</p>')
+    bloques = []
+    for anio in sorted({n["fecha"].year for n in noticias}, reverse=True):
+        del_anio = [n for n in noticias if n["fecha"].year == anio]
+        bloques += ['<h2 id="actualidad-%d">%d</h2>' % (anio, anio),
+                    '<ul class="citas">\n%s\n</ul>' % "\n".join(noticia_html(n) for n in del_anio)]
+    return "\n".join(bloques)
+
+
+def ultimas_noticias_html(noticias, visible):
+    if not visible or not noticias:
+        return ""
+    return ('<div class="citas-portada">\n'
+            '  <div class="seccion-titulo">\n'
+            '    <h2 id="ultimas-noticias">Lo último de la asociación</h2>\n'
+            '  </div>\n'
+            '  <ul class="citas">\n%s\n</ul>\n'
+            '  <p class="ver-mas"><a href="actualidad.html" class="enlace-flecha">Ver toda la actualidad</a></p>\n'
+            '</div>' % "\n".join(noticia_html(n, breve=True) for n in noticias[:NOTICIAS_EN_PORTADA]))
+
+
 # ---------- Galerías de fotos ----------
 # Las fotos originales se suben a galeria/ (no se publica; se pueden ordenar
 # en subcarpetas, como galeria/regalos/) y cada galería se describe en su
@@ -1144,7 +1239,7 @@ WEB_ANTIGUA = [
     ("amac/conoce/", "quienes-somos.html"),
     ("amac/mundo/jornadas", "proyecto-jornada-cancer-mama.html"),
     ("amac/mundo/fotos", "agenda.html"),
-    ("amac/mundo/noticias", "agenda.html"),
+    ("amac/mundo/noticias", "actualidad.html"),
     ("amac/mundo/", "historia.html"),
     ("amac/recursos/individual", "ayuda-profesional.html"),
     ("amac/recursos/grupal", "ayuda-testimonial-cafes.html"),
@@ -1171,7 +1266,7 @@ WEB_ANTIGUA = [
     ("utilidades/glosario/", "glosario.html"),
     ("utilidades/preguntas/", "preguntas-frecuentes.html"),
     ("utilidades/historia/", "ayuda-testimonial-historias.html"),
-    ("utilidades/noticias/", "agenda.html"),
+    ("utilidades/noticias/", "actualidad.html"),
     ("utilidades/", "hablando-de-cancer.html"),
     ("dilocaminando/", "sensibilizacion.html"),
     ("portada/premio", "historia.html#reconocimientos"),
@@ -1188,8 +1283,8 @@ WEB_ANTIGUA = [
     # desfiles, Marcha por la Salud, jornadas...)
     ("agenda.php", "agenda.html"),
     ("informaciongeneral.php", "agenda.html"),
-    ("noticia.php", "agenda.html"),
-    ("titular", "agenda.html"),
+    ("noticia.php", "actualidad.html"),
+    ("titular", "actualidad.html"),
     ("index.", ""),
     ("seccion", ""),
 ]
@@ -1504,6 +1599,14 @@ def build():
     navbar_tpl = solo_si(navbar_tpl, "AGENDA", agenda_visible)
     footer = solo_si(footer, "AGENDA", agenda_visible)
     sin_indexar = set(SIN_INDEXAR) | (set() if agenda_visible else {"agenda.html"})
+    noticias = leer_actualidad()
+    actualidad_visible = any(n["fecha"] >= hace_meses(hoy, ACTUALIDAD_VISIBLE_MESES)
+                             for n in noticias)
+    footer = solo_si(footer, "ACTUALIDAD", actualidad_visible)
+    if not actualidad_visible:
+        sin_indexar.add("actualidad.html")
+        avisar("la Actualidad está oculta: no hay noticias de los últimos %d meses "
+               "(templates/actualidad.txt)." % ACTUALIDAD_VISIBLE_MESES)
     if not agenda_visible:
         avisar("la Agenda está oculta: no hay citas con fecha de los últimos %d "
                "meses ni próximas (templates/agenda.txt)." % AGENDA_VISIBLE_MESES)
@@ -1565,6 +1668,8 @@ def build():
         content = (content
                    .replace("{{AGENDA}}", agenda_html(citas_futuras, citas_pasadas, citas_repetidas))
                    .replace("{{PROXIMAS_CITAS}}", proximas_citas_html(citas_futuras))
+                   .replace("{{ACTUALIDAD}}", actualidad_html(noticias))
+                   .replace("{{ULTIMAS_NOTICIAS}}", ultimas_noticias_html(noticias, actualidad_visible))
                    .replace("{{ANIOS_ACOMPANANDO}}", str(anios_acompanando(hoy)))
                    .replace("{{URL_PRIMEROS_PASOS}}",
                             (SITE_URL + "me-acaban-de-diagnosticar.html").split("://", 1)[1]))

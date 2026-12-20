@@ -1691,6 +1691,14 @@ html[data-letra] .boton-letra {
   color: var(--color-texto-suave);
 }
 
+/* Actualidad (actualidad.html y bloque de la portada, generados desde
+   templates/actualidad.txt): misma tarjeta que la Agenda, con la fuente
+   debajo en pequeño, porque es dato de apoyo y no parte de la noticia */
+.noticia-fuente {
+  color: var(--color-texto-suave);
+  font-size: 0.9rem;
+}
+
 /* Galería (final de la Agenda, generada desde templates/galeria.txt):
    miniaturas cuadradas recortadas; al pulsar, el visor muestra la foto
    entera (js/script.js) */

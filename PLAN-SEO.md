@@ -141,9 +141,15 @@ contar, una entrada breve con fotos:
 | Octubre | 19 de octubre, Día del Cáncer de Mama · Jornada Aragonesa de Cáncer de Mama |
 | Cada trimestre | Inicio de talleres y actividades |
 
-- [ ] **Sección «Actualidad»** (la web antigua tenía «Noticias» y fue lo más
+- [x] **Sección «Actualidad»** (la web antigua tenía «Noticias» y fue lo más
       visitado): entradas cortas con fecha, foto y enlace a la página que toque.
       Mejor seis al año de verdad que una al mes de relleno.
+      Hecho (dic. 2026): [actualidad.html](pages/actualidad.html), con las
+      noticias de 2025 y 2026 sacadas de la prensa, cada una con su fuente. Se
+      escriben en `templates/actualidad.txt`; las tres últimas salen en la
+      portada y la página se oculta sola si pasa un año sin noticias. Las
+      direcciones de «noticias» de la web antigua llevan aquí. Faltan las
+      fotos y que la asociación decida quién añade las noticias.
 - [ ] **Las Jornadas, cada año en su página** con resumen, vídeo o fotos y
       ponentes: es el contenido que más enlaces y búsquedas atrae.
       Hecho en parte (dic. 2026): la página de la Jornada de cáncer de mama

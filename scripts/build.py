@@ -1256,9 +1256,18 @@ def ejecutar_npx(argumentos, que):
         if EN_CI:
             sys.exit(1)
         return
-    resultado = subprocess.run(
-        [npx, "-y"] + argumentos,
-        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    # stdin cerrado: qrcode lee el texto de la entrada estándar si no es una
+    # terminal, y con una tubería abierta (VS Code, tareas en segundo plano)
+    # se quedaba esperando para siempre. El límite de tiempo, por si acaso.
+    try:
+        resultado = subprocess.run(
+            [npx, "-y"] + argumentos, stdin=subprocess.DEVNULL, timeout=300,
+            capture_output=True, text=True, encoding="utf-8", errors="replace")
+    except subprocess.TimeoutExpired:
+        print("AVISO: no se ha podido generar %s: tardaba más de 5 minutos." % que)
+        if EN_CI:
+            sys.exit(1)
+        return
     if resultado.returncode != 0:
         print("AVISO: no se ha podido generar %s:\n%s%s"
               % (que, resultado.stdout[-1500:], resultado.stderr[-1500:]))

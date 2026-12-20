@@ -161,6 +161,10 @@ Decidir con los datos de Search Console (qué buscan quienes ya llegan).
 Candidatas, por la experiencia de la asociación:
 - Imagen y cuidados durante el tratamiento: pelo, pelucas, piel, ropa y
   bañadores adaptados, prótesis (la web antigua lo tenía).
+  Hecho en parte (dic. 2026): el apartado «Pelucas, prótesis y cambios
+  físicos» de Aspectos sociales recoge lo de la web antigua (caída del pelo,
+  prótesis externa o reconstrucción). Una página propia tendría sentido si
+  Search Console muestra que se busca.
 - Qué llevar al hospital el día de la operación.
 - Derechos laborales y trámites, paso a paso (con la trabajadora social).
 - Cáncer de mama en hombres (se busca mucho y casi nadie lo explica cerca).

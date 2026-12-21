@@ -1222,6 +1222,20 @@ def escribir_sitemap(paginas, sin_indexar, fuentes=None):
         fh.write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE_URL)
 
 
+# IndexNow: protocolo con el que Bing (y otros buscadores que lo comparten)
+# se enteran al momento de las páginas nuevas o cambiadas, sin cuenta. La
+# clave es pública: solo demuestra que quien avisa controla la web, porque
+# está publicada en la raíz como <clave>.txt. Los avisos los manda
+# scripts/indexnow.py.
+INDEXNOW_CLAVE = "e31317dd71dabe9b5b12a34efe276252"
+
+
+def escribir_indexnow():
+    if not urlparse(SITE_URL).hostname.endswith("github.io"):
+        with open(os.path.join(SALIDA, INDEXNOW_CLAVE + ".txt"), "w", encoding="utf-8") as fh:
+            fh.write(INDEXNOW_CLAVE)
+
+
 def escribir_cname():
     """Con dominio propio, GitHub Pages necesita un archivo CNAME con él."""
     dominio = urlparse(SITE_URL).hostname
@@ -1825,6 +1839,7 @@ def build():
 
     escribir_sitemap(built, sin_indexar, seen)
     escribir_cname()
+    escribir_indexnow()
     escribir_redirecciones(set(built))
     escribir_web_antigua(set(built))
     if "--sin-buscador" in sys.argv:

@@ -83,7 +83,7 @@ ESTADISTICAS_URL = "https://editor-amacgema.portodoloalto.workers.dev/visita"
 
 # Verificación de la web en Google Search Console (método «etiqueta HTML»):
 # el valor de content="..." que da Google. Vacío = sin verificar.
-VERIFICACION_GOOGLE = ""
+VERIFICACION_GOOGLE = "kkmBwjvhluow937guCpB4iwNg90Wd3NhSdrQMIqCtYk"
 
 NAV_LINKS = [
     "index.html", "quienes-somos.html", "que-hacemos.html",

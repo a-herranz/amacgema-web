@@ -1,25 +1,48 @@
-/* Editor de la web. Mismos colores y fuentes que la web (css/styles.css),
-   en versión de herramienta: tranquila, campos grandes y un solo botón
-   principal por pantalla («Guardar y publicar»). */
+/* Editor de la web. Mismo aspecto que la web (css/styles.css): Lora para
+   el texto, Poppins para títulos y botones, el rosa y el verde del logo,
+   botones en pastilla y fichas como las tarjetas. Es una herramienta, así
+   que sin animaciones: campos grandes y un solo botón principal por
+   pantalla («Guardar y publicar»). */
 
+@font-face {
+  font-family: 'Lora';
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('../fonts/lora-latin.woff2') format('woff2');
+}
 @font-face {
   font-family: 'Poppins';
   font-weight: 600;
   font-display: swap;
   src: url('../fonts/poppins-600-latin.woff2') format('woff2');
 }
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/poppins-700-latin.woff2') format('woff2');
+}
 
+/* Los mismos valores que :root de css/styles.css, con nombres cortos */
 :root {
+  --rosa: #CE8CAD;          /* rosa de la «M» del logo (solo adornos) */
   --rosa-oscuro: #A14573;   /* botón principal; blanco encima 5.81:1 */
   --rosa-texto: #8F3D66;    /* enlaces y títulos; 6.75:1 sobre blanco */
+  --rosa-hover: #723152;
   --rosa-claro: #F3E2EB;
   --verde: #58998D;         /* foco, como en la web */
-  --verde-oscuro: #417168;  /* avisos de éxito; 5.40:1 */
+  --verde-oscuro: #417168;  /* botones secundarios y avisos de éxito; 5.40:1 */
   --rojo: #A3262A;          /* errores; 6.9:1 */
   --fondo: #FFFBFA;
+  --fondo-alt: #F8F0F4;
   --texto: #333333;
-  --texto-suave: #5E5757;   /* notas; 6.9:1 sobre el fondo */
-  --borde: #D9B8C8;
+  --texto-suave: #6E6666;   /* notas; 5.5:1 sobre el fondo */
+  --borde: #EACDDB;
+  --borde-campo: #A88E9B;   /* borde de los campos: 3:1, se distinguen */
+  --radio: 14px;            /* tarjetas */
+  --radio-chico: 8px;       /* campos e imágenes */
+  --sombra-suave: 0 4px 16px rgba(58, 46, 51, 0.08);
+  --titulos: 'Poppins', 'Segoe UI', sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -29,74 +52,93 @@ body {
   margin: 0;
   background: var(--fondo);
   color: var(--texto);
-  font: 1rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
-body.con-barra { padding-bottom: 6rem; }
+body.con-barra { padding-bottom: 7rem; }
 
-h1, h2 { font-family: 'Poppins', system-ui, sans-serif; font-weight: 600; color: var(--rosa-texto); }
-h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
-h2 { font-size: 1.15rem; margin: 0; }
+h1, h2 { font-family: var(--titulos); font-weight: 600; color: var(--rosa-texto); line-height: 1.3; }
+h1 { font-size: 2rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.3rem; margin: 0; }
 
 a { color: var(--rosa-texto); }
+a:hover { color: var(--rosa-hover); }
 :focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
 
 button, summary, select, label { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .6; }
 
-/* ---------- cabecera ---------- */
+/* ---------- cabecera (como la de la web: blanca, fija, con el logo) ---------- */
 
 .cabecera {
+  position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: .75rem 1.25rem; background: #fff; border-bottom: 1px solid var(--borde);
+  box-shadow: var(--sombra-suave);
 }
-.marca { font-family: 'Poppins', sans-serif; font-weight: 600; color: var(--rosa-texto); text-decoration: none; }
-.marca span { color: var(--texto-suave); font-weight: 400; font-family: system-ui, sans-serif; }
-.sesion { display: flex; align-items: center; gap: .75rem; color: var(--texto-suave); }
+.marca { display: flex; align-items: center; gap: .9rem; text-decoration: none; }
+.marca img { height: 55px; width: auto; display: block; }
+.marca span { font-family: var(--titulos); font-weight: 600; color: var(--rosa-texto); font-size: 1.05rem; }
+.sesion { display: flex; align-items: center; gap: .5rem; color: var(--texto-suave); }
+#quien { font-family: var(--titulos); font-weight: 600; font-size: .95rem; }
 
-main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+main { max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
 
-/* ---------- botones ---------- */
+/* ---------- botones (pastilla y Poppins, como en la web) ---------- */
 
 .boton, .boton-secundario, .boton-texto, .boton-borrar {
-  font: inherit; min-height: 44px; border-radius: 6px; padding: .5rem 1.1rem;
+  font-family: var(--titulos); font-weight: 600; font-size: 1rem;
+  min-height: 44px; border-radius: 50px; padding: .55rem 1.4rem;
 }
-.boton { background: var(--rosa-oscuro); color: #fff; border: 2px solid var(--rosa-oscuro); font-weight: 600; }
-.boton:hover:not(:disabled) { background: #8A3A62; border-color: #8A3A62; }
-.boton:active:not(:disabled) { background: #723152; }
-.boton-secundario { background: #fff; color: var(--rosa-texto); border: 2px solid var(--rosa-oscuro); }
-.boton-secundario:hover { background: var(--rosa-claro); }
-.boton-texto { background: none; border: 0; color: var(--rosa-texto); text-decoration: underline; padding-inline: .5rem; }
-.boton-texto:hover { color: #723152; }
-.boton-borrar { background: none; border: 1px solid var(--rojo); color: var(--rojo); margin-top: 1rem; }
-.boton-borrar:hover { background: #FBECEC; }
+.boton { background: var(--rosa-oscuro); color: #fff; border: 2px solid var(--rosa-oscuro); }
+.boton:hover:not(:disabled) { background: var(--rosa-texto); border-color: var(--rosa-texto); }
+.boton:active:not(:disabled) { background: var(--rosa-hover); border-color: var(--rosa-hover); }
+.boton-secundario { background: transparent; color: var(--verde-oscuro); border: 2px solid var(--verde-oscuro); }
+.boton-secundario:hover { background: var(--verde-oscuro); color: #fff; }
+.boton-texto { background: none; border: 0; color: var(--rosa-texto); text-decoration: underline; text-underline-offset: .15em; padding-inline: .5rem; }
+.boton-texto:hover { color: var(--rosa-hover); }
+.boton-borrar { background: none; border: 2px solid var(--rojo); color: var(--rojo); margin-top: 1.25rem; }
+.boton-borrar:hover { background: var(--rojo); color: #fff; }
 
 /* ---------- formularios ---------- */
 
-label { display: block; font-weight: 600; margin: .9rem 0 .25rem; }
-.nota { font-weight: 400; color: var(--texto-suave); font-size: .9rem; }
+label { display: block; font-family: var(--titulos); font-weight: 600; font-size: 1rem; margin: 1rem 0 .3rem; }
+.nota { font-family: 'Lora', Georgia, serif; font-weight: 400; color: var(--texto-suave); font-size: .92rem; }
 input, textarea, select {
   width: 100%; font: inherit; color: var(--texto); background: #fff;
-  border: 1px solid #A88E9B; border-radius: 6px; padding: .6rem .7rem; min-height: 44px;
+  border: 1px solid var(--borde-campo); border-radius: var(--radio-chico); padding: .6rem .8rem; min-height: 44px;
 }
 textarea { resize: vertical; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { border-color: var(--verde); }
 
-.formulario-corto { max-width: 26rem; }
+.formulario-corto { max-width: 28rem; }
 .formulario-corto .boton { margin-top: 1rem; }
 
 .mensaje { min-height: 1.5rem; margin: .75rem 0 0; color: var(--rojo); }
 .mensaje.bien { color: var(--verde-oscuro); }
 
-/* ---------- entrar ---------- */
+/* ---------- entrar: una tarjeta con el semicírculo de la web ---------- */
 
-.entrar { max-width: 24rem; margin: 3rem auto; }
+.entrar {
+  position: relative; overflow: hidden;
+  max-width: 28rem; margin: 2rem auto; padding: 2rem 2rem 2.5rem;
+  background: #fff; border: 1px solid var(--borde); border-radius: var(--radio);
+}
+/* El mismo arco del logo que adorna las franjas de la web */
+.entrar::before {
+  content: ""; position: absolute; width: 15rem; height: 15rem; right: -5rem; bottom: -9.5rem;
+  border: 2rem solid var(--rosa); border-radius: 50%; clip-path: inset(0 0 50% 0);
+  opacity: .12; pointer-events: none;
+}
+.entrar > * { position: relative; }
 .entrar .boton { width: 100%; margin-top: 1rem; }
 
 /* ---------- pestañas ---------- */
 
-.pestanas { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--borde); margin-bottom: 1.5rem; }
+.pestanas { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--borde); margin-bottom: 2rem; }
 .pestanas button {
-  font: inherit; font-weight: 600; background: none; border: 0; color: var(--texto-suave);
+  font-family: var(--titulos); font-weight: 600; font-size: 1rem; background: none; border: 0; color: var(--texto-suave);
   padding: .6rem 1rem; min-height: 44px; border-bottom: 3px solid transparent; margin-bottom: -2px;
 }
 .pestanas button:hover { color: var(--rosa-texto); }
@@ -108,17 +150,20 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 .grupo { margin-top: 2rem; }
 .grupo-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
 
-.ficha { background: #fff; border: 1px solid var(--borde); border-radius: 6px; margin-bottom: .5rem; }
-.ficha summary { display: flex; gap: .75rem; align-items: baseline; padding: .8rem 1rem; min-height: 44px; }
+/* Fichas como las tarjetas de la web: blancas, esquinas de 14 px; el borde
+   se vuelve verde al pasar por encima, igual que allí */
+.ficha { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); margin-bottom: .6rem; overflow: hidden; }
+.ficha:hover, .ficha[open] { border-color: var(--verde); }
+.ficha summary { display: flex; gap: .75rem; align-items: baseline; padding: .9rem 1.25rem; min-height: 44px; }
 .ficha summary:hover .ficha-titulo { text-decoration: underline; }
-.ficha[open] summary { border-bottom: 1px solid var(--borde); }
+.ficha[open] summary { border-bottom: 1px solid var(--borde); background: var(--fondo-alt); }
 .ficha-fecha { color: var(--texto-suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ficha-titulo { font-weight: 600; }
-.ficha-campos { padding: 0 1rem 1rem; }
+.ficha-titulo { font-family: var(--titulos); font-weight: 600; color: var(--rosa-texto); }
+.ficha-campos { padding: 0 1.25rem 1.25rem; }
 .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 
-.fuentes { border: 1px dashed var(--borde); border-radius: 6px; margin: 1rem 0 0; padding: .25rem 1rem 1rem; }
-.fuentes legend { font-weight: 600; padding: 0 .25rem; }
+.fuentes { border: 1px dashed var(--borde-campo); border-radius: var(--radio-chico); margin: 1rem 0 0; padding: .25rem 1rem 1rem; }
+.fuentes legend { font-family: var(--titulos); font-weight: 600; padding: 0 .25rem; }
 .fuente { display: grid; grid-template-columns: 1fr 2fr auto; gap: .75rem; align-items: end; }
 .fuentes .boton-secundario { margin-top: .75rem; }
 
@@ -133,6 +178,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
   padding: .5rem 0; border-bottom: 1px solid var(--borde);
 }
 .lista-editoras li > span:first-child { flex: 1; }
+.lista-editoras strong { font-family: var(--titulos); font-weight: 600; }
 .lista-editoras select { width: auto; margin: 0; }
 #mensaje-editoras { margin: -1rem 0 1.5rem; }
 
@@ -151,27 +197,31 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
   .barra-guardar { justify-content: stretch; }
   .barra-guardar p { flex-basis: 100%; }
   .barra-guardar .boton { flex: 1; }
+  .marca img { height: 45px; }
   .marca span { display: none; }
+  h1 { font-size: 1.6rem; }
+  .entrar { padding: 1.5rem 1.25rem 2rem; }
 }
 
 /* ---------- fotos de una ficha ---------- */
 
-.fotos { border: 1px dashed var(--borde); border-radius: 6px; margin: 1rem 0 0; padding: .25rem 1rem 1rem; }
-.fotos legend { font-weight: 600; padding: 0 .25rem; }
+.fotos { border: 1px dashed var(--borde-campo); border-radius: var(--radio-chico); margin: 1rem 0 0; padding: .25rem 1rem 1rem; }
+.fotos legend { font-family: var(--titulos); font-weight: 600; padding: 0 .25rem; }
 .foto { display: grid; grid-template-columns: 96px 1fr auto; gap: .75rem; align-items: start; padding: .75rem 0; border-bottom: 1px solid var(--rosa-claro); }
-.foto-vista { width: 96px; height: 96px; object-fit: cover; border-radius: 4px; background: var(--rosa-claro); display: block; }
+.foto-vista { width: 96px; height: 96px; object-fit: cover; border-radius: var(--radio-chico); background: var(--rosa-claro); display: block; }
 .sin-vista { display: grid; place-items: center; color: var(--texto-suave); font-size: .9rem; }
 .foto-datos label { margin-top: 0; }
 .foto-estado { margin: .35rem 0 0; color: var(--verde-oscuro); font-size: .9rem; min-height: 1.2rem; }
 .foto-estado.error { color: var(--rojo); }
 /* El botón «Añadir fotos» es la etiqueta del selector de archivos, que se
    oculta pero sigue alcanzable con el teclado */
-.boton-archivo { display: inline-flex; align-items: center; width: auto; margin-top: .75rem; font-weight: 400; }
+.boton-archivo { display: inline-flex; align-items: center; width: auto; margin-top: .75rem; }
 .boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .boton-archivo:focus-within { outline: 3px solid var(--verde); outline-offset: 2px; }
 
 /* Manualidades: el panel entero es una lista de fotos, con fecha */
 .foto-fecha label { margin-top: .6rem; }
+.foto-datos label { font-size: .95rem; }
 .foto-fecha input { max-width: 12rem; }
 #fotos-regalos .boton-archivo { margin-bottom: .25rem; }
 #fotos-regalos .lista-fotos:empty::before { content: "Todavía no hay fotos. Añade la primera con «Añadir fotos»."; display: block; padding: .75rem 0 0; color: var(--texto-suave); }
@@ -179,7 +229,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 /* ---------- crónicas sugeridas ---------- */
 
 /* Caja rosa claro: es lo único que pide una acción al entrar en Actualidad */
-.sugerencias { background: var(--rosa-claro); border-radius: 6px; padding: 1rem 1.25rem; margin: 1rem 0 0; }
+.sugerencias { background: var(--rosa-claro); border-radius: var(--radio); padding: 1.25rem 1.5rem; margin: 1rem 0 0; }
 .sugerencias h2 { margin-bottom: .25rem; }
 .sugerencias .ayuda { margin-bottom: .5rem; }
 .sugerencias ul { list-style: none; margin: 0; padding: 0; }
@@ -196,8 +246,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 
 .sugerencias + .sugerencias { margin-top: .75rem; }
 .sugerencias li.publicacion { display: grid; grid-template-columns: 64px 1fr; gap: .75rem; align-items: start; }
-.publicacion > img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+.publicacion > img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radio-chico); }
 .publicacion p { margin: 0; }
 .publicacion-cabecera { color: var(--texto-suave); font-size: .9rem; }
 .publicacion .publicacion-texto { margin: .2rem 0 .4rem; }
 .publicacion-botones { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+
+/* Sobre el rosa claro, el gris y el verde de siempre se quedan justos de
+   contraste: texto algo más oscuro y botones con fondo blanco */
+.sugerencias .ayuda, .sugerencias .publicacion-cabecera { color: #5E5757; }
+.sugerencias .boton-secundario { background: #fff; }
+.sugerencias .boton-secundario:hover { background: var(--verde-oscuro); }

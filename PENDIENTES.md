@@ -211,15 +211,16 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
       en la raíz de un dominio).
 - [ ] **Correo propio** con el mismo dominio (hoy es un Gmail). Al cambiarlo,
       actualizar `CORREO_DESTINO` en el build y el pie.
-- [ ] **Google Search Console**: la web ya está preparada (fase 5).
-      1. En https://search.google.com/search-console, «Añadir propiedad» →
-         «Prefijo de la URL» → la dirección de la web.
-      2. Elegir verificar con «Etiqueta HTML» y copiar solo el valor de
-         `content="..."`.
-      3. Ponerlo en `VERIFICACION_GOOGLE` en [scripts/build.py](scripts/build.py),
-         publicar y pulsar «Verificar».
-      4. En «Sitemaps», enviar `sitemap.xml`.
-      Con dominio propio, repetir con la nueva dirección.
+- [x] **Google Search Console**: propiedad `https://mujerycancer.org/`
+      verificada con la etiqueta HTML (`VERIFICACION_GOOGLE` en
+      [scripts/build.py](scripts/build.py), dic. 2026).
+      - [ ] En «Sitemaps», enviar `sitemap.xml`.
+      - [ ] En «Inspección de URL», solicitar la indexación de la portada: en
+            Google aún sale un resultado antiguo de `http://mujerycancer.org`
+            («AMACGEMA - … clientela diversa…») que no es de esta web. Si
+            sigue, añadir también la propiedad `http://` y usar «Eliminaciones»
+            → «Borrar contenido obsoleto».
+      Con dominio propio nuevo, repetir con la nueva dirección.
 - [ ] **Google Business Profile** (guía y datos listos en [GOOGLE-MAPS.md](GOOGLE-MAPS.md); se puede hacer ya): crear o reclamar la ficha de la sede
       (dirección, horario, teléfono, fotos) para aparecer en Maps al buscar
       «asociación cáncer de mama Zaragoza».

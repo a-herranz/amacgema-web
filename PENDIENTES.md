@@ -220,9 +220,10 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
             («AMACGEMA - … clientela diversa…») que no es de esta web. Si
             sigue pasadas un par de semanas, añadir también la propiedad
             `http://` y usar «Eliminaciones» → «Borrar contenido obsoleto».
-      - [ ] La propiedad está verificada con la cuenta personal de Alberto:
+      - [x] La propiedad está verificada con la cuenta personal de Alberto:
             añadir a amacgema@gmail.com como propietaria (Configuración →
-            «Usuarios y permisos») para que la asociación no dependa de él.
+            «Usuarios y permisos») para que la asociación no dependa de él
+            (hecho, dic. 2026).
       Con dominio propio nuevo, repetir con la nueva dirección.
 - [ ] **Google Business Profile** (guía y datos listos en [GOOGLE-MAPS.md](GOOGLE-MAPS.md); se puede hacer ya): crear o reclamar la ficha de la sede
       (dirección, horario, teléfono, fotos) para aparecer en Maps al buscar

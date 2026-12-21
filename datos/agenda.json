@@ -1,0 +1,57 @@
+{
+  "citas": [
+    {
+      "fecha": "2026-10-23",
+      "titulo": "Charla informativa sobre el Cáncer Genital y de Mama",
+      "hora": "18:00",
+      "lugar": "Salón de actos, casa cultura, Pinseque (Zaragoza)",
+      "texto": "Ponte en su piel, el cáncer nos TOCA a todos. Público a partir de los 14 años"
+    },
+    {
+      "fecha": "2026-10-26",
+      "titulo": "XXV Jornada Aragonesa de Cáncer de Mama",
+      "hora": "17:30",
+      "lugar": "Salón de actos Centro Joaquín Roncal. Fundación CAI-ASC, c/San Braulio, 5-7 (Zaragoza)",
+      "enlace": "proyecto-jornada-cancer-mama.html",
+      "texto": "Hablemos de grandes supervivientes. Necesidades y barreras, mesa debate"
+    }
+  ],
+  "repetidas": [
+    {
+      "cuando": "Primer martes de cada mes",
+      "titulo": "Café de nuevas acogidas",
+      "enlace": "ayuda-testimonial-cafes.html",
+      "texto": "Para mujeres que están pasando ahora por la enfermedad. Lo coordina la psicooncóloga. Confirma antes tu asistencia."
+    },
+    {
+      "cuando": "Tercer martes de cada mes",
+      "titulo": "Café de voluntarias y socias",
+      "enlace": "ayuda-testimonial-cafes.html",
+      "texto": "Encuentro entre compañeras para compartir el día a día. En julio, «Los cafés del verano»."
+    },
+    {
+      "cuando": "Cada trimestre",
+      "titulo": "Talleres de la sede",
+      "enlace": "actividades-guiadas.html",
+      "texto": "Ejercicio, relajación, danza y más, en tres trimestres: enero-marzo, abril-junio y septiembre-diciembre."
+    },
+    {
+      "cuando": "Cada mayo",
+      "titulo": "Jornada Aragonesa de Cáncer Ginecológico",
+      "enlace": "proyecto-jornada-cancer-ginecologico.html",
+      "texto": "Jornada abierta de divulgación y prevención."
+    },
+    {
+      "cuando": "Cada mayo",
+      "titulo": "Marcha por la Salud",
+      "enlace": "proyecto-marcha-por-la-salud.html",
+      "texto": "Andada popular de unos 3 km por el Parque José Antonio Labordeta."
+    },
+    {
+      "cuando": "Cada octubre",
+      "titulo": "Jornada Aragonesa de Cáncer de Mama",
+      "enlace": "proyecto-jornada-cancer-mama.html",
+      "texto": "Especialistas explican los avances en cáncer de mama, en torno al 19 de octubre."
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "noticias": [
+    {
+      "fecha": "2026-12-01",
+      "titulo": "Jornada «Sin letra pequeña: hablando de lo que no se ve en cáncer de mama»",
+      "enlace": "sensibilizacion.html",
+      "texto": "AMAC-GEMA la organizó en el Espacio Ibercaja Xplora de Zaragoza con la AECC en Zaragoza, la Asociación Española de Cáncer de Mama Metastásico y Roche Farma. Pacientes, familiares y profesionales defendieron que el tratamiento se decida entre la paciente y su equipo, contando con su calidad de vida y no solo con la enfermedad. Una socia participó en la mesa «Nuestro día a día, sin letra pequeña».",
+      "fuentes": [
+        {
+          "medio": "IIS Aragón",
+          "url": "https://www.iisaragon.es/personas-con-cancer-de-mama-familiares-y-profesionales-defienden-las-decisiones-compartidas-para-que-el-tratamiento-se-adapte-a-su-vida-y-no-al-reves/"
+        },
+        {
+          "medio": "Infobae",
+          "url": "https://www.infobae.com/america/agencias/2026/12/03/pacientes-y-profesionales-sanitarios-reivindican-la-toma-de-decisiones-compartidas-en-el-abordaje-del-cancer-de-mama/"
+        }
+      ]
+    },
+    {
+      "fecha": "2026-10-26",
+      "titulo": "XXV Jornada Aragonesa de Cáncer de Mama",
+      "enlace": "proyecto-jornada-cancer-mama.html",
+      "texto": "«Hablemos de grandes supervivientes», en el Centro Joaquín Roncal: las secuelas físicas, emocionales, laborales y sociales que siguen después del alta. Intervinieron el consejero de Sanidad, Ángel Sanz, la Dra. Isabel Vicente, de la Unidad de Mama del Hospital Miguel Servet, y la psicóloga y la trabajadora social de la asociación.",
+      "fuentes": [
+        {
+          "medio": "Aragón Digital",
+          "url": "https://www.aragondigital.es/articulo/sanidad/otra-cara-superar-cancer-mama-secuelas-que-continuan-alta/202610261944031018066.html"
+        },
+        {
+          "medio": "Consalud",
+          "url": "https://www.consalud.es/autonomias/aragon/aragon-supera-la-referencia-europea-de-participacion-en-el-cribado-de-cancer-de-mama-con-un-73.html"
+        }
+      ]
+    },
+    {
+      "fecha": "2026-10-19",
+      "titulo": "Día del Cáncer de Mama: la asociación, en prensa, radio y televisión",
+      "enlace": "sensibilizacion.html#en-los-medios",
+      "texto": "La presidenta, María José Rivas, habló de prevención en Aragón Digital («La prevención está en nuestras manos»). La asociación estuvo también en COPE Aragón y en Aragón TV, donde pidió más investigación y nuevos tratamientos para cronificar el cáncer de mama.",
+      "fuentes": [
+        {
+          "medio": "Aragón Digital",
+          "url": "https://www.aragondigital.es/articulo/sanidad/maria-jose-rivas-cancer-mama-prevencion-nuestras-manos/202610190900001015702.html"
+        },
+        {
+          "medio": "COPE Aragón",
+          "url": "https://www.cope.es/emisoras/aragon/zaragoza-provincia/zaragoza/audios/cancer-mama-bata-blanca-miedo-llorar-sentirse-triste-no-significa-afrontar-mal-enfermedad-20261019_3458360.html"
+        },
+        {
+          "medio": "Aragón TV",
+          "url": "https://www.aragonplay.es/aragonnoticias/aragon/amac-gema-reivindica-la-investigacion-y-la-llegada-de-nuevos-tratamientos-para-cronificar-el-cancer-de-mama.html"
+        }
+      ]
+    },
+    {
+      "fecha": "2026-10-19",
+      "titulo": "«Think Pink» con Martín Martín",
+      "enlace": "como-ayudar-empresas.html",
+      "texto": "Durante todo octubre, la cadena aragonesa donó a AMAC-GEMA el 10 % de las ventas de una selección de dulces y productos rosas en sus 85 tiendas. La colaboración empezó en febrero de 2015 y desde entonces ha recaudado más de 40.000 euros para la asociación.",
+      "fuentes": [
+        {
+          "medio": "Hoy Aragón",
+          "url": "https://www.hoyaragon.es/zaragoza/martin-martin-amac-gema-cancer-mama/20261019110702150028.html"
+        }
+      ]
+    },
+    {
+      "fecha": "2026-09-07",
+      "titulo": "Dorsales solidarios en la Carrera de la Mujer",
+      "texto": "La Carrera de la Mujer de Zaragoza, el 8 de noviembre, volvió a ofrecer dorsales cuyo importe va íntegro a AMAC-GEMA.",
+      "fuentes": [
+        {
+          "medio": "El Español",
+          "url": "https://www.elespanol.com/mujer/20260907/zaragoza-vuelve-tenirse-rosa-carrera-mujer-abre-inscripciones-edicion/1003744371532_0.html"
+        }
+      ]
+    },
+    {
+      "fecha": "2026-05-17",
+      "titulo": "XI Marcha por la Salud",
+      "enlace": "proyecto-marcha-por-la-salud.html",
+      "texto": "Paseo de 3 km por el Parque Grande, a las 11:00, abierto a todo el mundo: andando, corriendo, en patines, en silla de ruedas o con carrito.",
+      "fuentes": [
+        {
+          "medio": "Zaragoza Deporte",
+          "url": "https://zaragozadeporte.com/Boletin/BoletinWeb.asp?id=615"
+        }
+      ]
+    },
+    {
+      "fecha": "2026-05-05",
+      "titulo": "V Jornada Aragonesa de Humanización en Cáncer de Mama",
+      "texto": "La organizó el Instituto de Investigación Sanitaria de Aragón en la Fundación Ibercaja Patio de la Infanta, con AMAC-GEMA entre las entidades colaboradoras.",
+      "fuentes": [
+        {
+          "medio": "Fundación Ibercaja",
+          "url": "https://www.fundacionibercaja.es/actividades/congresos-y-jornadas/v-jornada-aragonesa-de-humanizacion-en-cancer-de-mama-en-zaragoza-zaragoza/"
+        }
+      ]
+    },
+    {
+      "fecha": "2025-11-14",
+      "titulo": "Taller en el Congreso de la AECC en Aragón",
+      "enlace": "sensibilizacion.html",
+      "texto": "En el congreso para personas con cáncer y sus familias, en el Palacio de Congresos de Zaragoza, la psicóloga de la asociación dio el taller «La risa y el humor, los \"analgésicos\" naturales de la vida».",
+      "fuentes": [
+        {
+          "medio": "AECC, programa del congreso",
+          "url": "https://congresos.contraelcancer.es/aragon/wp-content/uploads/sites/3/2025/10/FOLLETO_Congreso-Aragon-2025-3.pdf"
+        }
+      ]
+    },
+    {
+      "fecha": "2025-10-28",
+      "titulo": "XXIV Jornada Aragonesa de Cáncer de Mama",
+      "enlace": "proyecto-jornada-cancer-mama.html",
+      "texto": "«Cáncer de mama; de dónde venimos, hacia dónde vamos», en el Centro Joaquín Roncal, con dos ponencias: inteligencia artificial y cáncer de mama, y cáncer de mama y estilo de vida.",
+      "fuentes": [
+        {
+          "medio": "Fundación CAI",
+          "url": "https://www.fundacioncai.es/act/xxiv-jornada-aragonesa-de-cancer-de-mama-amac-gema"
+        }
+      ]
+    },
+    {
+      "fecha": "2025-10-19",
+      "titulo": "Entrevista en Heraldo de Aragón",
+      "enlace": "sensibilizacion.html#en-los-medios",
+      "texto": "Por el Día del Cáncer de Mama, sobre cómo afrontar el diagnóstico: las mujeres deben saber que no están solas.",
+      "fuentes": [
+        {
+          "medio": "Heraldo de Aragón",
+          "url": "https://www.heraldo.es/noticias/aragon/2025/10/19/como-afrontar-diagnostico-cancer-mama-las-mujeres-deben-saber-que-no-estan-solas-apoyo-es-clave-1863014.html"
+        }
+      ]
+    },
+    {
+      "fecha": "2025-05-18",
+      "titulo": "X Marcha por la Salud",
+      "enlace": "proyecto-marcha-por-la-salud.html",
+      "texto": "«Por la salud, por la vida, juntas»: unas 600 personas caminaron con la asociación, con animación, zumba y sorteo de regalos.",
+      "fuentes": [
+        {
+          "medio": "Hoy Aragón",
+          "url": "https://www.hoyaragon.es/articulo/zaragoza/zaragoza-camina-unida-vida-x-marcha-salud-amac-gema/20250505103116095488.html"
+        }
+      ]
+    },
+    {
+      "fecha": "2025-05-12",
+      "titulo": "VI Jornada Aragonesa de Cáncer Ginecológico",
+      "enlace": "proyecto-jornada-cancer-ginecologico.html",
+      "texto": "«Virus del Papiloma Humano: qué necesitamos saber», en el Centro Joaquín Roncal. Se llenó la sala."
+    },
+    {
+      "fecha": "2025-04-10",
+      "titulo": "Camiseta «Me voy a casa»",
+      "enlace": "sensibilizacion.html",
+      "texto": "En la IV Jornada Aragonesa de Humanización en Cáncer de Mama se presentó una camiseta con bolsillos para llevar los drenajes tras la operación, diseñada por cirujanas del Hospital Miguel Servet con la AECC y AMAC-GEMA.",
+      "fuentes": [
+        {
+          "medio": "IIS Aragón",
+          "url": "https://www.iisaragon.es/una-camiseta-especial-tras-la-cirugia-del-cancer-de-mama/"
+        }
+      ]
+    }
+  ]
+}

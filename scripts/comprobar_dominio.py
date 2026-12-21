@@ -46,9 +46,10 @@ def curl(url, *extra):
 print("\n1. DNS (panel de Arsys: Entradas DNS de mujerycancer.org)")
 a = nslookup("A", DOMINIO)
 # Con varias direcciones, nslookup pone una por línea: se toman todas las
-# que vienen después del nombre (las de antes son del servidor consultado)
-ips = set(re.findall(r"\b(\d{1,3}(?:\.\d{1,3}){3})\b",
-                     a.split("Name:")[-1] if "Name:" in a else a.split("Nombre:")[-1]))
+# que vienen después del primer nombre (las de antes son del servidor
+# consultado). En Linux repite «Name:» antes de cada dirección.
+clave = "Name:" if "Name:" in a else "Nombre:"
+ips = set(re.findall(r"\b(\d{1,3}(?:\.\d{1,3}){3})\b", a.split(clave, 1)[-1]))
 anotar(IPS_GITHUB <= ips, "%s apunta a GitHub Pages" % DOMINIO, ", ".join(sorted(ips)) or "sin respuesta")
 anotar(IP_WORDPRESS not in ips, "ya no apunta al WordPress antiguo (%s)" % IP_WORDPRESS)
 www = nslookup("CNAME", "www." + DOMINIO)

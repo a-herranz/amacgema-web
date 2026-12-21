@@ -6,7 +6,7 @@
 #   saber antes de unir los cambios si algo se ha roto.
 # - Se puede lanzar a mano desde la pestaña Actions ("Run workflow").
 # - Cada lunes se regenera y publica sola, para que las citas pasadas de la
-#   agenda (templates/agenda.txt) desaparezcan aunque nadie toque la web.
+#   agenda (datos/agenda.json) desaparezcan aunque nadie toque la web.
 #
 # Solo se publica la carpeta publicar/: el código fuente, las plantillas y
 # los documentos internos (PENDIENTES.md...) no llegan a la web.

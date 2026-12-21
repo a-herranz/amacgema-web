@@ -70,8 +70,8 @@ No hay ninguna forma de donar: todo pasa por «contacta».
 
 - [x] **Agenda** (fase 4, nov. 2026): página [Agenda](pages/agenda.html) y
       bloque «Próximas citas» en la portada, generados desde
-      [templates/agenda.txt](templates/agenda.txt), que se edita desde el
-      navegador. Las citas pasadas desaparecen solas (la web se regenera cada
+      [datos/agenda.json](datos/agenda.json), que se edita desde el
+      editor de la web (/admin, ver [EDITOR.md](EDITOR.md)). Las citas pasadas desaparecen solas (la web se regenera cada
       lunes). Ya tiene las citas fijas (cafés, talleres, Jornadas, Marcha).
   - [ ] Añadir las fechas concretas: próxima Jornada de Cáncer Ginecológico,
         Marcha por la Salud y talleres del próximo trimestre.

@@ -90,7 +90,7 @@ NAV_LINKS = [
 SALIDA = "publicar"
 
 # Carpetas que se copian tal cual a la web publicada
-ESTATICOS = ["css", "js", "img", "docs", "fonts"]
+ESTATICOS = ["css", "js", "img", "docs", "fonts", "admin"]
 
 # En GitHub Actions (variable CI), un fallo del buscador detiene la
 # publicación; en local solo avisa.
@@ -354,12 +354,12 @@ def poner_correos(html, correos, fname):
 
 
 # ---------- Agenda ----------
-# Las citas viven en templates/agenda.txt (formato explicado en el propio
-# archivo). {{AGENDA}} pinta la página completa y {{PROXIMAS_CITAS}} el
+# Las citas viven en datos/agenda.json, que se edita desde el editor de la
+# web (/admin, configurado en admin/config.yml). {{AGENDA}} pinta la página completa y {{PROXIMAS_CITAS}} el
 # bloque de la portada, que solo aparece si hay citas con fecha por venir.
 # Las citas pasadas pasan solas al bloque «Últimas fechas» de la página y,
 # tras MESES_ULTIMAS_FECHAS, desaparecen: el workflow regenera la web cada lunes.
-AGENDA_FUENTE = os.path.join("templates", "agenda.txt")
+AGENDA_FUENTE = os.path.join("datos", "agenda.json")
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
          "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
@@ -373,6 +373,15 @@ MESES_ULTIMAS_FECHAS = 6
 AGENDA_VISIBLE_MESES = 12
 
 
+def leer_json(ruta):
+    """Lee un archivo de datos JSON con un error claro si está mal escrito."""
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError as e:
+        raise ValueError("%s, línea %d: el archivo está mal escrito (%s)" % (ruta, e.lineno, e.msg))
+
+
 def solo_si(texto, marca, mostrar):
     """Quita el bloque {{SI_MARCA}}...{{FIN_SI_MARCA}} si no hay que
     mostrarlo; si hay que mostrarlo, quita solo las marcas."""
@@ -381,33 +390,29 @@ def solo_si(texto, marca, mostrar):
 
 
 def leer_agenda():
-    """Devuelve (con_fecha, repetidas): con_fecha ordenadas por fecha."""
-    citas, actual = [], None
-    for numero, linea in enumerate(read(AGENDA_FUENTE).splitlines(), 1):
-        if linea.startswith("#") or not linea.strip():
-            continue
-        m = re.match(r"^\[(fecha|cada):\s*(.+?)\]\s*$", linea)
-        if m:
-            actual = {"tipo": m.group(1), "cuando": m.group(2), "texto": []}
-            if actual["tipo"] == "fecha":
+    """Devuelve (con_fecha, repetidas): con_fecha ordenadas por fecha.
+    datos/agenda.json lo escribe el editor de la web (/admin) o se edita a
+    mano: {"citas": [...], "repetidas": [...]}."""
+    datos = leer_json(AGENDA_FUENTE)
+    citas = []
+    for tipo, lista, clave in (("fecha", "citas", "fecha"), ("cada", "repetidas", "cuando")):
+        for numero, d in enumerate(datos.get(lista) or [], 1):
+            cuando = str(d.get(clave) or "").strip()[:10 if tipo == "fecha" else None]
+            cita = {"tipo": tipo, "cuando": cuando,
+                    "titulo": (d.get("titulo") or "").strip(),
+                    "texto": [t for t in [(d.get("texto") or "").strip()] if t]}
+            for campo in ("hora", "lugar", "enlace"):
+                if (d.get(campo) or "").strip():
+                    cita[campo] = d[campo].strip()
+            if tipo == "fecha":
                 try:
-                    actual["fecha"] = datetime.date.fromisoformat(actual["cuando"])
+                    cita["fecha"] = datetime.date.fromisoformat(cuando)
                 except ValueError:
-                    raise ValueError("%s, línea %d: la fecha debe ser AAAA-MM-DD"
-                                     % (AGENDA_FUENTE, numero))
-            citas.append(actual)
-            continue
-        if actual is None:
-            raise ValueError("%s, línea %d: texto fuera de una cita" % (AGENDA_FUENTE, numero))
-        campo = re.match(r"^(titulo|hora|lugar|enlace):\s*(.*)$", linea)
-        if campo:
-            actual[campo.group(1)] = campo.group(2).strip()
-        else:
-            actual["texto"].append(linea.strip())
-    for cita in citas:
-        if not cita.get("titulo"):
-            raise ValueError("%s: la cita [%s: %s] no tiene título"
-                             % (AGENDA_FUENTE, cita["tipo"], cita["cuando"]))
+                    raise ValueError("%s: la cita n.º %d de «%s» no tiene una fecha válida (AAAA-MM-DD)"
+                                     % (AGENDA_FUENTE, numero, lista))
+            if not cita["titulo"]:
+                raise ValueError("%s: la cita [%s: %s] no tiene título" % (AGENDA_FUENTE, tipo, cuando))
+            citas.append(cita)
     con_fecha = sorted((c for c in citas if c["tipo"] == "fecha"), key=lambda c: c["fecha"])
     return con_fecha, [c for c in citas if c["tipo"] == "cada"]
 
@@ -573,50 +578,40 @@ def proximas_citas_html(con_fecha):
 
 
 # ---------- Actualidad ----------
-# Las noticias viven en templates/actualidad.txt (formato explicado en el
-# propio archivo). {{ACTUALIDAD}} pinta la página completa, agrupada por
+# Las noticias viven en datos/actualidad.json, que se edita desde el editor
+# de la web (/admin, configurado en admin/config.yml). {{ACTUALIDAD}} pinta la página completa, agrupada por
 # años, y {{ULTIMAS_NOTICIAS}} el bloque de la portada. Como la Agenda, la
 # página solo se enlaza (pie, portada, buscador, sitemap) si hay alguna
 # noticia de los últimos ACTUALIDAD_VISIBLE_MESES meses: una sección de
 # noticias parada da peor imagen que no tenerla.
-ACTUALIDAD_FUENTE = os.path.join("templates", "actualidad.txt")
+ACTUALIDAD_FUENTE = os.path.join("datos", "actualidad.json")
 ACTUALIDAD_VISIBLE_MESES = 12
 NOTICIAS_EN_PORTADA = 3
 
 
 def leer_actualidad():
-    """Noticias de la más reciente a la más antigua."""
-    noticias, actual = [], None
-    for numero, linea in enumerate(read(ACTUALIDAD_FUENTE).splitlines(), 1):
-        if linea.startswith("#") or not linea.strip():
-            continue
-        m = re.match(r"^\[fecha:\s*(.+?)\]\s*$", linea)
-        if m:
-            try:
-                fecha = datetime.date.fromisoformat(m.group(1))
-            except ValueError:
-                raise ValueError("%s, línea %d: la fecha debe ser AAAA-MM-DD"
-                                 % (ACTUALIDAD_FUENTE, numero))
-            actual = {"fecha": fecha, "texto": [], "fuentes": []}
-            noticias.append(actual)
-            continue
-        if actual is None:
-            raise ValueError("%s, línea %d: texto fuera de una noticia" % (ACTUALIDAD_FUENTE, numero))
-        campo = re.match(r"^(titulo|enlace|fuente):\s*(.*)$", linea)
-        if not campo:
-            actual["texto"].append(linea.strip())
-        elif campo.group(1) == "fuente":
-            medio, _, url = campo.group(2).partition("|")
-            if not url.strip().startswith("http"):
-                raise ValueError("%s, línea %d: la fuente va como «Medio | https://...»"
-                                 % (ACTUALIDAD_FUENTE, numero))
-            actual["fuentes"].append((medio.strip(), url.strip()))
-        else:
-            actual[campo.group(1)] = campo.group(2).strip()
-    for noticia in noticias:
-        if not noticia.get("titulo"):
-            raise ValueError("%s: la noticia del %s no tiene título"
-                             % (ACTUALIDAD_FUENTE, noticia["fecha"].isoformat()))
+    """Noticias de la más reciente a la más antigua. datos/actualidad.json lo
+    escribe el editor de la web (/admin) o se edita a mano: {"noticias": [...]}."""
+    noticias = []
+    for numero, d in enumerate(leer_json(ACTUALIDAD_FUENTE).get("noticias") or [], 1):
+        try:
+            fecha = datetime.date.fromisoformat(str(d.get("fecha") or "").strip()[:10])
+        except ValueError:
+            raise ValueError("%s: la noticia n.º %d no tiene una fecha válida (AAAA-MM-DD)"
+                             % (ACTUALIDAD_FUENTE, numero))
+        noticia = {"fecha": fecha, "titulo": (d.get("titulo") or "").strip(),
+                   "texto": [t for t in [(d.get("texto") or "").strip()] if t], "fuentes": []}
+        if (d.get("enlace") or "").strip():
+            noticia["enlace"] = d["enlace"].strip()
+        for f in d.get("fuentes") or []:
+            medio, url = (f.get("medio") or "").strip(), (f.get("url") or "").strip()
+            if not url.startswith("http"):
+                raise ValueError("%s: en «%s», la dirección de la fuente debe empezar por https://"
+                                 % (ACTUALIDAD_FUENTE, noticia["titulo"]))
+            noticia["fuentes"].append((medio, url))
+        if not noticia["titulo"]:
+            raise ValueError("%s: la noticia del %s no tiene título" % (ACTUALIDAD_FUENTE, fecha.isoformat()))
+        noticias.append(noticia)
     return sorted(noticias, key=lambda n: n["fecha"], reverse=True)
 
 
@@ -1219,7 +1214,8 @@ def escribir_sitemap(paginas, sin_indexar, fuentes=None):
                  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                  '%s\n</urlset>\n' % urls)
     with open(os.path.join(SALIDA, "robots.txt"), "w", encoding="utf-8") as fh:
-        fh.write("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE_URL)
+        # /admin es el editor de la web: no es contenido
+        fh.write("User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: %ssitemap.xml\n" % SITE_URL)
 
 
 # IndexNow: protocolo con el que Bing (y otros buscadores que lo comparten)
@@ -1658,10 +1654,10 @@ def build():
     if not actualidad_visible:
         sin_indexar.add("actualidad.html")
         avisar("la Actualidad está oculta: no hay noticias de los últimos %d meses "
-               "(templates/actualidad.txt)." % ACTUALIDAD_VISIBLE_MESES)
+               "(datos/actualidad.json)." % ACTUALIDAD_VISIBLE_MESES)
     if not agenda_visible:
         avisar("la Agenda está oculta: no hay citas con fecha de los últimos %d "
-               "meses ni próximas (templates/agenda.txt)." % AGENDA_VISIBLE_MESES)
+               "meses ni próximas (datos/agenda.json)." % AGENDA_VISIBLE_MESES)
 
     page_paths = []
     for dirpath, _dirnames, filenames in os.walk("pages"):

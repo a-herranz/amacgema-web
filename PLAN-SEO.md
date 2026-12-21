@@ -165,7 +165,7 @@ contar, una entrada breve con fotos:
       Mejor seis al año de verdad que una al mes de relleno.
       Hecho (dic. 2026): [actualidad.html](pages/actualidad.html), con las
       noticias de 2025 y 2026 sacadas de la prensa, cada una con su fuente. Se
-      escriben en `templates/actualidad.txt`; las tres últimas salen en la
+      escriben desde el editor de la web (/admin, ver [EDITOR.md](EDITOR.md)); las tres últimas salen en la
       portada y la página se oculta sola si pasa un año sin noticias. Las
       direcciones de «noticias» de la web antigua llevan aquí. Faltan las
       fotos y que la asociación decida quién añade las noticias.

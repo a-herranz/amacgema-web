@@ -23,8 +23,8 @@ Algunos textos no están en una página sino en piezas comunes a todas:
 | Menú principal | `templates/navbar.html` |
 | Texto de los correos que se abren al pulsar «Escríbenos» y similares | `templates/correos.txt` |
 | Bloque final «¿Te preocupa algo de lo que acabas de leer?» | `templates/cierre-apoyo.html` |
-| Citas de la Agenda | `templates/agenda.txt` (las instrucciones están al principio del archivo) |
-| Noticias de Actualidad | `templates/actualidad.txt` (las instrucciones están al principio del archivo) |
+| Citas de la Agenda | Mejor desde el editor: <https://mujerycancer.org/admin/> (guía en [EDITOR.md](EDITOR.md)). Los datos están en `datos/agenda.json` |
+| Noticias de Actualidad | Mejor desde el editor: <https://mujerycancer.org/admin/> (guía en [EDITOR.md](EDITOR.md)). Los datos están en `datos/actualidad.json` |
 | Fotos de la galería (al final de la Agenda) | Sube la foto a la carpeta `galeria/` («Add file» › «Upload files») y descríbela en `templates/galeria.txt` |
 | Fotos de ejemplos de Regalos solidarios | Sube la foto a la carpeta `galeria/regalos/` y descríbela en `templates/regalos.txt` |
 

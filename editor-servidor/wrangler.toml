@@ -17,12 +17,12 @@ binding = "USUARIOS"
 id = "ab4ad4fab22c41fb93cbb7b26d25ded8"
 
 # Estadísticas de visitas (contadores por día y página, sin datos personales).
-# Para activarlas (una sola vez; ver EDITOR.md):
+# Ya activadas (dic. 2026). Para recrearlas en otra cuenta (ver EDITOR.md):
 #   1. npx wrangler d1 create amacgema-estadisticas
 #   2. quitar los «#» de las líneas de abajo y pegar el database_id que sale
 #   3. npx wrangler deploy
 # La tabla se crea sola.
-# [[d1_databases]]
-# binding = "ESTADISTICAS"
-# database_name = "amacgema-estadisticas"
-# database_id = "PEGAR-AQUI-EL-ID"
+[[d1_databases]]
+binding = "ESTADISTICAS"
+database_name = "amacgema-estadisticas"
+database_id = "43b763d7-a92f-4ac8-9094-fe6f68c87710"

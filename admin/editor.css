@@ -80,8 +80,6 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .marca { display: flex; align-items: center; gap: .9rem; text-decoration: none; }
 .marca img { height: 55px; width: auto; display: block; }
 .marca span { font-family: var(--titulos); font-weight: 600; color: var(--rosa-texto); font-size: 1.05rem; }
-.sesion { display: flex; align-items: center; gap: .5rem; color: var(--texto-suave); }
-#quien { font-family: var(--titulos); font-weight: 600; font-size: .95rem; }
 
 main { max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
 
@@ -134,15 +132,48 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 .entrar > * { position: relative; }
 .entrar .boton { width: 100%; margin-top: 1rem; }
 
-/* ---------- pestañas ---------- */
+/* ---------- menú: el de la web (css/styles.css, .nav-principal) ----------
+   Poppins, texto oscuro, la página abierta en rosa con raya debajo. En
+   móvil, tras la hamburguesa y en columna, con la raya a la izquierda. */
 
-.pestanas { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--borde); margin-bottom: 2rem; }
-.pestanas button {
-  font-family: var(--titulos); font-weight: 600; font-size: 1rem; background: none; border: 0; color: var(--texto-suave);
-  padding: .6rem 1rem; min-height: 44px; border-bottom: 3px solid transparent; margin-bottom: -2px;
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.nav-principal ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 1.4rem; }
+.nav-principal button {
+  font-family: var(--titulos); font-weight: 600; font-size: 1rem; color: var(--texto);
+  background: none; border: 0; border-bottom: 2px solid transparent; padding: .5rem 0; min-height: 44px;
 }
-.pestanas button:hover { color: var(--rosa-texto); }
-.pestanas button[aria-current="page"] { color: var(--rosa-texto); border-bottom-color: var(--rosa-oscuro); }
+.nav-principal button:hover { color: var(--rosa-texto); }
+.nav-principal [data-pestana][aria-current="page"] { color: var(--rosa-oscuro); border-bottom-color: var(--rosa); }
+/* Quién ha entrado y Salir, aparte del resto: no es una página */
+.nav-sesion { display: flex; align-items: center; gap: .6rem; padding-left: 1.4rem; border-left: 1px solid var(--borde); }
+#quien { color: var(--texto-suave); font-family: var(--titulos); font-weight: 600; font-size: .9rem; }
+#salir { color: var(--rosa-texto); text-decoration: underline; text-underline-offset: .15em; }
+
+.boton-menu-movil { display: none; background: none; border: 0; color: var(--texto); }
+.icono-menu-movil, .icono-menu-movil::before, .icono-menu-movil::after {
+  display: block; width: 22px; height: 2px; border-radius: 2px; background: currentColor;
+}
+.icono-menu-movil { position: relative; }
+.icono-menu-movil::before, .icono-menu-movil::after { content: ""; position: absolute; left: 0; }
+.icono-menu-movil::before { top: -7px; }
+.icono-menu-movil::after { top: 7px; }
+.boton-menu-movil[aria-expanded="true"] .icono-menu-movil { background: transparent; }
+.boton-menu-movil[aria-expanded="true"] .icono-menu-movil::before { transform: translateY(7px) rotate(45deg); }
+.boton-menu-movil[aria-expanded="true"] .icono-menu-movil::after { transform: translateY(-7px) rotate(-45deg); }
+
+@media (max-width: 60rem) {
+  .cabecera { flex-wrap: wrap; }
+  .boton-menu-movil { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+  .boton-menu-movil[hidden] { display: none; }
+  .nav-principal { display: none; width: 100%; }
+  .nav-principal.menu-abierto:not([hidden]) { display: block; }
+  .nav-principal ul { flex-direction: column; align-items: stretch; gap: 0; border-top: 1px solid var(--borde); padding-top: .5rem; }
+  .nav-principal button { display: block; width: 100%; text-align: left; padding: .75rem .25rem; }
+  .nav-principal [data-pestana][aria-current="page"] { border-bottom-color: transparent; border-left: 3px solid var(--rosa); padding-left: .6rem; }
+  .nav-sesion { padding: .75rem .25rem 0; border-left: 0; border-top: 1px solid var(--borde); margin-top: .5rem; }
+  .nav-sesion button { width: auto; }
+}
 
 /* ---------- listas de fichas ---------- */
 

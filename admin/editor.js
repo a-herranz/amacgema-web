@@ -63,12 +63,14 @@
     var dentro = !!sesion;
     $("pantalla-entrar").hidden = dentro;
     $("pantalla-editor").hidden = !dentro;
-    $("sesion").hidden = !dentro;
+    $("menu-editor").hidden = !dentro;
+    $("boton-menu").hidden = !dentro;
+    cerrarMenu();
     if (dentro) {
       $("quien").textContent = sesion.usuario;
       var permitidas = pestanasDelRol();
       document.querySelectorAll("[data-pestana]").forEach(function (b) {
-        b.hidden = permitidas.indexOf(b.dataset.pestana) < 0;
+        b.parentNode.hidden = permitidas.indexOf(b.dataset.pestana) < 0;
       });
       if (permitidas.indexOf(pestana) < 0) pestana = permitidas[0];
       abrirPestana(pestana);
@@ -110,10 +112,33 @@
     cerrarSesion();
   });
 
+  // ---------- menú (hamburguesa en móvil, como en la web) ----------
+
+  function cerrarMenu() {
+    $("menu-editor").classList.remove("menu-abierto");
+    $("boton-menu").setAttribute("aria-expanded", "false");
+    $("boton-menu").querySelector(".sr-only").textContent = "Abrir menú";
+  }
+
+  $("boton-menu").addEventListener("click", function () {
+    var abrir = !$("menu-editor").classList.contains("menu-abierto");
+    if (!abrir) { cerrarMenu(); return; }
+    $("menu-editor").classList.add("menu-abierto");
+    $("boton-menu").setAttribute("aria-expanded", "true");
+    $("boton-menu").querySelector(".sr-only").textContent = "Cerrar menú";
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && $("menu-editor").classList.contains("menu-abierto")) {
+      cerrarMenu();
+      $("boton-menu").focus();
+    }
+  });
+
   // ---------- pestañas ----------
 
   document.querySelectorAll("[data-pestana]").forEach(function (b) {
-    b.addEventListener("click", function () { abrirPestana(b.dataset.pestana); });
+    b.addEventListener("click", function () { cerrarMenu(); abrirPestana(b.dataset.pestana); });
   });
 
   function abrirPestana(nombre) {

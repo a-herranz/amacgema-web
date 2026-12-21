@@ -15,10 +15,22 @@
 <body>
   <header class="cabecera">
     <a class="marca" href="/"><img src="../img/amac-gema-logo-cabecera.webp" width="200" height="125" alt="AMAC-GEMA, ir a la web"><span>Editor de la web</span></a>
-    <div class="sesion" id="sesion" hidden>
-      <span id="quien"></span>
-      <button type="button" class="boton-texto" id="salir">Salir</button>
-    </div>
+    <!-- Menú como el de la web: en fila en escritorio y tras la
+         hamburguesa en móvil. Solo con la sesión iniciada. -->
+    <button class="boton-menu-movil" id="boton-menu" type="button" aria-expanded="false" aria-controls="menu-editor" hidden>
+      <span class="sr-only">Abrir menú</span>
+      <span class="icono-menu-movil" aria-hidden="true"></span>
+    </button>
+    <nav class="nav-principal" id="menu-editor" aria-label="Qué quieres editar" hidden>
+      <ul>
+        <li><button type="button" data-pestana="agenda" aria-current="page">Agenda</button></li>
+        <li><button type="button" data-pestana="actualidad">Actualidad</button></li>
+        <li><button type="button" data-pestana="regalos">Manualidades</button></li>
+        <li><button type="button" data-pestana="contrasena">Mi contraseña</button></li>
+        <li><button type="button" data-pestana="editoras" id="pestana-editoras">Editoras</button></li>
+        <li class="nav-sesion"><span id="quien"></span><button type="button" id="salir">Salir</button></li>
+      </ul>
+    </nav>
   </header>
 
   <main id="principal">
@@ -38,14 +50,6 @@
 
     <!-- Editor -->
     <div id="pantalla-editor" hidden>
-      <nav class="pestanas" aria-label="Qué quieres editar">
-        <button type="button" data-pestana="agenda" aria-current="page">Agenda</button>
-        <button type="button" data-pestana="actualidad">Actualidad</button>
-        <button type="button" data-pestana="regalos">Manualidades</button>
-        <button type="button" data-pestana="contrasena">Mi contraseña</button>
-        <button type="button" data-pestana="editoras" id="pestana-editoras" hidden>Editoras</button>
-      </nav>
-
       <section class="panel" id="panel-agenda">
         <h1>Agenda</h1>
         <p class="ayuda">Las citas pasadas se mueven solas a «Últimas fechas» y a los 6 meses dejan de verse: no hace falta borrarlas.</p>

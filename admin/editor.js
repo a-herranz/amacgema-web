@@ -229,6 +229,7 @@
 
   function crearFicha(tipo, datos, lista, abierta) {
     var nodo = $("plantilla-" + tipo).content.firstElementChild.cloneNode(true);
+    nodo._datos = datos;  // el calendario encuentra así la ficha de cada cita
     enlazarEtiquetas(nodo);
     rellenar(nodo, datos);
     resumen(nodo, datos, tipo);
@@ -418,6 +419,7 @@
       orden.forEach(function (d) { cont.appendChild(crearFicha(def[2], d, lista, false)); });
     });
     pintarVacios();
+    if (nombre === "agenda") pintarCalendario();
   }
 
   function pintarVacios() {
@@ -459,6 +461,128 @@
   $("nueva-cita").addEventListener("click", function () { anadir("agenda", "citas", "lista-citas", "cita", {}); });
   $("nueva-repetida").addEventListener("click", function () { anadir("agenda", "repetidas", "lista-repetidas", "repetida", {}); });
   $("nueva-noticia").addEventListener("click", function () { anadir("actualidad", "noticias", "lista-noticias", "noticia", { fecha: hoy() }); });
+
+  // ---------- calendario de la Agenda ----------
+  // Cuadrícula del mes para ver qué días tienen cita y añadir una en un día
+  // concreto. Solo muestra las citas con fecha; las que se repiten no tienen
+  // un día fijo.
+  var MESES_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  var calMes = null;   // {a: año, m: mes 0-11}
+  var calDia = "";     // día elegido, AAAA-MM-DD
+
+  function isoDia(a, m, d) {
+    return a + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
+
+  function diaLargo(iso) {
+    var p = iso.split("-");
+    return parseInt(p[2], 10) + " de " + MESES_ES[parseInt(p[1], 10) - 1] + " de " + p[0];
+  }
+
+  function abrirFichaDe(cita) {
+    var fichas = $("lista-citas").querySelectorAll("details.ficha");
+    for (var i = 0; i < fichas.length; i++) {
+      if (fichas[i]._datos === cita) {
+        fichas[i].open = true;
+        fichas[i].scrollIntoView({ block: "start" });
+        fichas[i].querySelector("summary").focus();
+        return;
+      }
+    }
+  }
+
+  function pintarCalendario(enfocar) {
+    if (!archivos.agenda) return;
+    var citas = archivos.agenda.contenido.citas || [];
+    var hoyIso = hoy();
+    if (!calMes) {
+      var h = hoyIso.split("-");
+      calMes = { a: parseInt(h[0], 10), m: parseInt(h[1], 10) - 1 };
+    }
+    var porDia = {};
+    citas.forEach(function (c) {
+      if (c.fecha) (porDia[c.fecha] = porDia[c.fecha] || []).push(c);
+    });
+    $("mes-titulo").textContent = MESES_ES[calMes.m].charAt(0).toUpperCase() + MESES_ES[calMes.m].slice(1) + " de " + calMes.a;
+
+    var antes = (new Date(calMes.a, calMes.m, 1).getDay() + 6) % 7;  // la semana empieza en lunes
+    var dias = new Date(calMes.a, calMes.m + 1, 0).getDate();
+    var cuerpo = $("calendario-cuerpo");
+    cuerpo.innerHTML = "";
+    var fila;
+    var botonElegido = null;
+    for (var i = 0; i < antes + dias; i++) {
+      if (i % 7 === 0) { fila = document.createElement("tr"); cuerpo.appendChild(fila); }
+      var celda = document.createElement("td");
+      fila.appendChild(celda);
+      if (i < antes) continue;
+      var d = i - antes + 1;
+      var iso = isoDia(calMes.a, calMes.m, d);
+      var n = (porDia[iso] || []).length;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = d;
+      b.dataset.dia = iso;
+      b.className = "dia" + (n ? " con-citas" : "");
+      b.setAttribute("aria-label", diaLargo(iso) + (n ? ", " + n + (n === 1 ? " cita" : " citas") : ", sin citas"));
+      b.setAttribute("aria-pressed", iso === calDia ? "true" : "false");
+      if (iso === hoyIso) b.setAttribute("aria-current", "date");
+      b.addEventListener("click", function () { calDia = this.dataset.dia; pintarCalendario(true); });
+      celda.appendChild(b);
+      if (iso === calDia) botonElegido = b;
+    }
+
+    // Detalle del día elegido: sus citas y el botón para añadir otra
+    var detalle = $("calendario-dia");
+    detalle.innerHTML = "";
+    if (calDia) {
+      var titulo = document.createElement("p");
+      titulo.className = "calendario-dia-titulo";
+      titulo.textContent = diaLargo(calDia);
+      detalle.appendChild(titulo);
+      var delDia = porDia[calDia] || [];
+      if (!delDia.length) {
+        var vacio = document.createElement("p");
+        vacio.className = "vacio";
+        vacio.textContent = "No hay citas este día.";
+        detalle.appendChild(vacio);
+      }
+      var lista = document.createElement("ul");
+      delDia.forEach(function (c) {
+        var li = document.createElement("li");
+        var ver = document.createElement("button");
+        ver.type = "button";
+        ver.className = "boton-texto";
+        ver.textContent = (c.titulo || "Cita sin título") + (c.hora ? " (" + c.hora + ")" : "");
+        ver.addEventListener("click", function () { abrirFichaDe(c); });
+        li.appendChild(ver);
+        lista.appendChild(li);
+      });
+      detalle.appendChild(lista);
+      var nueva = document.createElement("button");
+      nueva.type = "button";
+      nueva.className = "boton-secundario";
+      nueva.textContent = "Añadir cita el " + diaLargo(calDia);
+      nueva.addEventListener("click", function () {
+        anadir("agenda", "citas", "lista-citas", "cita", { fecha: calDia });
+      });
+      detalle.appendChild(nueva);
+    }
+    if (enfocar && botonElegido) botonElegido.focus();
+  }
+
+  function moverMes(delta) {
+    var f = new Date(calMes.a, calMes.m + delta, 1);
+    calMes = { a: f.getFullYear(), m: f.getMonth() };
+    pintarCalendario();
+  }
+  $("mes-anterior").addEventListener("click", function () { moverMes(-1); });
+  $("mes-siguiente").addEventListener("click", function () { moverMes(1); });
+  $("mes-hoy").addEventListener("click", function () {
+    calMes = null;
+    calDia = hoy();
+    pintarCalendario(true);
+  });
 
   // ---------- manualidades ----------
   // Las fotos de los detalles de la página Regalos solidarios
@@ -701,6 +825,7 @@
     pendientes[pestana] = true;
     if ($("estado-" + pestana).querySelector(".aviso-bien")) estado(pestana, "");
     actualizarBarra("Hay cambios sin guardar.");
+    pintarCalendario();
   }
 
   function actualizarBarra(texto) {

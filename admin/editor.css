@@ -227,7 +227,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
   .fila, .fuente { grid-template-columns: 1fr; }
   .barra-guardar { justify-content: stretch; }
   .barra-guardar p { flex-basis: 100%; }
-  .barra-guardar .boton { flex: 1; }
+  .barra-guardar .boton { flex: 1 1 11rem; white-space: nowrap; }
   .marca img { height: 45px; }
   .marca span { display: none; }
   h1 { font-size: 1.6rem; }
@@ -288,3 +288,42 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 .sugerencias .ayuda, .sugerencias .publicacion-cabecera { color: #5E5757; }
 .sugerencias .boton-secundario { background: #fff; }
 .sugerencias .boton-secundario:hover { background: var(--verde-oscuro); }
+
+/* ---------- calendario de la Agenda ---------- */
+
+.calendario-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.calendario-nav .boton-secundario { min-height: 44px; padding-inline: 1rem; }
+.calendario-tabla { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 4px; }
+.calendario-tabla th { font-family: var(--titulos); font-weight: 600; font-size: .9rem; color: var(--texto-suave); padding: .25rem 0; }
+.calendario-tabla abbr { text-decoration: none; }
+.calendario-tabla td { padding: 0; }
+.dia {
+  position: relative; width: 100%; min-height: 44px; border: 1px solid var(--borde); border-radius: var(--radio-chico);
+  background: #fff; color: var(--texto); font-family: var(--titulos); font-weight: 600; font-size: 1rem;
+}
+.dia:hover { border-color: var(--verde); }
+/* Día con cita: fondo rosa y un punto debajo, para que no dependa solo del color */
+.dia.con-citas { background: var(--rosa-claro); color: var(--rosa-texto); }
+.dia.con-citas::after, .muestra-cita::after {
+  content: ""; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--rosa-oscuro);
+}
+.dia[aria-current="date"] { border: 2px solid var(--verde-oscuro); }
+.dia[aria-pressed="true"] { background: var(--rosa-oscuro); border-color: var(--rosa-oscuro); color: #fff; }
+.dia[aria-pressed="true"]::after { background: #fff; }
+.calendario-leyenda { display: flex; align-items: center; gap: .5rem; margin: .5rem 0 0; font-size: .95rem; }
+.muestra-cita { position: relative; width: 28px; height: 20px; border-radius: 6px; background: var(--rosa-claro); flex: none; }
+.muestra-cita::after { bottom: 3px; }
+#calendario-dia { margin-top: .75rem; }
+#calendario-dia:empty { display: none; }
+#calendario-dia { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem 1.25rem; }
+.calendario-dia-titulo { font-family: var(--titulos); font-weight: 600; color: var(--rosa-texto); margin: 0 0 .25rem; }
+#calendario-dia ul { list-style: none; margin: 0 0 .75rem; padding: 0; }
+#calendario-dia li .boton-texto { text-align: left; padding-left: 0; }
+
+@media (max-width: 36rem) {
+  .calendario-nav { width: 100%; }
+  .calendario-nav .boton-secundario { flex: 1; padding-inline: .5rem; }
+  .calendario-tabla { border-spacing: 2px; }
+  #calendario-dia .boton-secundario { width: 100%; }
+}

@@ -20,7 +20,18 @@ arriba a la derecha. Hazlo siempre en un ordenador que no sea tuyo.
 
 ## Añadir una cita a la Agenda
 
-1. Pestaña **Agenda** › **«Añadir cita»**.
+Arriba de la pestaña **Agenda** hay un **calendario del mes**. Los días con
+cita salen en rosa con un punto. Pulsa un día para ver sus citas (y abrir
+la que quieras) o para **añadir una cita ese día**: la fecha ya viene
+puesta. «Anterior», «Siguiente» y «Hoy» cambian de mes. Las citas que se
+repiten no salen en el calendario porque no tienen un día fijo.
+
+En la web pública, cada cita con fecha que aún no ha pasado lleva el
+enlace **«Añadir a mi calendario»**: descarga un archivo que abre Google
+Calendar, el móvil o Outlook. Se genera solo con la fecha, la hora, el lugar
+y la descripción de la cita.
+
+1. Pestaña **Agenda** › **«Añadir cita»** (o pulsa un día del calendario).
 2. Rellena:
    - **Fecha** y **Título**: obligatorios.
    - **Hora**: por ejemplo `18:00`.

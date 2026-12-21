@@ -55,6 +55,33 @@
         <p class="ayuda">Las citas pasadas se mueven solas a «Últimas fechas» y a los 6 meses dejan de verse: no hace falta borrarlas.</p>
         <div class="estado" id="estado-agenda"></div>
         <div id="contenido-agenda" hidden>
+          <div class="grupo calendario">
+            <div class="grupo-cabecera">
+              <h2 id="mes-titulo" aria-live="polite"></h2>
+              <div class="calendario-nav">
+                <button type="button" class="boton-secundario" id="mes-anterior" aria-label="Mes anterior">Anterior</button>
+                <button type="button" class="boton-secundario" id="mes-hoy">Hoy</button>
+                <button type="button" class="boton-secundario" id="mes-siguiente" aria-label="Mes siguiente">Siguiente</button>
+              </div>
+            </div>
+            <table class="calendario-tabla">
+              <caption class="sr-only">Calendario del mes: elige un día para ver sus citas o añadir una</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><abbr title="lunes">L</abbr></th>
+                  <th scope="col"><abbr title="martes">M</abbr></th>
+                  <th scope="col"><abbr title="miércoles">X</abbr></th>
+                  <th scope="col"><abbr title="jueves">J</abbr></th>
+                  <th scope="col"><abbr title="viernes">V</abbr></th>
+                  <th scope="col"><abbr title="sábado">S</abbr></th>
+                  <th scope="col"><abbr title="domingo">D</abbr></th>
+                </tr>
+              </thead>
+              <tbody id="calendario-cuerpo"></tbody>
+            </table>
+            <p class="ayuda calendario-leyenda"><span class="muestra-cita" aria-hidden="true"></span> Día con alguna cita. Elige un día para verla o añadir otra.</p>
+            <div id="calendario-dia"></div>
+          </div>
           <div class="grupo">
             <div class="grupo-cabecera">
               <h2>Citas con fecha</h2>

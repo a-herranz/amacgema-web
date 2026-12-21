@@ -19,6 +19,8 @@ servicios y habla de «talleres gratuitos».
       Referencia: ASACO publica 30 €/año, 9 € al trimestre o 18 € al semestre.
 - [ ] Qué incluye ser socia: qué servicios y actividades son solo para socias
       y si alguno tiene coste aparte.
+- [x] Quién puede ser socia: cualquier persona, también familiares y quien
+      no ha tenido cáncer (respuesta de la asociación, dic. 2026; ya en la web).
 - [ ] Pasos para darse de alta y ficha de inscripción (PDF) si la hay.
 - [ ] Rehacer la página en dos partes: «Si estás afectada» y «Si quieres
       colaborar». Quitar o aclarar «talleres gratuitos».

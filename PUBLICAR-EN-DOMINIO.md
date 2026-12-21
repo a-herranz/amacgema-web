@@ -23,14 +23,12 @@ zona antigua de Interdominios sigue allí, intacta).
 
 ## 1. Antes (asociación)
 
-- [ ] **Renovar el dominio**: el registro público dice que caduca el
-      **9 de enero de 2027**; el panel de Arsys dice «Renovación: 09/01/2028».
-      Comprobar antes del 9 de enero que el registro público ya dice 2028.
+- [x] **Renovar el dominio**: pagos gestionados con Arsys (dic. 2026). El
+      panel dice «Renovación: 09/01/2028».
 - [x] **Acceso al panel de Arsys** (dic. 2026), donde están el registro y,
       desde el cambio, el DNS.
-- [ ] **Confirmar los datos del titular** del dominio: el panel de Arsys
-      avisa de que no están confirmados (enlace en *Servidores DNS*). Sin
-      confirmarlos, el dominio puede quedar suspendido.
+- [x] **Confirmar los datos del titular** del dominio con Arsys (dic. 2026).
+- [x] **Contraseña de Arsys** en manos de la asociación (dic. 2026).
 - [x] **Correo `@mujerycancer.org`**: nadie lo usa (confirmado en dic. 2026);
       el correo oficial es amacgema@gmail.com. El dominio tiene servidor de
       correo propio (`mail.mujerycancer.org`); el cambio no lo toca. Como no
@@ -137,8 +135,8 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
       Zaragoza (que además tiene la dirección antigua, «3º C»), FECMA,
       Gobierno de Aragón y los medios que han entrevistado a la asociación.
 - [ ] Imprimir el folleto nuevo (su QR ya lleva al dominio).
-- [ ] Activar la **renovación automática** del dominio y dejar como contacto un
-      correo de la asociación, no de una persona.
+- [x] Renovación del dominio y datos del titular resueltos con Arsys
+      (dic. 2026).
 - [ ] Cuando se sepa que el correo no depende de él, dar de baja el
       alojamiento del WordPress antiguo.
 - [x] Repasar [LIMITES-GITHUB-PAGES.md](LIMITES-GITHUB-PAGES.md): los límites

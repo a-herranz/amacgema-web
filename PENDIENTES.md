@@ -156,7 +156,10 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
       Solo se publica la web generada; el código y estos documentos ya no.
 - [ ] **Persona de la asociación que edite textos**: darle acceso al
       repositorio en GitHub y pasarle [COMO-EDITAR.md](COMO-EDITAR.md).
-- [ ] **URGENTE · El dominio antiguo mujerycancer.org** (análisis SEO,
+- [x] **Hecho (21 dic. 2026): la web se publica en mujerycancer.org.**
+      Titular confirmado, renovación pagada y contraseña de Arsys en manos de
+      la asociación (dic. 2026). Lo que sigue es el historial.
+      **El dominio antiguo mujerycancer.org** (análisis SEO,
       nov. 2026): la guía de asociaciones del Ayuntamiento de Zaragoza lo da
       como web de AMAC-GEMA, y hoy muestra un WordPress con el contenido de
       ejemplo de una plantilla («Sample Page», textos de un estudio de

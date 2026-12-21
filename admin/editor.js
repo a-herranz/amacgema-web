@@ -1143,6 +1143,12 @@
     });
   });
 
+  var CLICS = {
+    "llamar": "Pulsar el teléfono para llamar",
+    "escribir-correo": "Pulsar el correo para escribir",
+    "descargar-triptico": "Descargar el tríptico «Primeros pasos»"
+  };
+
   function numero(n) { return Number(n || 0).toLocaleString("es-ES"); }
 
   function listaConBarras(ol, filas, total) {
@@ -1199,6 +1205,23 @@
       var primero = r.serie[0].dia.split("-").reverse().join("/");
       var ultimo = r.serie[r.serie.length - 1].dia.split("-").reverse().join("/");
       $("visitas-dias-pie").textContent = primero + " – " + ultimo + ". Día con más visitas: " + numero(tope) + ". Pasa el ratón o el dedo por una barra para ver el día.";
+
+      var ul = $("visitas-clics");
+      ul.innerHTML = "";
+      r.clics.forEach(function (c) {
+        var li = document.createElement("li");
+        var t = document.createElement("strong");
+        t.textContent = numero(c.n);
+        li.appendChild(t);
+        li.appendChild(document.createTextNode(" " + (CLICS[c.evento] || c.evento)));
+        if (c.paginas.length) {
+          var d = document.createElement("span");
+          d.className = "nota";
+          d.textContent = " · sobre todo desde: " + c.paginas.map(function (p) { return p.ruta + " (" + numero(p.n) + ")"; }).join(", ");
+          li.appendChild(d);
+        }
+        ul.appendChild(li);
+      });
 
       listaConBarras($("visitas-secciones"), r.secciones.map(function (s) {
         return { nombre: APARTADOS[s.seccion] || s.seccion || "Otras páginas", vistas: s.vistas };

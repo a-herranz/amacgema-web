@@ -26,6 +26,7 @@
         <li><button type="button" data-pestana="agenda" aria-current="page">Agenda</button></li>
         <li><button type="button" data-pestana="actualidad">Actualidad</button></li>
         <li><button type="button" data-pestana="regalos">Manualidades</button></li>
+        <li><button type="button" data-pestana="preguntas">Textos médicos</button></li>
         <li><button type="button" data-pestana="contrasena">Mi contraseña</button></li>
         <li><button type="button" data-pestana="editoras" id="pestana-editoras">Editoras</button></li>
         <li class="nav-sesion"><span id="quien"></span><button type="button" id="salir">Salir</button></li>
@@ -140,6 +141,20 @@
         </div>
       </section>
 
+      <section class="panel" id="panel-preguntas" hidden>
+        <h1>Textos médicos</h1>
+        <p class="ayuda">Preguntas y respuestas de la página <a href="/preguntas-frecuentes.html" target="_blank" rel="noopener">Preguntas frecuentes</a>. Cambia lo que haga falta y pulsa «Guardar y publicar». Para poner un enlace, escribe <code>[texto del enlace](pagina.html)</code> o <code>[texto](https://...)</code>.</p>
+        <div class="estado" id="estado-preguntas"></div>
+        <div id="contenido-preguntas" hidden>
+          <div id="lista-preguntas"></div>
+          <div class="revisar" id="bloque-revisar" hidden>
+            <h2>Revisión</h2>
+            <p id="texto-revisar"></p>
+            <button type="button" class="boton-secundario" id="marcar-revisada">Marcar como revisada y publicar</button>
+          </div>
+        </div>
+      </section>
+
       <section class="panel" id="panel-contrasena" hidden>
         <h1>Mi contraseña</h1>
         <form id="form-contrasena" class="formulario-corto">
@@ -171,8 +186,15 @@
           <select id="nuevo-rol">
             <option value="editora">Editora: Agenda, Actualidad y Manualidades</option>
             <option value="manualidades">Manualidades: solo las fotos de los detalles</option>
+            <option value="medica">Revisión médica: solo los textos médicos, y firma la revisión</option>
             <option value="admin">Administradora: además, crea y borra usuarios</option>
           </select>
+          <div id="perfil-medica" hidden>
+            <label for="nuevo-nombre">Nombre <span class="nota">(así firmará «Revisado por», por ejemplo Dra. Ana López)</span></label>
+            <input id="nuevo-nombre" autocomplete="off" maxlength="80">
+            <label for="nuevo-cargo">Cargo <span class="nota">(por ejemplo oncóloga del Hospital Miguel Servet)</span></label>
+            <input id="nuevo-cargo" autocomplete="off" maxlength="120">
+          </div>
           <p class="mensaje" id="mensaje-editora" role="alert"></p>
           <button type="submit" class="boton">Crear usuario</button>
         </form>
@@ -240,6 +262,17 @@
           <label class="boton-secundario boton-archivo">Añadir fotos<input type="file" accept="image/*" multiple class="elegir-fotos"></label>
         </fieldset>
         <button type="button" class="boton-borrar">Quitar esta noticia</button>
+      </div>
+    </details>
+  </template>
+
+  <template id="plantilla-pregunta">
+    <details class="ficha">
+      <summary><span class="ficha-titulo"></span></summary>
+      <div class="ficha-campos">
+        <label>Pregunta</label><input data-campo="pregunta" required>
+        <label>Respuesta <span class="nota">(un enlace se escribe [texto](pagina.html))</span></label><textarea data-campo="respuesta" rows="5"></textarea>
+        <button type="button" class="boton-borrar">Quitar esta pregunta</button>
       </div>
     </details>
   </template>

@@ -124,6 +124,42 @@ Para quitar una foto de la web: «Quitar» y guardar.
 Si en el detalle aparecen nombres o datos de una familia (en una tarjeta,
 por ejemplo), pide permiso antes de publicar la foto.
 
+## Textos médicos: revisión por una profesional
+
+Para una oncóloga, ginecóloga u otra profesional que revise los textos de
+salud. Tiene su propio usuario y solo ve **«Textos médicos»** y «Mi
+contraseña». De momento (fase piloto) son las preguntas de
+[Información médica](https://mujerycancer.org/preguntas-frecuentes.html) en
+Preguntas frecuentes; las demás páginas médicas se irán pasando al editor.
+
+1. Pestaña **«Textos médicos»**. Cada pregunta se abre para cambiar la
+   pregunta y la respuesta. «Añadir pregunta» y «Quitar esta pregunta»
+   funcionan igual que en la Agenda.
+2. Un enlace dentro de una respuesta se escribe `[texto](pagina.html)`
+   (una página de la web) o `[texto](https://...)`. Si está mal escrito, el
+   editor lo dice al guardar.
+3. **«Guardar y publicar»** publica los cambios, sin firmar la revisión.
+4. **«Marcar como revisada y publicar»** (abajo del todo) guarda y firma: la
+   página muestra «Respuestas revisadas por *Nombre*, *cargo* · Última
+   revisión: *mes y año*», y el aviso de arriba dice que esa parte está
+   revisada.
+
+Reglas que aplica el servidor, no solo el formulario:
+
+- La revisión la escribe solo el servidor, con el nombre y el cargo del
+  usuario y la fecha de hoy. Nadie puede ponerla a mano.
+- Si el texto de una sección médica cambia sin marcarla (lo cambie quien lo
+  cambie, también una administradora), la revisión anterior se borra:
+  ya no vale. La revisora la vuelve a marcar.
+- La revisora solo cambia las preguntas de las secciones médicas. Lo demás
+  de la página (horario, servicios...) no lo puede tocar.
+
+La administradora crea el usuario en «Editoras» con el permiso **«Revisión
+médica»**, y pone el **nombre** (como debe salir, por ejemplo «Dra. Ana
+López») y el **cargo**. Sin esos dos datos no se crea: son lo que aparece
+en la web como «Revisado por». Lo ideal es hacerlo solo con quien haya
+aceptado aparecer así.
+
 ## Si algo sale mal
 
 - **El editor dice qué falta** (por ejemplo «falta el título»): complétalo
@@ -170,8 +206,8 @@ Cómo funciona:
   <https://editor-amacgema.portodoloalto.workers.dev>.
 - El servidor comprueba usuario y contraseña. Las contraseñas se guardan
   cifradas (PBKDF2) en Cloudflare KV, nunca en claro. Después guarda los
-  cambios en `datos/agenda.json`, `datos/actualidad.json` o
-  `datos/regalos.json` con un token de
+  cambios en `datos/agenda.json`, `datos/actualidad.json`,
+  `datos/regalos.json` o `datos/preguntas-frecuentes.json` con un token de
   GitHub que solo conoce él. Cada guardado es un commit en `main`
   («Editor (usuario): cambia ...»), que lanza la publicación.
 - El servidor valida lo que llega (fechas, títulos, direcciones de las

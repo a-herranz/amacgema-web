@@ -65,6 +65,11 @@ No hay ninguna forma de donar: todo pasa por «contacta».
       (dic. 2026, con el mismo texto del glosario y de Cáncer de mama avanzado;
       pendiente de revisión, ver la tabla) y ya no dice «células malas y buenas».
 - [ ] Añadir al final de cada página «Revisado por… · Última revisión: mes y año».
+      Fase piloto (dic. 2026): Preguntas frecuentes ya se puede revisar desde
+      el editor con un usuario de «Revisión médica» (ver
+      [EDITOR.md](EDITOR.md)); la firma la pone el servidor. Falta pasar al
+      editor las demás páginas médicas y crear el usuario de la primera
+      profesional que acepte aparecer.
 
 ## Prioridad 2: contenidos que quedan
 

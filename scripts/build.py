@@ -187,8 +187,10 @@ def pagina_medica(meta, fname, titulos, page_path):
     return json_ld(datos)
 
 
-def aviso_ia(plantilla, revision, en_hablando):
-    if revision:
+def aviso_ia(plantilla, revision, en_hablando, estado=None):
+    if estado:
+        pass  # la página ya dice qué parte está revisada (Preguntas frecuentes)
+    elif revision:
         estado = "Revisado por %s." % revision
     else:
         estado = "Pendiente de revisión por un profesional."
@@ -1223,6 +1225,68 @@ def _texto_plano(fragmento):
     return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", fragmento))).strip()
 
 
+# Preguntas frecuentes: datos/preguntas-frecuentes.json, que edita el
+# administrador (todo) y una profesional con rol «medica» (solo las secciones
+# con "medica": true) desde /admin. {{PREGUNTAS_FRECUENTES}} pinta las
+# secciones. Las respuestas llevan enlaces como [texto](destino).
+PREGUNTAS_FUENTE = os.path.join("datos", "preguntas-frecuentes.json")
+
+
+def respuesta_html(texto):
+    """Respuesta con enlaces [texto](destino) → HTML. Todo lo demás se escapa."""
+    def enlace(m):
+        destino = m.group(2)
+        externo = ' target="_blank" rel="noopener noreferrer"' if destino.startswith("http") else ""
+        return '<a href="%s"%s>%s</a>' % (html.escape(destino, quote=True), externo, m.group(1))
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", enlace, html.escape(texto, quote=False))
+
+
+def leer_preguntas(fuente=PREGUNTAS_FUENTE):
+    """Secciones validadas: [{titulo, medica, revision, preguntas:[(p, r)]}]."""
+    secciones = []
+    for n, sec in enumerate(leer_json(fuente).get("secciones") or [], 1):
+        titulo = (sec.get("titulo") or "").strip()
+        if not titulo:
+            raise ValueError("%s: la sección %d no tiene título" % (fuente, n))
+        preguntas = []
+        for d in sec.get("preguntas") or []:
+            p, r = (d.get("pregunta") or "").strip(), (d.get("respuesta") or "").strip()
+            if not p or not r:
+                raise ValueError("%s, «%s»: falta la pregunta o la respuesta" % (fuente, titulo))
+            preguntas.append((p, r))
+        secciones.append({"titulo": titulo, "medica": bool(sec.get("medica")),
+                          "revision": (sec.get("revision") or "").strip(), "preguntas": preguntas})
+    return secciones
+
+
+def preguntas_frecuentes_html(secciones):
+    """(HTML de las secciones, texto del aviso de IA o None). Si todas las
+    secciones médicas están revisadas, el aviso lo dice; si no, queda el
+    «pendiente de revisión» de siempre."""
+    esc = html.escape
+    partes = []
+    for sec in secciones:
+        partes.append("    <h2>%s</h2>" % esc(sec["titulo"]))
+        if sec["revision"]:
+            nombre, cargo, _, fecha = leer_revision(sec["revision"])
+            partes.append('    <p class="revision-seccion">Respuestas revisadas por <strong>%s</strong>%s%s.</p>'
+                          % (esc(nombre), ", " + esc(cargo) if cargo else "",
+                             " · Última revisión: " + esc(fecha) if fecha else ""))
+        partes.append('    <div class="preguntas">')
+        for pregunta, respuesta in sec["preguntas"]:
+            partes.append("      <details>\n        <summary>%s</summary>\n        <p>%s</p>\n      </details>"
+                          % (esc(pregunta, quote=False), respuesta_html(respuesta)))
+        partes.append("    </div>\n")
+    medicas = [x for x in secciones if x["medica"]]
+    estado = None
+    if medicas and all(x["revision"] for x in medicas):
+        nombre, cargo, _, fecha = leer_revision(medicas[0]["revision"])
+        estado = "Las respuestas de «%s» las ha revisado %s%s%s." % (
+            medicas[0]["titulo"], nombre, ", " + cargo if cargo else "",
+            " (" + fecha + ")" if fecha else "")
+    return "\n".join(partes), estado
+
+
 def preguntas_estructuradas(content):
     """FAQPage a partir de los <details> de Preguntas frecuentes."""
     preguntas = [{"@type": "Question", "name": _texto_plano(pregunta),
@@ -1797,6 +1861,10 @@ def build():
             tpl = subnav_templates[subnav_key]
             subnav_html = apply_active(tpl, SUBNAV_LINKS[subnav_key], fname)
 
+        estado_preguntas = None
+        if "{{PREGUNTAS_FRECUENTES}}" in content:
+            preguntas_html, estado_preguntas = preguntas_frecuentes_html(leer_preguntas())
+            content = content.replace("{{PREGUNTAS_FRECUENTES}}", preguntas_html)
         content = (content
                    .replace("{{AGENDA}}", agenda_html(citas_futuras, citas_pasadas, citas_repetidas))
                    .replace("{{PROXIMAS_CITAS}}", proximas_citas_html(citas_futuras))
@@ -1824,7 +1892,7 @@ def build():
         # Revisada: el aviso grande de IA desaparece y la revisión (con la
         # mención a la IA, si la hubo) va al final de la página
         if con_ia and not (en_hablando and revision):
-            content = aviso_ia(aviso_ia_tpl, revision, en_hablando) + content
+            content = aviso_ia(aviso_ia_tpl, revision, en_hablando, estado_preguntas) + content
         if en_hablando and revision:
             # Pegada al contenido: antes de «Anterior / Siguiente», si lo hay
             nota = nota_revision(revision, con_ia)
@@ -1900,7 +1968,7 @@ def build():
             fh.write(page_html)
         built.append(fname)
 
-        if meta.get("aviso") == "ia" and not meta.get("revision"):
+        if meta.get("aviso") == "ia" and not meta.get("revision") and not estado_preguntas:
             sin_revisar.append(fname)
 
     print(f"Generadas {len(built)} páginas en {SALIDA}/.")

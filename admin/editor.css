@@ -327,3 +327,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
   .calendario-tabla { border-spacing: 2px; }
   #calendario-dia .boton-secundario { width: 100%; }
 }
+
+/* ---------- textos médicos ---------- */
+
+.revision-estado { margin: 0 0 .75rem; }
+.revisar { margin-top: 2rem; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem 1.25rem 1.25rem; }
+.revisar p { margin: .25rem 0 .75rem; }
+code { font-size: .92em; background: var(--rosa-claro); border-radius: 4px; padding: .05rem .3rem; }

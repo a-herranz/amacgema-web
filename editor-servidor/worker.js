@@ -13,9 +13,19 @@
 // Secretos (npx wrangler secret put ...): GITHUB_TOKEN, FIRMA, CLAVE_ADMIN.
 // Configuración: wrangler.toml. Guía: EDITOR.md.
 
-const ARCHIVOS = { agenda: "datos/agenda.json", actualidad: "datos/actualidad.json", regalos: "datos/regalos.json" };
-// Qué puede editar cada rol. «manualidades»: solo las fotos de Regalos solidarios.
-const PERMISOS = { admin: ["agenda", "actualidad", "regalos"], editora: ["agenda", "actualidad", "regalos"], manualidades: ["regalos"] };
+const ARCHIVOS = {
+  agenda: "datos/agenda.json", actualidad: "datos/actualidad.json", regalos: "datos/regalos.json",
+  preguntas: "datos/preguntas-frecuentes.json",
+};
+// Qué puede editar cada rol. «manualidades»: solo las fotos de Regalos
+// solidarios. «medica»: solo las secciones médicas de los textos (ver
+// fusionarPreguntas) y es la única que puede marcarlas como revisadas.
+const PERMISOS = {
+  admin: ["agenda", "actualidad", "regalos", "preguntas"],
+  editora: ["agenda", "actualidad", "regalos"],
+  manualidades: ["regalos"],
+  medica: ["preguntas"],
+};
 const ROLES = Object.keys(PERMISOS);
 const DIAS_SESION = 30;
 const ITERACIONES = 100000; // el máximo que permite Cloudflare para PBKDF2
@@ -79,18 +89,29 @@ async function leerSesion(env, peticion) {
   if (sesion.exp < Date.now()) return null;
   // El usuario puede haberse borrado después de entrar
   const guardado = await env.USUARIOS.get("u:" + sesion.u, "json");
-  return guardado ? { usuario: sesion.u, rol: guardado.rol } : null;
+  return guardado ? { usuario: sesion.u, rol: guardado.rol, nombre: guardado.nombre || "", cargo: guardado.cargo || "" } : null;
 }
 
 function normalizarUsuario(u) {
   return String(u || "").trim().toLowerCase();
 }
 
-async function guardarUsuario(env, usuario, contrasena, rol) {
+// perfil: {nombre, cargo}. Solo lo necesita la revisora médica, para firmar
+// «Revisado por …» en la web.
+async function guardarUsuario(env, usuario, contrasena, rol, perfil = {}) {
   const sal = crypto.getRandomValues(new Uint8Array(16));
-  await env.USUARIOS.put("u:" + usuario, JSON.stringify({
-    sal: b64url(sal), hash: await hashContrasena(contrasena, sal), rol,
-  }));
+  const guardado = { sal: b64url(sal), hash: await hashContrasena(contrasena, sal), rol };
+  if (perfil.nombre) guardado.nombre = perfil.nombre;
+  if (perfil.cargo) guardado.cargo = perfil.cargo;
+  await env.USUARIOS.put("u:" + usuario, JSON.stringify(guardado));
+}
+
+// Nombre y cargo tal como saldrán en la web («Dra. Ana López, oncóloga»).
+// La coma y el punto medio separan las partes de «Revisado por»: no valen.
+function perfilDe(d) {
+  const nombre = texto(d.nombre), cargo = texto(d.cargo);
+  if (nombre.length > 80 || cargo.length > 120 || /[,·\n]/.test(nombre) || /[·\n]/.test(cargo)) return null;
+  return { nombre, cargo };
 }
 
 // ---------- validación de los datos ----------
@@ -108,6 +129,7 @@ function cual(tipo, o) {
   return f.length === 3 ? `${tipo} del ${f[2]}/${f[1]}/${f[0]}` : `Una ${tipo.toLowerCase()} nueva`;
 }
 
+const ENLACE_RESPUESTA = /^(https:\/\/[^\s)]+|[a-z0-9-]+\.html(#[a-z0-9-]+)?|tel:\+?[0-9]+|mailto:[^\s)@]+@[^\s)]+)$/i;
 const MAX_FOTOS = { agenda: 1, noticias: 8, regalos: 80 };
 const ARCHIVO_FOTO = /^[a-z0-9][a-z0-9/_.-]*\.(jpe?g|png|webp)$/i;
 const SHA = /^[0-9a-f]{40}$/;
@@ -133,6 +155,26 @@ function validar(nombre, datos) {
       if (texto(f.fecha) && !FECHA.test(texto(f.fecha))) errores.push(`Foto ${i + 1}: la fecha no es válida.`);
       if (!ARCHIVO_FOTO.test(texto(f.archivo)) && !SHA.test(texto(f.nueva))) errores.push(`Foto ${i + 1}: no se ha subido bien. Quítala y vuelve a añadirla.`);
     });
+    return errores;
+  }
+  if (nombre === "preguntas") {
+    const secciones = datos.secciones;
+    if (!Array.isArray(secciones) || !secciones.length || secciones.length > 20) return ["Las secciones no son válidas."];
+    for (const sec of secciones) {
+      if (!texto(sec.titulo)) errores.push("Hay una sección sin título.");
+      const preguntas = sec.preguntas;
+      if (!Array.isArray(preguntas) || preguntas.length > 60) { errores.push(`«${texto(sec.titulo)}»: las preguntas no son válidas.`); continue; }
+      for (const p of preguntas) {
+        const q = texto(p.pregunta) || "(sin escribir)";
+        if (!texto(p.pregunta)) errores.push(`«${texto(sec.titulo)}»: hay una pregunta sin escribir.`);
+        if (!texto(p.respuesta)) errores.push(`«${q}»: falta la respuesta.`);
+        if (texto(p.respuesta).length > 3000) errores.push(`«${q}»: la respuesta es demasiado larga (máximo 3000 letras).`);
+        // Enlaces [texto](destino): solo a páginas de la web, https, teléfono o correo
+        for (const m of texto(p.respuesta).matchAll(/\[([^\]]*)\]\(([^)]*)\)/g)) {
+          if (!m[1].trim() || !ENLACE_RESPUESTA.test(m[2])) errores.push(`«${q}»: el enlace «${m[0]}» no es válido. Escríbelo así: [texto](pagina.html) o [texto](https://...).`);
+        }
+      }
+    }
     return errores;
   }
   if (nombre === "agenda") {
@@ -203,6 +245,17 @@ function limpiar(nombre, datos) {
     if (fotos.length) r.fotos = fotos;
     return r;
   };
+  if (nombre === "preguntas") {
+    return {
+      secciones: (datos.secciones || []).map((sec) => {
+        const r = { titulo: texto(sec.titulo) };
+        if (sec.medica === true) r.medica = true;
+        if (texto(sec.revision)) r.revision = texto(sec.revision);
+        r.preguntas = (sec.preguntas || []).map((p) => ({ pregunta: texto(p.pregunta), respuesta: texto(p.respuesta) }));
+        return r;
+      }),
+    };
+  }
   if (nombre === "regalos") {
     return {
       fotos: (datos.fotos || []).map((f) => solo(f, ["archivo", "texto", "fecha", "enlace"]))
@@ -228,6 +281,42 @@ function limpiar(nombre, datos) {
   const descartadas = [...new Set((datos.descartadas || []).map(texto).filter(Boolean))].sort();
   if (descartadas.length) r.descartadas = descartadas;
   return r;
+}
+
+// Textos médicos: quién puede cambiar qué, y quién firma la revisión.
+// - La revisión («Nombre, cargo · fecha») solo la escribe el servidor, cuando
+//   una revisora médica pulsa «Marcar como revisada». Lo que mande el
+//   navegador en «revision» se ignora.
+// - Si el texto de una sección médica cambia sin esa marca (lo toque quien lo
+//   toque), la revisión anterior se borra: ya no vale.
+// - La revisora médica solo cambia las preguntas de las secciones médicas; el
+//   resto del archivo es el que ya había.
+function fusionarPreguntas(guardado, nuevo, sesion, revisada, hoy) {
+  const antes = guardado.secciones || [];
+  const mismas = (a, b) => JSON.stringify(a.preguntas || []) === JSON.stringify(b.preguntas || []);
+  let secciones;
+  if (sesion.rol === "medica") {
+    const ns = nuevo.secciones || [];
+    if (ns.length !== antes.length || ns.some((s, i) => texto(s.titulo) !== antes[i].titulo || (s.medica === true) !== (antes[i].medica === true))) {
+      return { error: "La página ha cambiado mientras editabas. Recarga y vuelve a hacer tu cambio." };
+    }
+    secciones = antes.map((a, i) => (a.medica === true ? { ...a, preguntas: ns[i].preguntas } : a));
+  } else {
+    secciones = nuevo.secciones || [];
+  }
+  if (revisada && (sesion.rol !== "medica" || !sesion.nombre || !sesion.cargo)) {
+    return { error: "Solo una revisora médica con nombre y cargo puede marcar la revisión." };
+  }
+  secciones = secciones.map((s) => {
+    const limpio = { ...s };
+    delete limpio.revision;
+    if (s.medica !== true) return limpio;
+    const previa = antes.find((a) => a.titulo === texto(s.titulo) && a.medica === true);
+    if (revisada) limpio.revision = `${sesion.nombre}, ${sesion.cargo} · ${hoy}`;
+    else if (previa && previa.revision && mismas(previa, s)) limpio.revision = previa.revision;
+    return limpio;
+  });
+  return { datos: { secciones } };
 }
 
 // Un solo commit con varios archivos (el JSON, las fotos nuevas y las
@@ -412,7 +501,9 @@ export default {
         const d = await cuerpo();
         const usuario = normalizarUsuario(d.usuario);
         if (!usuario || String(d.contrasena || "").length < 8) return error("Usuario y contraseña de 8 caracteres o más.");
-        await guardarUsuario(env, usuario, d.contrasena, ROLES.includes(d.rol) ? d.rol : "admin");
+        const perfilInicial = perfilDe(d);
+        if (!perfilInicial) return error("El nombre y el cargo no son válidos.");
+        await guardarUsuario(env, usuario, d.contrasena, ROLES.includes(d.rol) ? d.rol : "admin", perfilInicial);
         return responder({ ok: true, usuario });
       }
 
@@ -428,7 +519,8 @@ export default {
           return error("Usuario o contraseña incorrectos.", 401);
         }
         await env.USUARIOS.delete(claveFallos);
-        return responder({ token: await crearSesion(env, usuario, guardado.rol), usuario, rol: guardado.rol });
+        return responder({ token: await crearSesion(env, usuario, guardado.rol), usuario, rol: guardado.rol,
+          nombre: guardado.nombre || "", cargo: guardado.cargo || "" });
       }
 
       // A partir de aquí, hace falta haber entrado
@@ -442,11 +534,11 @@ export default {
           return error("La contraseña actual no es correcta.", 403);
         }
         if (String(d.nueva || "").length < 8) return error("La contraseña nueva debe tener 8 caracteres o más.");
-        await guardarUsuario(env, sesion.usuario, d.nueva, guardado.rol);
+        await guardarUsuario(env, sesion.usuario, d.nueva, guardado.rol, { nombre: guardado.nombre, cargo: guardado.cargo });
         return responder({ ok: true });
       }
 
-      const mDatos = ruta.match(/^\/datos\/(agenda|actualidad|regalos)$/);
+      const mDatos = ruta.match(/^\/datos\/(agenda|actualidad|regalos|preguntas)$/);
       if (mDatos) {
         const nombre = mDatos[1];
         if (!(PERMISOS[sesion.rol] || []).includes(nombre)) return error("Tu usuario no puede editar esta parte de la web.", 403);
@@ -466,9 +558,15 @@ export default {
           if (actual.cuerpo.sha !== d.sha) {
             return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
           }
-          const carpeta = { agenda: "agenda", actualidad: "noticias", regalos: "regalos" }[nombre];
+          const carpeta = { agenda: "agenda", actualidad: "noticias", regalos: "regalos", preguntas: "preguntas" }[nombre];
           let nuevas;
-          if (nombre === "regalos") {
+          if (nombre === "preguntas") {
+            const fusion = fusionarPreguntas(JSON.parse(b64aUtf8(actual.cuerpo.content)), d.contenido, sesion,
+              d.revisada === true, fechaMadrid(new Date().toISOString()));
+            if (fusion.error) return error(fusion.error, 409);
+            d.contenido = fusion.datos;
+            nuevas = [];
+          } else if (nombre === "regalos") {
             // Cada foto es una ficha: el nombre sale de su fecha y su texto
             const hoy = fechaMadrid(new Date().toISOString());
             nuevas = [];
@@ -491,7 +589,7 @@ export default {
             ...nuevas.map((n) => ({ path: n.path, mode: "100644", type: "blob", sha: n.sha })),
             ...borrar,
           ];
-          const fallo = await commitArchivos(env, `Editor (${sesion.usuario}): cambia ${archivo}`, entradas);
+          const fallo = await commitArchivos(env, `Editor (${sesion.usuario}): ${d.revisada === true ? "marca como revisado" : "cambia"} ${archivo}`, entradas);
           if (fallo === 409 || fallo === 422) {
             return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
           }
@@ -553,7 +651,7 @@ export default {
           const usuarios = [];
           for (const k of lista.keys) {
             const u = await env.USUARIOS.get(k.name, "json");
-            usuarios.push({ usuario: k.name.slice(2), rol: u ? u.rol : "editora" });
+            usuarios.push({ usuario: k.name.slice(2), rol: u ? u.rol : "editora", nombre: (u && u.nombre) || "", cargo: (u && u.cargo) || "" });
           }
           return responder({ usuarios });
         }
@@ -562,7 +660,11 @@ export default {
           const usuario = normalizarUsuario(d.usuario);
           if (!/^[a-z0-9._-]{3,40}$/.test(usuario)) return error("El usuario: de 3 a 40 letras sin tildes, números, punto o guion.");
           if (String(d.contrasena || "").length < 8) return error("La contraseña debe tener 8 caracteres o más.");
-          await guardarUsuario(env, usuario, d.contrasena, ROLES.includes(d.rol) ? d.rol : "editora");
+          const rol = ROLES.includes(d.rol) ? d.rol : "editora";
+          const perfil = perfilDe(d);
+          if (!perfil) return error("El nombre no puede llevar comas ni «·», y el cargo, solo texto corto.");
+          if (rol === "medica" && (!perfil.nombre || !perfil.cargo)) return error("Una revisora médica necesita nombre y cargo: es lo que saldrá en la web como «Revisado por».");
+          await guardarUsuario(env, usuario, d.contrasena, rol, perfil);
           return responder({ ok: true, usuario });
         }
         const mBorrar = ruta.match(/^\/usuarios\/([a-z0-9._-]+)$/);
@@ -573,6 +675,11 @@ export default {
           if (!ROLES.includes(d.rol)) return error("Permisos no válidos.");
           const guardado = await env.USUARIOS.get("u:" + mBorrar[1], "json");
           if (!guardado) return error("Ese usuario no existe.", 404);
+          const perfil = perfilDe(d);
+          if (!perfil) return error("El nombre no puede llevar comas ni «·», y el cargo, solo texto corto.");
+          if (perfil.nombre) guardado.nombre = perfil.nombre;
+          if (perfil.cargo) guardado.cargo = perfil.cargo;
+          if (d.rol === "medica" && (!guardado.nombre || !guardado.cargo)) return error("Una revisora médica necesita nombre y cargo: es lo que saldrá en la web como «Revisado por».");
           guardado.rol = d.rol;
           await env.USUARIOS.put("u:" + mBorrar[1], JSON.stringify(guardado));
           return responder({ ok: true });

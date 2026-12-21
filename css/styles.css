@@ -3820,6 +3820,14 @@ a.via-contacto-dato:focus-visible {
   padding-top: 0.9rem;
 }
 
+/* Quién ha revisado una sección concreta de una página (Preguntas
+   frecuentes), bajo su título */
+.revision-seccion {
+  color: var(--color-texto-suave);
+  font-size: 0.92rem;
+  margin: -0.2rem 0 0.8rem;
+}
+
 /* --- Guía «Me acaban de diagnosticar» ---
    Pasos en línea, preguntas para marcar (js/script.js las guarda y las
    imprime) y derechos en tarjetas */

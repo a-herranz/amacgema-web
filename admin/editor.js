@@ -10,19 +10,22 @@
   try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch (e) { sesion = null; }
 
   // Datos cargados de cada archivo: {contenido, sha}. "original" para deshacer.
-  var DATOS = ["agenda", "actualidad", "regalos"];
-  var archivos = { agenda: null, actualidad: null, regalos: null };
-  var originales = { agenda: null, actualidad: null, regalos: null };
-  var pendientes = { agenda: false, actualidad: false, regalos: false };
+  var DATOS = ["agenda", "actualidad", "regalos", "preguntas"];
+  var archivos = { agenda: null, actualidad: null, regalos: null, preguntas: null };
+  var originales = { agenda: null, actualidad: null, regalos: null, preguntas: null };
+  var pendientes = { agenda: false, actualidad: false, regalos: false, preguntas: false };
   var pestana = "agenda";
   var contador = 0;
-  var recienGuardado = { agenda: false, actualidad: false, regalos: false };
+  var recienGuardado = { agenda: false, actualidad: false, regalos: false, preguntas: false };
 
   // Pestañas que ve cada rol. Las voluntarias de manualidades solo suben
   // las fotos de los detalles (Regalos solidarios).
   function pestanasDelRol() {
     if (sesion.rol === "manualidades") return ["regalos", "contrasena"];
-    var p = ["agenda", "actualidad", "regalos", "contrasena"];
+    if (sesion.rol === "medica") return ["preguntas", "contrasena"];
+    var p = ["agenda", "actualidad", "regalos"];
+    if (sesion.rol === "admin") p.push("preguntas");
+    p.push("contrasena");
     if (sesion.rol === "admin") p.push("editoras");
     return p;
   }
@@ -82,8 +85,8 @@
   function cerrarSesion(aviso) {
     sesion = null;
     localStorage.removeItem(CLAVE_SESION);
-    archivos = { agenda: null, actualidad: null, regalos: null };
-    pendientes = { agenda: false, actualidad: false, regalos: false };
+    archivos = { agenda: null, actualidad: null, regalos: null, preguntas: null };
+    pendientes = { agenda: false, actualidad: false, regalos: false, preguntas: false };
     pestana = "agenda";
     actualizarBarra();
     mostrarPantalla();
@@ -147,7 +150,7 @@
       if (b.dataset.pestana === nombre) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    ["agenda", "actualidad", "regalos", "contrasena", "editoras"].forEach(function (p) {
+    ["agenda", "actualidad", "regalos", "preguntas", "contrasena", "editoras"].forEach(function (p) {
       $("panel-" + p).hidden = p !== nombre;
     });
     if (DATOS.indexOf(nombre) >= 0 && !archivos[nombre]) cargar(nombre);
@@ -409,6 +412,7 @@
   function pintar(nombre) {
     var contenido = archivos[nombre].contenido;
     if (nombre === "regalos") { pintarRegalos(contenido); return; }
+    if (nombre === "preguntas") { pintarPreguntas(contenido); return; }
     LISTAS[nombre].forEach(function (def) {
       var lista = contenido[def[0]] = contenido[def[0]] || [];
       var cont = $(def[1]);
@@ -582,6 +586,101 @@
     calMes = null;
     calDia = hoy();
     pintarCalendario(true);
+  });
+
+  // ---------- textos médicos (Preguntas frecuentes) ----------
+  // datos/preguntas-frecuentes.json: secciones con sus preguntas. La
+  // revisora médica solo ve y cambia las secciones médicas; el servidor lo
+  // vuelve a comprobar. La revisión («Revisado por…») la escribe el servidor.
+  function textoRevision(revision) {
+    var partes = (revision || "").split("·");
+    var cuando = (partes[1] || "").trim();
+    return partes[0].trim() + (cuando ? ", el " + fechaLegible(cuando) : "");
+  }
+
+  function pintarPreguntas(contenido) {
+    var cont = $("lista-preguntas");
+    cont.innerHTML = "";
+    contenido.secciones = contenido.secciones || [];
+    contenido.secciones.forEach(function (sec) {
+      sec.preguntas = sec.preguntas || [];
+      if (sesion.rol === "medica" && !sec.medica) return;
+      var grupo = document.createElement("div");
+      grupo.className = "grupo";
+      var cab = document.createElement("div");
+      cab.className = "grupo-cabecera";
+      var h = document.createElement("h2");
+      h.textContent = sec.titulo;
+      cab.appendChild(h);
+      var nueva = document.createElement("button");
+      nueva.type = "button";
+      nueva.className = "boton-secundario";
+      nueva.textContent = "Añadir pregunta";
+      cab.appendChild(nueva);
+      grupo.appendChild(cab);
+      if (sec.medica) {
+        var estadoRev = document.createElement("p");
+        estadoRev.className = "ayuda revision-estado";
+        estadoRev.textContent = sec.revision
+          ? "Sección médica. Revisada por " + textoRevision(sec.revision) + "."
+          : "Sección médica. Todavía sin revisar.";
+        grupo.appendChild(estadoRev);
+      }
+      var lista = document.createElement("div");
+      sec.preguntas.forEach(function (q) { lista.appendChild(fichaPregunta(q, sec, false)); });
+      grupo.appendChild(lista);
+      nueva.addEventListener("click", function () {
+        var q = { pregunta: "", respuesta: "" };
+        sec.preguntas.push(q);
+        var ficha = fichaPregunta(q, sec, true);
+        lista.appendChild(ficha);
+        ficha.querySelector("input").focus();
+        marcar();
+      });
+      cont.appendChild(grupo);
+    });
+    actualizarRevisar();
+  }
+
+  function fichaPregunta(q, sec, abierta) {
+    var nodo = $("plantilla-pregunta").content.firstElementChild.cloneNode(true);
+    enlazarEtiquetas(nodo);
+    var titulo = nodo.querySelector(".ficha-titulo");
+    titulo.textContent = q.pregunta || "Pregunta nueva";
+    nodo.querySelectorAll("[data-campo]").forEach(function (campo) {
+      campo.value = q[campo.dataset.campo] || "";
+      campo.addEventListener("input", function () {
+        q[campo.dataset.campo] = campo.value;
+        titulo.textContent = q.pregunta || "Pregunta nueva";
+        marcar();
+      });
+    });
+    nodo.querySelector(".boton-borrar").addEventListener("click", function () {
+      if (!confirm("¿Quitar la pregunta «" + (q.pregunta || "sin escribir") + "»? Se quitará de la web al guardar.")) return;
+      sec.preguntas.splice(sec.preguntas.indexOf(q), 1);
+      nodo.remove();
+      marcar();
+    });
+    if (abierta) nodo.open = true;
+    return nodo;
+  }
+
+  // Bloque «Marcar como revisada»: solo para la revisora médica
+  function actualizarRevisar() {
+    var bloque = $("bloque-revisar");
+    bloque.hidden = sesion.rol !== "medica";
+    if (bloque.hidden || !archivos.preguntas) return;
+    var medicas = archivos.preguntas.contenido.secciones.filter(function (x) { return x.medica; });
+    var revisada = medicas.length && medicas.every(function (x) { return x.revision; });
+    $("texto-revisar").textContent = revisada
+      ? "Revisada por " + textoRevision(medicas[0].revision) + ". Si cambias una respuesta, la revisión se borra hasta que la marques otra vez."
+      : "Cuando des por buenas las respuestas, márcalas como revisadas: la web mostrará «Revisado por " +
+        sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy.";
+  }
+
+  $("marcar-revisada").addEventListener("click", function () {
+    if (!confirm("La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy. ¿Publicar la revisión?")) return;
+    guardarDatos("preguntas", true);
   });
 
   // ---------- manualidades ----------
@@ -835,15 +934,21 @@
     if (texto) $("texto-guardar").textContent = texto;
   }
 
-  $("guardar").addEventListener("click", function () {
-    var nombre = pestana;
+  $("guardar").addEventListener("click", function () { guardarDatos(pestana, false); });
+
+  // revisada: la revisora médica marca las secciones médicas como revisadas
+  function guardarDatos(nombre, revisada) {
     var boton = $("guardar");
     boton.disabled = true;
+    $("marcar-revisada").disabled = true;
+    pendientes[nombre] = true;
     actualizarBarra("Guardando… (con fotos puede tardar unos segundos)");
     var contenido = JSON.parse(JSON.stringify(archivos[nombre].contenido, function (k, v) {
       return k.charAt(0) === "_" ? undefined : v;
     }));
-    pedir("PUT", "/datos/" + nombre, { contenido: contenido, sha: archivos[nombre].sha })
+    var cuerpo = { contenido: contenido, sha: archivos[nombre].sha };
+    if (revisada) cuerpo.revisada = true;
+    pedir("PUT", "/datos/" + nombre, cuerpo)
       .then(function (r) {
         archivos[nombre].sha = r.sha;
         originales[nombre] = JSON.stringify(archivos[nombre].contenido);
@@ -858,8 +963,8 @@
         var texto = e.message + (e.errores.length ? " " + e.errores.join(" ") : "");
         actualizarBarra(texto);
       })
-      .then(function () { boton.disabled = false; });
-  });
+      .then(function () { boton.disabled = false; $("marcar-revisada").disabled = false; });
+  }
 
   $("descartar").addEventListener("click", function () {
     if (!confirm("¿Deshacer todos los cambios sin guardar?")) return;
@@ -905,25 +1010,38 @@
         var nombre = document.createElement("span");
         nombre.innerHTML = "<strong></strong> <span class=\"nota\"></span>";
         nombre.querySelector("strong").textContent = u.usuario;
-        nombre.querySelector(".nota").textContent = { admin: "administradora", manualidades: "manualidades" }[u.rol] || "editora";
+        nombre.querySelector(".nota").textContent = ({ admin: "administradora", manualidades: "manualidades", medica: "revisión médica" }[u.rol] || "editora") +
+          (u.nombre ? " · " + u.nombre + (u.cargo ? ", " + u.cargo : "") : "");
         li.appendChild(nombre);
         if (u.usuario !== sesion.usuario) {
           // Permisos: se cambian al momento, sin tocar la contraseña
           var rol = document.createElement("select");
           rol.setAttribute("aria-label", "Permisos de " + u.usuario);
-          [["editora", "Editora"], ["manualidades", "Manualidades"], ["admin", "Administradora"]].forEach(function (o) {
+          [["editora", "Editora"], ["manualidades", "Manualidades"], ["medica", "Revisión médica"], ["admin", "Administradora"]].forEach(function (o) {
             rol.add(new Option(o[1], o[0], false, o[0] === (u.rol || "editora")));
           });
           rol.addEventListener("change", function () {
+            var cambio = { rol: rol.value };
+            if (rol.value === "medica" && !(u.nombre && u.cargo)) {
+              // La revisora firma «Revisado por …» en la web: hace falta su nombre y cargo
+              var nom = prompt("Nombre con el que firmará «Revisado por» (por ejemplo: Dra. Ana López):");
+              var car = nom && prompt("Cargo (por ejemplo: oncóloga del Hospital Miguel Servet):");
+              if (!nom || !car) { cargarEditoras(); return; }
+              cambio.nombre = nom;
+              cambio.cargo = car;
+            }
             rol.disabled = true;
-            pedir("PATCH", "/usuarios/" + encodeURIComponent(u.usuario), { rol: rol.value })
+            pedir("PATCH", "/usuarios/" + encodeURIComponent(u.usuario), cambio)
               .then(function () {
                 mensaje("mensaje-editoras", "Permisos de " + u.usuario + " cambiados. Se aplican al momento.", true);
                 cargarEditoras();
               })
               .catch(function (e) { mensaje("mensaje-editoras", e.message); rol.disabled = false; });
           });
-          nombre.querySelector(".nota").remove();  // ya lo dice el selector
+          // El tipo de permiso ya lo dice el selector; queda solo quién es
+          var nota = nombre.querySelector(".nota");
+          if (u.nombre) nota.textContent = u.nombre + (u.cargo ? ", " + u.cargo : "");
+          else nota.remove();
           li.appendChild(rol);
           var b = document.createElement("button");
           b.type = "button";
@@ -945,11 +1063,18 @@
     });
   }
 
+  // El nombre y el cargo solo se piden para la revisión médica
+  $("nuevo-rol").addEventListener("change", function () {
+    $("perfil-medica").hidden = $("nuevo-rol").value !== "medica";
+    $("nuevo-nombre").required = $("nuevo-cargo").required = !$("perfil-medica").hidden;
+  });
+
   $("form-editora").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var usuario = $("nueva-usuaria").value.trim().toLowerCase();
     mensaje("mensaje-editora", "Creando…", true);
-    pedir("POST", "/usuarios", { usuario: usuario, contrasena: $("nueva-clave").value, rol: $("nuevo-rol").value })
+    pedir("POST", "/usuarios", { usuario: usuario, contrasena: $("nueva-clave").value, rol: $("nuevo-rol").value,
+      nombre: $("nuevo-nombre").value, cargo: $("nuevo-cargo").value })
       .then(function () {
         ev.target.reset();
         mensaje("mensaje-editora", "Usuario " + usuario + " creado. Pásale el usuario y la contraseña, y la dirección del editor.", true);

@@ -241,6 +241,23 @@ Las administradoras ven la pestaña **«Visitas»**. Muestra, para los últimos
   cáncer, Cómo ayudar, etc.
 - **Páginas más vistas**: las 25 primeras, con su enlace.
 
+Además de las cifras de arriba, el panel enseña:
+
+- **Estado del sistema** (arriba del todo, con «Comprobar ahora»): si
+  funcionan los usuarios del editor, el contador, la conexión con GitHub
+  (guardar cambios), la última publicación de la web y Instagram/Facebook.
+  En rojo = algo falla y lo explica; en amarillo = aviso, no urgente.
+- **Comparativa**: cada cifra dice cuánto sube o baja respecto al mismo
+  número de días anteriores.
+- **Cuándo nos visitan**: por día de la semana y por hora (hora de España).
+- **De dónde llegan**: buscadores, redes sociales, otras webs o directo.
+  Solo se guarda el tipo de web o su dominio, nunca la dirección completa.
+- **Desde qué dispositivo**: móvil, tablet u ordenador, según el ancho de la
+  pantalla.
+- **Páginas menos vistas**: las que casi nadie abre, para saber qué enlazar
+  mejor.
+- **Descargar CSV**: el periodo elegido, para abrir en Excel o LibreOffice.
+
 Es un contador anónimo hecho para la asociación: solo guarda «esta página se
 ha visto N veces este día». No usa cookies, no guarda la dirección IP ni
 nada que identifique a nadie, no cuenta robots ni a quien tiene activado «No

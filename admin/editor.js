@@ -1149,6 +1149,19 @@
     "descargar-triptico": "Descargar el tríptico «Primeros pasos»"
   };
 
+  var DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+  var DISPOSITIVOS = { movil: "Móvil", tablet: "Tablet", escritorio: "Ordenador" };
+
+  // «+12 % respecto a los 30 días anteriores» (o «sin datos antes»)
+  function comparar(el, ahora, antes, dias) {
+    var cuando = dias === 1 ? "al día anterior" : "a los " + dias + " días anteriores";
+    el.className = "";
+    if (!antes) { el.textContent = ahora ? "Sin datos de antes con los que comparar" : ""; return; }
+    var cambio = Math.round((ahora - antes) / antes * 100);
+    el.className = cambio > 0 ? "sube" : cambio < 0 ? "baja" : "";
+    el.textContent = (cambio > 0 ? "▲ +" : cambio < 0 ? "▼ " : "= ") + cambio + " % respecto " + cuando;
+  }
+
   function numero(n) { return Number(n || 0).toLocaleString("es-ES"); }
 
   function listaConBarras(ol, filas, total) {
@@ -1177,7 +1190,54 @@
     });
   }
 
+  var ICONOS_ESTADO = { ok: "✔ Bien", aviso: "● Aviso", fallo: "✖ Falla" };
+
+  function cargarEstado() {
+    var ul = $("estado-sistema");
+    ul.innerHTML = '<li class="cargando">Comprobando…</li>';
+    pedir("GET", "/estado").then(function (r) {
+      ul.innerHTML = "";
+      r.pruebas.forEach(function (p) {
+        var li = document.createElement("li");
+        li.className = "estado-" + p.estado;
+        var marca = document.createElement("strong");
+        marca.textContent = ICONOS_ESTADO[p.estado] || p.estado;
+        var nombre = document.createElement("span");
+        nombre.className = "estado-nombre";
+        nombre.textContent = p.nombre;
+        var detalle = document.createElement("span");
+        detalle.className = "nota";
+        detalle.textContent = p.detalle;
+        li.appendChild(marca); li.appendChild(nombre); li.appendChild(detalle);
+        ul.appendChild(li);
+      });
+    }).catch(function (e) {
+      ul.innerHTML = "";
+      var li = document.createElement("li");
+      li.className = "estado-fallo";
+      li.textContent = e.message;
+      ul.appendChild(li);
+    });
+  }
+  $("comprobar-estado").addEventListener("click", cargarEstado);
+
+  $("descargar-csv").addEventListener("click", function () {
+    mensaje("mensaje-csv", "Preparando…", true);
+    fetch(SERVIDOR + "/estadisticas.csv?dias=" + diasVisitas, { headers: { Authorization: "Bearer " + sesion.token } })
+      .then(function (r) { if (!r.ok) throw new Error("No se ha podido descargar (" + r.status + ")."); return r.blob(); })
+      .then(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "visitas-" + new Date().toISOString().slice(0, 10) + ".csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        mensaje("mensaje-csv", "Descargado. Ábrelo con Excel o LibreOffice.", true);
+      })
+      .catch(function (e) { mensaje("mensaje-csv", e.message || "No hay conexión con el servidor."); });
+  });
+
   function cargarVisitas() {
+    cargarEstado();
     document.querySelectorAll("[data-dias]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(parseInt(b.dataset.dias, 10) === diasVisitas));
     });
@@ -1205,6 +1265,37 @@
       var primero = r.serie[0].dia.split("-").reverse().join("/");
       var ultimo = r.serie[r.serie.length - 1].dia.split("-").reverse().join("/");
       $("visitas-dias-pie").textContent = primero + " – " + ultimo + ". Día con más visitas: " + numero(tope) + ". Pasa el ratón o el dedo por una barra para ver el día.";
+
+      comparar($("cmp-visitas"), r.visitas, r.anterior.visitas, r.dias);
+      comparar($("cmp-vistas"), r.vistas, r.anterior.vistas, r.dias);
+      $("cifra-paginas").textContent = r.visitas ? (r.vistas / r.visitas).toLocaleString("es-ES", { maximumFractionDigits: 1 }) : "0";
+
+      listaConBarras($("visitas-semana"), r.diasSemana.map(function (d) {
+        return { nombre: DIAS_SEMANA[d.dia] + (d.media ? " · " + d.media.toLocaleString("es-ES") + " de media" : ""), vistas: d.visitas };
+      }), r.visitas);
+      var horas = $("visitas-horas");
+      horas.innerHTML = "";
+      var topeHora = Math.max.apply(null, r.horas.map(function (h) { return h.n; })) || 1;
+      var mejorHora = r.horas.reduce(function (m, h) { return h.n > m.n ? h : m; }, r.horas[0]);
+      r.horas.forEach(function (h) {
+        var col = document.createElement("span");
+        col.className = "visitas-col";
+        col.title = h.hora + ":00 – " + h.hora + ":59: " + numero(h.n) + " visitas";
+        var alto = document.createElement("span");
+        alto.style.height = h.n ? Math.max(3, Math.round(h.n / topeHora * 100)) + "%" : "0";
+        col.appendChild(alto);
+        horas.appendChild(col);
+      });
+      $("visitas-horas-pie").textContent = mejorHora.n
+        ? "Hora con más visitas: de " + mejorHora.hora + ":00 a " + mejorHora.hora + ":59 (" + numero(mejorHora.n) + ")."
+        : "Aún no hay visitas con hora en este periodo.";
+      listaConBarras($("visitas-origenes"), r.origenes.map(function (o) { return { nombre: o.valor, vistas: o.n }; }),
+        r.origenes.reduce(function (t, o) { return t + o.n; }, 0));
+      listaConBarras($("visitas-dispositivos"), r.dispositivos.map(function (o) { return { nombre: DISPOSITIVOS[o.valor] || o.valor, vistas: o.n }; }),
+        r.dispositivos.reduce(function (t, o) { return t + o.n; }, 0));
+      listaConBarras($("visitas-pocas"), r.pocas.map(function (p) {
+        return { nombre: p.titulo || p.ruta, enlace: p.ruta, vistas: p.vistas };
+      }), r.vistas);
 
       var ul = $("visitas-clics");
       ul.innerHTML = "";

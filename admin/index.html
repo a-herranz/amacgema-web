@@ -199,18 +199,43 @@
           <button type="button" class="boton-secundario" data-dias="90">3 meses</button>
           <button type="button" class="boton-secundario" data-dias="365">1 año</button>
         </div>
+        <div class="grupo">
+          <div class="grupo-cabecera">
+            <h2>Estado del sistema</h2>
+            <button type="button" class="boton-secundario" id="comprobar-estado">Comprobar ahora</button>
+          </div>
+          <ul class="estado-sistema" id="estado-sistema" aria-live="polite"></ul>
+        </div>
         <div class="estado" id="estado-visitas"></div>
         <div id="contenido-visitas" hidden>
           <div class="visitas-cifras">
-            <div><strong id="cifra-visitas">0</strong><span>visitas</span></div>
-            <div><strong id="cifra-vistas">0</strong><span>páginas vistas</span></div>
+            <div><strong id="cifra-visitas">0</strong><span>visitas</span><small id="cmp-visitas"></small></div>
+            <div><strong id="cifra-vistas">0</strong><span>páginas vistas</span><small id="cmp-vistas"></small></div>
             <div><strong id="cifra-media">0</strong><span>visitas al día, de media</span></div>
+            <div><strong id="cifra-paginas">0</strong><span>páginas por visita</span></div>
           </div>
           <p class="ayuda">Una <strong>visita</strong> es una persona que entra en la web (aunque mire varias páginas). Una <strong>página vista</strong> es cada página que abre.</p>
           <div class="grupo">
             <h2>Visitas por día</h2>
             <div class="visitas-barras" id="visitas-dias" role="img" aria-label="Gráfico de visitas por día"></div>
             <p class="ayuda" id="visitas-dias-pie"></p>
+          </div>
+          <div class="grupo">
+            <h2>Cuándo nos visitan</h2>
+            <h3>Por día de la semana</h3>
+            <ol class="visitas-lista" id="visitas-semana"></ol>
+            <h3>Por hora del día <span class="nota">(hora de España; barras de 0 h a 23 h)</span></h3>
+            <div class="visitas-barras" id="visitas-horas" role="img" aria-label="Gráfico de visitas por hora"></div>
+            <p class="ayuda" id="visitas-horas-pie"></p>
+          </div>
+          <div class="grupo">
+            <h2>De dónde llegan</h2>
+            <p class="ayuda">Solo el tipo de web o su dominio, nunca la dirección completa. «Directo» es quien escribe la dirección, usa un marcador o viene de un enlace que el navegador no comparte (como una aplicación de mensajes).</p>
+            <ol class="visitas-lista" id="visitas-origenes"></ol>
+          </div>
+          <div class="grupo">
+            <h2>Desde qué dispositivo</h2>
+            <ol class="visitas-lista" id="visitas-dispositivos"></ol>
           </div>
           <div class="grupo">
             <h2>Clics que ayudan</h2>
@@ -224,6 +249,16 @@
           <div class="grupo">
             <h2>Páginas más vistas</h2>
             <ol class="visitas-lista" id="visitas-paginas"></ol>
+          </div>
+          <div class="grupo">
+            <h2>Páginas menos vistas</h2>
+            <p class="ayuda">Entre las que alguien ha abierto en este periodo. Si una página importante sale aquí, conviene enlazarla desde la portada o desde otra más visitada.</p>
+            <ol class="visitas-lista" id="visitas-pocas"></ol>
+          </div>
+          <div class="grupo">
+            <h2>Llevártelo a una hoja de cálculo</h2>
+            <button type="button" class="boton-secundario" id="descargar-csv">Descargar CSV de este periodo</button>
+            <p class="mensaje" id="mensaje-csv" role="status"></p>
           </div>
         </div>
       </section>

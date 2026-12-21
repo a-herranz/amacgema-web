@@ -369,3 +369,16 @@ code { font-size: .92em; background: var(--rosa-claro); border-radius: 4px; padd
 .visitas-clics { list-style: none; margin: 0; padding: 0; }
 .visitas-clics li { padding: .5rem 0; border-bottom: 1px solid var(--borde); overflow-wrap: anywhere; }
 .visitas-clics strong { font-family: var(--titulos); font-size: 1.25rem; color: var(--rosa-texto); }
+.visitas-cifras small { display: block; margin-top: .25rem; font-size: .85rem; color: var(--texto-suave); }
+.visitas-cifras small.sube { color: var(--verde-oscuro); }
+.visitas-cifras small.baja { color: var(--rojo); }
+#panel-visitas h3 { font-family: var(--titulos); font-size: 1rem; margin: 1.25rem 0 .5rem; }
+.estado-sistema { list-style: none; margin: 0; padding: 0; }
+.estado-sistema li { display: grid; grid-template-columns: 6.5rem minmax(0, 14rem) 1fr; gap: .75rem; padding: .5rem .75rem; margin-bottom: .35rem; border-radius: var(--radio-chico); background: #fff; border: 1px solid var(--borde); align-items: baseline; }
+.estado-sistema .estado-ok strong { color: var(--verde-oscuro); }
+.estado-sistema .estado-aviso { background: #FFF8E6; border-color: #E8C873; }
+.estado-sistema .estado-aviso strong { color: #7A5A00; }
+.estado-sistema .estado-fallo { background: #FDEDED; border-color: var(--rojo); }
+.estado-sistema .estado-fallo strong { color: var(--rojo); }
+.estado-nombre { font-weight: 600; }
+@media (max-width: 600px) { .estado-sistema li { grid-template-columns: 1fr; gap: .1rem; } }

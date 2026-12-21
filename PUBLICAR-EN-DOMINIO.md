@@ -123,5 +123,7 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
       correo de la asociación, no de una persona.
 - [ ] Cuando se sepa que el correo no depende de él, dar de baja el
       alojamiento del WordPress antiguo.
+- [ ] Repasar [LIMITES-GITHUB-PAGES.md](LIMITES-GITHUB-PAGES.md): los límites
+      de la dirección provisional quedan resueltos; tacharlos de la lista.
 - [ ] A medio plazo: pasar el repositorio de GitHub a una cuenta de la
       asociación (cambiaría el CNAME de `www`).

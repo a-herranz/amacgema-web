@@ -121,6 +121,9 @@ mueve a un alojamiento que permita cabeceras, activar al menos:
 - `Referrer-Policy: strict-origin-when-cross-origin`;
 - `Permissions-Policy` sin cámara, micrófono ni geolocalización.
 
+Todos los límites de GitHub Pages, no solo este, están en
+[LIMITES-GITHUB-PAGES.md](../LIMITES-GITHUB-PAGES.md).
+
 ## Si algo va mal
 
 | Situación | Qué hacer |

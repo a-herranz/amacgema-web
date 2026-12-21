@@ -30,6 +30,7 @@ Estas guías resumen y ordenan; no sustituyen a los documentos de trabajo.
 | [templates/README.md](../templates/README.md) | Manual técnico detallado del build (la guía 2 lo resume) |
 | [PLAN-SEO.md](../PLAN-SEO.md) | Lista de tareas de SEO para 2027-2028 (la guía 4 da los principios) |
 | [PUBLICAR-EN-DOMINIO.md](../PUBLICAR-EN-DOMINIO.md) | El cambio a mujerycancer.org, paso a paso |
+| [LIMITES-GITHUB-PAGES.md](../LIMITES-GITHUB-PAGES.md) | Los rodeos que obliga GitHub Pages y cómo quitarlos al cambiar de alojamiento |
 | [PENDIENTES.md](../PENDIENTES.md) | Lo que falta por hacer y el registro de revisión médica |
 
 ## Regla de oro

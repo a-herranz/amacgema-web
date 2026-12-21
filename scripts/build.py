@@ -997,6 +997,17 @@ RECORRIDOS = [
 ]
 
 
+def ampliar_recorridos(subnav_de, creadas):
+    """Añade al final de cada recorrido las páginas creadas desde el editor
+    («creada: editor» en la cabecera) que son de su misma sección (mismo
+    «subnav»), por orden alfabético. Así entran solas en «Anterior / Siguiente»."""
+    for fname in sorted(creadas):
+        for recorrido in RECORRIDOS:
+            if subnav_de.get(recorrido[0]) == subnav_de.get(fname) and fname not in recorrido:
+                recorrido.append(fname)
+                break
+
+
 def anterior_siguiente(fname, titulos):
     for recorrido in RECORRIDOS:
         if fname not in recorrido:
@@ -1838,6 +1849,7 @@ def build():
     # Título corto de cada página (sin « | Sección | AMAC-GEMA»), para los
     # enlaces «Anterior / Siguiente»
     titulos = {}
+    subnav_de, creadas = {}, []
     for p in page_paths:
         # El nombre visible de la página es su <h1>; el título de la pestaña
         # puede llevar además el lugar («… en Zaragoza») para los buscadores
@@ -1845,6 +1857,10 @@ def build():
         h1 = re.search(r"<h1[^>]*>(.*?)</h1>", contenido_p, re.S)
         titulos[os.path.basename(p)] = (_texto_plano(h1.group(1)) if h1
                                         else meta_p.get("title", "").split(" | ")[0])
+        subnav_de[os.path.basename(p)] = meta_p.get("subnav", "")
+        if meta_p.get("creada") == "editor":
+            creadas.append(os.path.basename(p))
+    ampliar_recorridos(subnav_de, creadas)
 
     # La salida se rehace desde cero: así una página borrada o renombrada en
     # pages/ no deja un .html huérfano publicado.

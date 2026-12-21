@@ -181,9 +181,10 @@ cáncer» (mama, ginecológico y generales).
 Lo que no se puede hacer desde aquí: imágenes, botones, tarjetas, tablas y los
 textos con marcadores especiales (algunos botones, la guía de enlaces, el
 correo de trabajo social). Esos bloques no salen en la lista. Una página
-nueva no entra en los enlaces «Anterior / Siguiente» (`RECORRIDOS` en
-`scripts/build.py`) ni en la portada de Hablando de cáncer: si interesa, lo
-añade una administradora.
+nueva entra sola al final de «Anterior / Siguiente» de su sección (por orden
+alfabético si hay varias; lo hace `ampliar_recorridos` en `scripts/build.py`).
+No sale en la portada de Hablando de cáncer: si interesa, lo añade una
+administradora.
 
 La firma va en la cabecera de la página (`revision:`), como ya hacía el
 build; el editor la escribe en el archivo `pages/hablando-de-cancer/...`.

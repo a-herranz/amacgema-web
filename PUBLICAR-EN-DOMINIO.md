@@ -127,8 +127,8 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
 
 ## 4. Después
 
-- [ ] **GitHub**: pulsar *Verify* en <https://github.com/settings/pages> (el
-      TXT `_github-pages-challenge-a-herranz` ya está en la zona de Arsys).
+- [x] **GitHub**: dominio verificado en <https://github.com/settings/pages> (el
+      TXT `_github-pages-challenge-a-herranz` está en la zona de Arsys; no borrarlo).
 - [ ] **Search Console**: crear la propiedad de dominio, añadir su TXT en
       *Entradas DNS* de Arsys, verificar y enviar `sitemap.xml`.
 - [ ] **Google Business Profile**: ficha de la sede con la web nueva.

@@ -27,6 +27,7 @@
         <li><button type="button" data-pestana="actualidad">Actualidad</button></li>
         <li><button type="button" data-pestana="regalos">Manualidades</button></li>
         <li><button type="button" data-pestana="preguntas">Textos médicos</button></li>
+        <li><button type="button" data-pestana="paginas">Páginas médicas</button></li>
         <li><button type="button" data-pestana="contrasena">Mi contraseña</button></li>
         <li><button type="button" data-pestana="visitas">Visitas</button></li>
         <li><button type="button" data-pestana="editoras" id="pestana-editoras">Editoras</button></li>
@@ -152,6 +153,25 @@
             <h2>Revisión</h2>
             <p id="texto-revisar"></p>
             <button type="button" class="boton-secundario" id="marcar-revisada">Marcar como revisada y publicar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-paginas" hidden>
+        <h1>Páginas médicas</h1>
+        <p class="ayuda">Elige una página de «Hablando de cáncer», cambia el texto que haga falta y pulsa «Guardar y publicar». Solo se cambian los textos: las imágenes, los botones y el orden los cambia una administradora. Para un enlace, escribe <code>[texto del enlace](pagina.html)</code>; para negrita, <code>**así**</code>.</p>
+        <label for="sel-pagina">Página</label>
+        <select id="sel-pagina"></select>
+        <div class="estado" id="estado-paginas"></div>
+        <div id="contenido-paginas" hidden>
+          <p class="nota" id="resumen-pagina"></p>
+          <div id="lista-bloques"></div>
+          <div class="revisar">
+            <h2>Guardar</h2>
+            <p id="texto-guardar-pagina">Aún no has cambiado nada.</p>
+            <p class="mensaje" id="mensaje-pagina" role="alert"></p>
+            <button type="button" class="boton" id="guardar-pagina" disabled>Guardar y publicar</button>
+            <button type="button" class="boton-secundario" id="revisar-pagina" hidden>Marcar como revisada y publicar</button>
           </div>
         </div>
       </section>

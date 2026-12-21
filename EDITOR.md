@@ -127,10 +127,11 @@ por ejemplo), pide permiso antes de publicar la foto.
 ## Textos médicos: revisión por una profesional
 
 Para una oncóloga, ginecóloga u otra profesional que revise los textos de
-salud. Tiene su propio usuario y solo ve **«Textos médicos»** y «Mi
-contraseña». De momento (fase piloto) son las preguntas de
+salud. Tiene su propio usuario y solo ve **«Textos médicos»**, **«Páginas
+médicas»** y «Mi contraseña». «Textos médicos» son las preguntas de
 [Información médica](https://mujerycancer.org/preguntas-frecuentes.html) en
-Preguntas frecuentes; las demás páginas médicas se irán pasando al editor.
+Preguntas frecuentes; «Páginas médicas» son las 22 páginas de «Hablando de
+cáncer» (mama, ginecológico y generales).
 
 1. Pestaña **«Textos médicos»**. Cada pregunta se abre para cambiar la
    pregunta y la respuesta. «Añadir pregunta» y «Quitar esta pregunta»
@@ -144,6 +145,30 @@ Preguntas frecuentes; las demás páginas médicas se irán pasando al editor.
    revisión: *mes y año*», y el aviso de arriba dice que esa parte está
    revisada.
 
+### Páginas médicas
+
+1. Pestaña **«Páginas médicas»** y se elige la página en la lista (dice si
+   está revisada).
+2. Cada párrafo, elemento de lista, título o pregunta es un cuadro de texto.
+   Los que se cambian se marcan en rosa. Enlaces: `[texto](pagina.html)`;
+   negrita: `**así**`; cursiva: `*así*`.
+3. **«Guardar y publicar»** publica los cambios y borra la revisión de esa
+   página. **«Marcar como revisada y publicar»** guarda y firma la página
+   entera: sale «Revisado por *Nombre*, *cargo*», el aviso de IA deja de
+   salir y los datos para Google (`MedicalWebPage`) llevan quién y cuándo.
+4. Solo se cambia texto. No se pueden añadir ni quitar párrafos, imágenes,
+   botones ni tarjetas, ni se ven los bloques con marcadores o formatos
+   especiales (algunos botones, la guía de enlaces, el correo de trabajo
+   social): los cambia una administradora en el código.
+
+La firma va en la cabecera de la página (`revision:`), como ya hacía el
+build; el editor la escribe en el archivo `pages/hablando-de-cancer/...`.
+Las cinco páginas sin contenido médico propio (portada de Hablando de
+cáncer, Aspectos generales, Cáncer de mama, Cáncer ginecológico y Glosario)
+no aparecen.
+
+### Reglas del servidor (en ambas)
+
 Reglas que aplica el servidor, no solo el formulario:
 
 - La revisión la escribe solo el servidor, con el nombre y el cargo del
@@ -151,8 +176,12 @@ Reglas que aplica el servidor, no solo el formulario:
 - Si el texto de una sección médica cambia sin marcarla (lo cambie quien lo
   cambie, también una administradora), la revisión anterior se borra:
   ya no vale. La revisora la vuelve a marcar.
-- La revisora solo cambia las preguntas de las secciones médicas. Lo demás
-  de la página (horario, servicios...) no lo puede tocar.
+- La revisora solo cambia las preguntas de las secciones médicas de
+  Preguntas frecuentes. Lo demás de la página (horario, servicios...) no lo
+  puede tocar.
+- En las páginas médicas, cada texto se comprueba contra lo que hay
+  guardado: si alguien ha cambiado la página mientras tanto, el editor
+  pide recargar.
 
 La administradora crea el usuario en «Editoras» con el permiso **«Revisión
 médica»**, y pone el **nombre** (como debe salir, por ejemplo «Dra. Ana

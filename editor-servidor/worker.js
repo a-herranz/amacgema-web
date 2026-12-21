@@ -15,6 +15,8 @@
 // Secretos (npx wrangler secret put ...): GITHUB_TOKEN, FIRMA, CLAVE_ADMIN.
 // Configuración: wrangler.toml. Guía: EDITOR.md.
 
+import { CARPETA_PAGINAS, esRutaDePagina, leerPagina, aplicar } from "./paginas.js";
+
 const ARCHIVOS = {
   agenda: "datos/agenda.json", actualidad: "datos/actualidad.json", regalos: "datos/regalos.json",
   preguntas: "datos/preguntas-frecuentes.json",
@@ -23,10 +25,10 @@ const ARCHIVOS = {
 // solidarios. «medica»: solo las secciones médicas de los textos (ver
 // fusionarPreguntas) y es la única que puede marcarlas como revisadas.
 const PERMISOS = {
-  admin: ["agenda", "actualidad", "regalos", "preguntas"],
+  admin: ["agenda", "actualidad", "regalos", "preguntas", "paginas"],
   editora: ["agenda", "actualidad", "regalos"],
   manualidades: ["regalos"],
-  medica: ["preguntas"],
+  medica: ["preguntas", "paginas"],
 };
 const ROLES = Object.keys(PERMISOS);
 const DIAS_SESION = 30;
@@ -698,6 +700,58 @@ export default {
         return responder(await resumenEstadisticas(env, dias));
       }
 
+      // Páginas médicas de «Hablando de cáncer» (ver paginas.js)
+      if (ruta === "/paginas" || ruta.startsWith("/paginas/")) {
+        if (!(PERMISOS[sesion.rol] || []).includes("paginas")) return error("Tu usuario no puede editar estas páginas.", 403);
+        if (ruta === "/paginas" && peticion.method === "GET") {
+          const arbol = await github(env, "/git/trees/" + env.RAMA + "?recursive=1");
+          if (!arbol.ok) return error("No se ha podido leer de GitHub (" + arbol.status + ").", 502);
+          const rutas = arbol.cuerpo.tree.map((e) => e.path)
+            .filter((p) => p.startsWith(CARPETA_PAGINAS) && esRutaDePagina(p.slice(CARPETA_PAGINAS.length))).sort();
+          const paginas = await Promise.all(rutas.map(async (p) => {
+            const r = await github(env, "/contents/" + p + "?ref=" + env.RAMA);
+            const pg = r.ok ? leerPagina(b64aUtf8(r.cuerpo.content)) : null;
+            return { ruta: p.slice(CARPETA_PAGINAS.length), titulo: pg ? pg.titulo : p, revision: pg ? pg.revision : "" };
+          }));
+          return responder({ paginas });
+        }
+        const rel = decodeURIComponent(ruta.slice("/paginas/".length));
+        if (!esRutaDePagina(rel)) return error("No encontrado", 404);
+        const archivo = CARPETA_PAGINAS + rel;
+        const actual = await github(env, "/contents/" + archivo + "?ref=" + env.RAMA);
+        if (!actual.ok) return error("No se ha podido leer de GitHub (" + actual.status + ").", 502);
+        const fuente = b64aUtf8(actual.cuerpo.content).replace(/\r\n/g, "\n");
+        if (peticion.method === "GET") {
+          const pg = leerPagina(fuente);
+          if (!pg) return error("La página no tiene el formato esperado.", 500);
+          return responder({ ...pg, sha: actual.cuerpo.sha });
+        }
+        if (peticion.method === "PUT") {
+          const d = await cuerpo();
+          if (actual.cuerpo.sha !== d.sha)
+            return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
+          const revisada = d.revisada === true;
+          if (revisada && (sesion.rol !== "medica" || !sesion.nombre || !sesion.cargo))
+            return error("Solo una revisora médica con nombre y cargo puede marcar la revisión.", 403);
+          const cambios = (Array.isArray(d.cambios) ? d.cambios : []).slice(0, 2000).map((c) => ({
+            i: Number(c.i), antes: texto(c.antes), despues: texto(c.despues),
+          }));
+          if (cambios.some((c) => !Number.isInteger(c.i) || c.i < 0)) return error("Cambio no válido.", 422);
+          const hoy = fechaMadrid(new Date().toISOString());
+          // La firma solo la pone el servidor; cualquier cambio sin marca la borra
+          const nuevaRevision = revisada ? `${sesion.nombre}, ${sesion.cargo} · ${hoy}` : undefined;
+          let r = aplicar(fuente, cambios, nuevaRevision);
+          if (r.error) return error(r.error, r.error.startsWith("La página ha cambiado") ? 409 : 422);
+          if (!revisada && r.hubo) r = aplicar(r.texto, [], "");
+          if (r.texto === fuente) return responder({ ok: true });
+          const fallo = await commitArchivos(env, `Editor (${sesion.usuario}): ${revisada ? "marca como revisado" : "cambia"} ${archivo}`,
+            [{ path: archivo, mode: "100644", type: "blob", content: r.texto }]);
+          if (fallo === 409 || fallo === 422)
+            return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
+          if (fallo) return error("GitHub no ha aceptado el cambio (" + fallo + ").", 502);
+          return responder({ ok: true });
+        }
+      }
       // Publicaciones de Instagram y Facebook para sugerir noticias
       if (ruta === "/redes" && peticion.method === "GET") {
         if (!PERMISOS[sesion.rol]?.includes("actualidad")) return error("Tu usuario no puede ver esto.", 403);

@@ -356,3 +356,13 @@ code { font-size: .92em; background: var(--rosa-claro); border-radius: 4px; padd
   .visitas-lista li { grid-template-columns: 1fr auto; }
   .visitas-barra { grid-column: 1 / -1; order: 3; }
 }
+
+/* Páginas médicas: un cuadro de texto por cada texto de la página */
+.bloque { margin: 0 0 .75rem; }
+.bloque label { display: block; font-family: var(--titulos); font-weight: 500; font-size: .8rem; color: var(--verde-oscuro); margin-bottom: .2rem; }
+.bloque textarea { width: 100%; min-height: 2.6rem; }
+.bloque.cambiado textarea { border-color: var(--rosa-oscuro); background: var(--rosa-claro); }
+.bloque-h2 { margin-top: 1.75rem; }
+.bloque-h2 textarea { font-family: var(--titulos); font-weight: 600; font-size: 1.15rem; }
+.bloque-h3 textarea, .bloque-h4 textarea, .bloque-summary textarea { font-weight: 600; }
+.bloque-li { margin-left: 1.25rem; }

@@ -22,9 +22,9 @@
   // las fotos de los detalles (Regalos solidarios).
   function pestanasDelRol() {
     if (sesion.rol === "manualidades") return ["regalos", "contrasena"];
-    if (sesion.rol === "medica") return ["preguntas", "contrasena"];
+    if (sesion.rol === "medica") return ["preguntas", "paginas", "contrasena"];
     var p = ["agenda", "actualidad", "regalos"];
-    if (sesion.rol === "admin") p.push("preguntas");
+    if (sesion.rol === "admin") p.push("preguntas", "paginas");
     p.push("contrasena");
     if (sesion.rol === "admin") p.push("visitas", "editoras");
     return p;
@@ -88,6 +88,8 @@
     archivos = { agenda: null, actualidad: null, regalos: null, preguntas: null };
     pendientes = { agenda: false, actualidad: false, regalos: false, preguntas: false };
     pestana = "agenda";
+    listaPaginas = null;
+    pagina = null;
     actualizarBarra();
     mostrarPantalla();
     mensaje("mensaje-entrar", aviso || "");
@@ -150,12 +152,13 @@
       if (b.dataset.pestana === nombre) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    ["agenda", "actualidad", "regalos", "preguntas", "contrasena", "visitas", "editoras"].forEach(function (p) {
+    ["agenda", "actualidad", "regalos", "preguntas", "paginas", "contrasena", "visitas", "editoras"].forEach(function (p) {
       $("panel-" + p).hidden = p !== nombre;
     });
     if (DATOS.indexOf(nombre) >= 0 && !archivos[nombre]) cargar(nombre);
     if (nombre === "editoras") cargarEditoras();
     if (nombre === "visitas") cargarVisitas();
+    if (nombre === "paginas" && !listaPaginas) cargarListaPaginas();
     actualizarBarra();
   }
 
@@ -919,7 +922,7 @@
 
   // ---------- guardar ----------
 
-  function hayPendientes() { return pendientes.agenda || pendientes.actualidad || pendientes.regalos; }
+  function hayPendientes() { return pendientes.agenda || pendientes.actualidad || pendientes.regalos || cambiosPagina() > 0; }
 
   function marcar() {
     pendientes[pestana] = true;
@@ -979,6 +982,131 @@
 
   window.addEventListener("beforeunload", function (ev) {
     if (hayPendientes()) { ev.preventDefault(); ev.returnValue = ""; }
+  });
+
+
+  // ---------- páginas médicas ----------
+  // Los textos de las páginas de «Hablando de cáncer». El servidor lee el
+  // HTML, da cada texto como un bloque y escribe de vuelta solo los que
+  // cambian (editor-servidor/paginas.js).
+  var listaPaginas = null;
+  var pagina = null;   // { ruta, sha, revision, bloques: [{i, etiqueta, texto}] }
+  var NOMBRE_BLOQUE = { h2: "Título", h3: "Subtítulo", h4: "Subtítulo", p: "Párrafo", li: "Elemento de lista",
+    summary: "Pregunta", dd: "Definición", dt: "Término", figcaption: "Pie de foto", td: "Celda", th: "Celda" };
+
+  function cambiosPagina() {
+    if (!pagina) return 0;
+    return pagina.bloques.filter(function (b) { return b.nuevo !== b.texto; }).length;
+  }
+
+  function cargarListaPaginas() {
+    estado("paginas", '<p class="cargando">Cargando…</p>');
+    pedir("GET", "/paginas").then(function (r) {
+      listaPaginas = r.paginas;
+      var sel = $("sel-pagina");
+      sel.innerHTML = '<option value="">Elige una página…</option>';
+      r.paginas.forEach(function (p) {
+        var o = document.createElement("option");
+        o.value = p.ruta;
+        o.textContent = p.titulo + (p.revision ? "  ·  revisada" : "  ·  sin revisar");
+        sel.appendChild(o);
+      });
+      estado("paginas", "");
+    }).catch(function (e) { estado("paginas", '<p class="aviso-error">' + e.message + "</p>"); });
+  }
+
+  function actualizarGuardarPagina() {
+    var n = cambiosPagina();
+    $("texto-guardar-pagina").textContent = n
+      ? (n === 1 ? "Has cambiado 1 texto." : "Has cambiado " + n + " textos.")
+      : "Aún no has cambiado nada.";
+    $("guardar-pagina").disabled = n === 0;
+    $("revisar-pagina").hidden = sesion.rol !== "medica";
+  }
+
+  function pintarPagina() {
+    var cont = $("lista-bloques");
+    cont.innerHTML = "";
+    $("resumen-pagina").innerHTML = "";
+    var web = document.createElement("a");
+    web.href = "/" + pagina.ruta.split("/").pop();
+    web.target = "_blank";
+    web.rel = "noopener";
+    web.textContent = "Ver la página en la web";
+    var estadoRev = pagina.revision
+      ? "Revisada por " + textoRevision(pagina.revision) + ". Si se cambia un texto, la revisión se borra hasta que se marque otra vez. "
+      : "Nadie ha revisado todavía esta página. ";
+    $("resumen-pagina").append(estadoRev, web, ".");
+    pagina.bloques.forEach(function (b) {
+      var caja = document.createElement("div");
+      caja.className = "bloque bloque-" + b.etiqueta;
+      var id = "bloque-" + b.i;
+      var et = document.createElement("label");
+      et.htmlFor = id;
+      et.textContent = NOMBRE_BLOQUE[b.etiqueta] || "Texto";
+      var area = document.createElement("textarea");
+      area.id = id;
+      area.value = b.texto;
+      area.rows = Math.max(1, Math.ceil(b.texto.length / 90));
+      area.addEventListener("input", function () {
+        b.nuevo = area.value;
+        caja.classList.toggle("cambiado", b.nuevo !== b.texto);
+        mensaje("mensaje-pagina", "");
+        actualizarGuardarPagina();
+      });
+      caja.append(et, area);
+      cont.appendChild(caja);
+    });
+    actualizarGuardarPagina();
+  }
+
+  $("sel-pagina").addEventListener("change", function () {
+    var ruta = $("sel-pagina").value;
+    if (cambiosPagina() > 0 && !confirm("Hay cambios sin guardar en esta página. ¿Dejarlos?")) {
+      $("sel-pagina").value = pagina.ruta;
+      return;
+    }
+    pagina = null;
+    $("contenido-paginas").hidden = true;
+    if (!ruta) { estado("paginas", ""); return; }
+    estado("paginas", '<p class="cargando">Cargando la página…</p>');
+    pedir("GET", "/paginas/" + ruta).then(function (r) {
+      r.bloques.forEach(function (b) { b.nuevo = b.texto; });
+      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, bloques: r.bloques };
+      estado("paginas", "");
+      $("contenido-paginas").hidden = false;
+      pintarPagina();
+    }).catch(function (e) { estado("paginas", '<p class="aviso-error">' + e.message + "</p>"); });
+  });
+
+  function guardarPagina(revisada) {
+    if (!pagina) return;
+    var cambios = pagina.bloques.filter(function (b) { return b.nuevo !== b.texto; })
+      .map(function (b) { return { i: b.i, antes: b.texto, despues: b.nuevo }; });
+    $("guardar-pagina").disabled = true;
+    $("revisar-pagina").disabled = true;
+    mensaje("mensaje-pagina", "Guardando… (tarda unos segundos)");
+    var ruta = pagina.ruta;
+    pedir("PUT", "/paginas/" + ruta, { sha: pagina.sha, cambios: cambios, revisada: !!revisada }).then(function () {
+      // vuelve a leer la página para tener el sha y la revisión al día
+      return pedir("GET", "/paginas/" + ruta);
+    }).then(function (r) {
+      r.bloques.forEach(function (b) { b.nuevo = b.texto; });
+      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, bloques: r.bloques };
+      var op = Array.prototype.filter.call($("sel-pagina").options, function (o) { return o.value === ruta; })[0];
+      if (op) op.textContent = op.textContent.replace(/·.*$/, "·  ") + (r.revision ? "revisada" : "sin revisar");
+      pintarPagina();
+      mensaje("mensaje-pagina", "Guardado. La web se actualiza en un par de minutos.", true);
+    }).catch(function (e) {
+      mensaje("mensaje-pagina", e.message + (e.errores && e.errores.length ? " " + e.errores.join(" ") : ""));
+      actualizarGuardarPagina();
+    }).then(function () { $("revisar-pagina").disabled = false; });
+  }
+
+  $("guardar-pagina").addEventListener("click", function () { guardarPagina(false); });
+  $("revisar-pagina").addEventListener("click", function () {
+    if (!confirm("La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy. ¿Publicar la revisión?")) return;
+    guardarPagina(true);
   });
 
   // ---------- mi contraseña ----------

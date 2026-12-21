@@ -5,11 +5,181 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Editor de la web · AMAC-GEMA</title>
-  <!-- Editor de la agenda y de Actualidad (Sveltia CMS). Lee admin/config.yml
-       y guarda los cambios directamente en GitHub; al guardar, la web se
-       vuelve a publicar sola en unos minutos. Guía: EDITOR.md -->
+  <!-- Editor de la Agenda y de Actualidad. Habla con el servidor del editor
+       (editor-servidor/, en Cloudflare), que comprueba usuario y contraseña y
+       guarda en GitHub. Guía: EDITOR.md -->
+  <meta name="servidor-editor" content="https://editor-amacgema.portodoloalto.workers.dev">
+  <link rel="stylesheet" href="editor.css">
+  <script src="editor.js" defer></script>
 </head>
 <body>
-  <script src="https://unpkg.com/@sveltia/cms@5/dist/sveltia-cms.js"></script>
+  <header class="cabecera">
+    <a class="marca" href="/">AMAC-GEMA <span>· editor de la web</span></a>
+    <div class="sesion" id="sesion" hidden>
+      <span id="quien"></span>
+      <button type="button" class="boton-texto" id="salir">Salir</button>
+    </div>
+  </header>
+
+  <main id="principal">
+    <!-- Entrar -->
+    <section class="entrar" id="pantalla-entrar" hidden>
+      <h1>Editor de la web</h1>
+      <p>Para añadir citas a la Agenda y noticias a Actualidad. Si no tienes usuario, pídeselo a quien lleva la web.</p>
+      <form id="form-entrar">
+        <label for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required>
+        <label for="contrasena">Contraseña</label>
+        <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+        <p class="mensaje" id="mensaje-entrar" role="alert"></p>
+        <button type="submit" class="boton">Entrar</button>
+      </form>
+    </section>
+
+    <!-- Editor -->
+    <div id="pantalla-editor" hidden>
+      <nav class="pestanas" aria-label="Qué quieres editar">
+        <button type="button" data-pestana="agenda" aria-current="page">Agenda</button>
+        <button type="button" data-pestana="actualidad">Actualidad</button>
+        <button type="button" data-pestana="contrasena">Mi contraseña</button>
+        <button type="button" data-pestana="editoras" id="pestana-editoras" hidden>Editoras</button>
+      </nav>
+
+      <section class="panel" id="panel-agenda">
+        <h1>Agenda</h1>
+        <p class="ayuda">Las citas pasadas se mueven solas a «Últimas fechas» y a los 6 meses dejan de verse: no hace falta borrarlas.</p>
+        <div class="estado" id="estado-agenda"></div>
+        <div id="contenido-agenda" hidden>
+          <div class="grupo">
+            <div class="grupo-cabecera">
+              <h2>Citas con fecha</h2>
+              <button type="button" class="boton-secundario" id="nueva-cita">Añadir cita</button>
+            </div>
+            <div id="lista-citas"></div>
+          </div>
+          <div class="grupo">
+            <div class="grupo-cabecera">
+              <h2>Citas que se repiten</h2>
+              <button type="button" class="boton-secundario" id="nueva-repetida">Añadir cita que se repite</button>
+            </div>
+            <p class="ayuda">Se muestran siempre, en este orden: las mensuales, antes que las anuales.</p>
+            <div id="lista-repetidas"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-actualidad" hidden>
+        <h1>Actualidad</h1>
+        <p class="ayuda">Las tres últimas noticias salen en la portada. Si ha salido en prensa, pon la fuente.</p>
+        <div class="estado" id="estado-actualidad"></div>
+        <div id="contenido-actualidad" hidden>
+          <div class="grupo">
+            <div class="grupo-cabecera">
+              <h2>Noticias</h2>
+              <button type="button" class="boton-secundario" id="nueva-noticia">Añadir noticia</button>
+            </div>
+            <div id="lista-noticias"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-contrasena" hidden>
+        <h1>Mi contraseña</h1>
+        <form id="form-contrasena" class="formulario-corto">
+          <label for="actual">Contraseña actual</label>
+          <input id="actual" type="password" autocomplete="current-password" required>
+          <label for="nueva">Contraseña nueva <span class="nota">(8 caracteres o más)</span></label>
+          <input id="nueva" type="password" autocomplete="new-password" minlength="8" required>
+          <label for="repetir">Repite la contraseña nueva</label>
+          <input id="repetir" type="password" autocomplete="new-password" minlength="8" required>
+          <p class="mensaje" id="mensaje-contrasena" role="alert"></p>
+          <button type="submit" class="boton">Cambiar la contraseña</button>
+        </form>
+      </section>
+
+      <section class="panel" id="panel-editoras" hidden>
+        <h1>Editoras</h1>
+        <div class="estado" id="estado-editoras"></div>
+        <ul class="lista-editoras" id="lista-editoras"></ul>
+        <h2>Crear un usuario</h2>
+        <p class="ayuda">Para cambiar la contraseña de alguien que la ha olvidado, crea otra vez su usuario con una contraseña nueva y díselo. Luego ella puede cambiarla en «Mi contraseña».</p>
+        <form id="form-editora" class="formulario-corto">
+          <label for="nueva-usuaria">Usuario <span class="nota">(sin tildes ni espacios, por ejemplo maria.lopez)</span></label>
+          <input id="nueva-usuaria" autocapitalize="none" pattern="[a-zA-Z0-9._\-]{3,40}" required>
+          <label for="nueva-clave">Contraseña <span class="nota">(8 caracteres o más)</span></label>
+          <input id="nueva-clave" type="text" minlength="8" required autocomplete="off">
+          <label for="nuevo-rol">Permisos</label>
+          <select id="nuevo-rol">
+            <option value="editora">Editora: Agenda y Actualidad</option>
+            <option value="admin">Administradora: además, crea y borra usuarios</option>
+          </select>
+          <p class="mensaje" id="mensaje-editora" role="alert"></p>
+          <button type="submit" class="boton">Crear usuario</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div class="barra-guardar" id="barra-guardar" hidden>
+    <p id="texto-guardar" aria-live="polite">Hay cambios sin guardar.</p>
+    <button type="button" class="boton-texto" id="descartar">Deshacer los cambios</button>
+    <button type="button" class="boton" id="guardar">Guardar y publicar</button>
+  </div>
+
+  <template id="plantilla-cita">
+    <details class="ficha">
+      <summary><span class="ficha-fecha"></span><span class="ficha-titulo"></span></summary>
+      <div class="ficha-campos">
+        <div class="fila">
+          <div><label>Fecha</label><input type="date" data-campo="fecha" required></div>
+          <div><label>Hora <span class="nota">(opcional, por ejemplo 18:00)</span></label><input data-campo="hora"></div>
+        </div>
+        <label>Título</label><input data-campo="titulo" required>
+        <label>Lugar <span class="nota">(sala, dirección y localidad)</span></label><input data-campo="lugar">
+        <label>Enlace <span class="nota">(página de la web, por ejemplo proyecto-marcha-por-la-salud.html, o https://...)</span></label><input data-campo="enlace">
+        <label>Descripción <span class="nota">(una o dos frases)</span></label><textarea data-campo="texto" rows="3"></textarea>
+        <button type="button" class="boton-borrar">Quitar esta cita</button>
+      </div>
+    </details>
+  </template>
+
+  <template id="plantilla-repetida">
+    <details class="ficha">
+      <summary><span class="ficha-fecha"></span><span class="ficha-titulo"></span></summary>
+      <div class="ficha-campos">
+        <label>Cuándo <span class="nota">(por ejemplo: Primer martes de cada mes, Cada mayo)</span></label><input data-campo="cuando" required>
+        <label>Título</label><input data-campo="titulo" required>
+        <label>Enlace <span class="nota">(página de la web o https://...)</span></label><input data-campo="enlace">
+        <label>Descripción</label><textarea data-campo="texto" rows="3"></textarea>
+        <button type="button" class="boton-borrar">Quitar esta cita</button>
+      </div>
+    </details>
+  </template>
+
+  <template id="plantilla-noticia">
+    <details class="ficha">
+      <summary><span class="ficha-fecha"></span><span class="ficha-titulo"></span></summary>
+      <div class="ficha-campos">
+        <label>Fecha</label><input type="date" data-campo="fecha" required>
+        <label>Título</label><input data-campo="titulo" required>
+        <label>Texto <span class="nota">(dos o tres frases: qué pasó, cuándo y dónde)</span></label><textarea data-campo="texto" rows="4"></textarea>
+        <label>Página relacionada <span class="nota">(opcional, por ejemplo proyecto-marcha-por-la-salud.html)</span></label><input data-campo="enlace">
+        <fieldset class="fuentes">
+          <legend>Fuentes <span class="nota">(si ha salido en prensa)</span></legend>
+          <div class="lista-fuentes"></div>
+          <button type="button" class="boton-secundario nueva-fuente">Añadir fuente</button>
+        </fieldset>
+        <button type="button" class="boton-borrar">Quitar esta noticia</button>
+      </div>
+    </details>
+  </template>
+
+  <template id="plantilla-fuente">
+    <div class="fuente">
+      <div><label>Medio</label><input data-campo="medio" placeholder="Heraldo de Aragón"></div>
+      <div><label>Dirección de la noticia</label><input data-campo="url" type="url" placeholder="https://..."></div>
+      <button type="button" class="boton-texto quitar-fuente">Quitar</button>
+    </div>
+  </template>
 </body>
 </html>

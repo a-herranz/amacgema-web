@@ -1,0 +1,17 @@
+# Servidor del editor de la web (Cloudflare Workers, plan gratuito).
+# Publicar cambios: cd editor-servidor && npx wrangler deploy
+# Guía: EDITOR.md (apartado «Para quien lleva la web»).
+name = "editor-amacgema"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+REPO = "a-herranz/amacgema-web"
+RAMA = "main"
+# Webs desde las que se puede usar el editor (la publicada y la copia local)
+ORIGENES = "https://mujerycancer.org,http://localhost:8000"
+
+# Usuarios del editor. El id sale de: npx wrangler kv namespace create USUARIOS
+[[kv_namespaces]]
+binding = "USUARIOS"
+id = "ab4ad4fab22c41fb93cbb7b26d25ded8"

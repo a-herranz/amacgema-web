@@ -1,0 +1,152 @@
+/* Editor de la web. Mismos colores y fuentes que la web (css/styles.css),
+   en versión de herramienta: tranquila, campos grandes y un solo botón
+   principal por pantalla («Guardar y publicar»). */
+
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/poppins-600-latin.woff2') format('woff2');
+}
+
+:root {
+  --rosa-oscuro: #A14573;   /* botón principal; blanco encima 5.81:1 */
+  --rosa-texto: #8F3D66;    /* enlaces y títulos; 6.75:1 sobre blanco */
+  --rosa-claro: #F3E2EB;
+  --verde: #58998D;         /* foco, como en la web */
+  --verde-oscuro: #417168;  /* avisos de éxito; 5.40:1 */
+  --rojo: #A3262A;          /* errores; 6.9:1 */
+  --fondo: #FFFBFA;
+  --texto: #333333;
+  --texto-suave: #5E5757;   /* notas; 6.9:1 sobre el fondo */
+  --borde: #D9B8C8;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 1rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+body.con-barra { padding-bottom: 6rem; }
+
+h1, h2 { font-family: 'Poppins', system-ui, sans-serif; font-weight: 600; color: var(--rosa-texto); }
+h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.15rem; margin: 0; }
+
+a { color: var(--rosa-texto); }
+:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+
+button, summary, select, label { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+
+/* ---------- cabecera ---------- */
+
+.cabecera {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem 1.25rem; background: #fff; border-bottom: 1px solid var(--borde);
+}
+.marca { font-family: 'Poppins', sans-serif; font-weight: 600; color: var(--rosa-texto); text-decoration: none; }
+.marca span { color: var(--texto-suave); font-weight: 400; font-family: system-ui, sans-serif; }
+.sesion { display: flex; align-items: center; gap: .75rem; color: var(--texto-suave); }
+
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+
+/* ---------- botones ---------- */
+
+.boton, .boton-secundario, .boton-texto, .boton-borrar {
+  font: inherit; min-height: 44px; border-radius: 6px; padding: .5rem 1.1rem;
+}
+.boton { background: var(--rosa-oscuro); color: #fff; border: 2px solid var(--rosa-oscuro); font-weight: 600; }
+.boton:hover:not(:disabled) { background: #8A3A62; border-color: #8A3A62; }
+.boton:active:not(:disabled) { background: #723152; }
+.boton-secundario { background: #fff; color: var(--rosa-texto); border: 2px solid var(--rosa-oscuro); }
+.boton-secundario:hover { background: var(--rosa-claro); }
+.boton-texto { background: none; border: 0; color: var(--rosa-texto); text-decoration: underline; padding-inline: .5rem; }
+.boton-texto:hover { color: #723152; }
+.boton-borrar { background: none; border: 1px solid var(--rojo); color: var(--rojo); margin-top: 1rem; }
+.boton-borrar:hover { background: #FBECEC; }
+
+/* ---------- formularios ---------- */
+
+label { display: block; font-weight: 600; margin: .9rem 0 .25rem; }
+.nota { font-weight: 400; color: var(--texto-suave); font-size: .9rem; }
+input, textarea, select {
+  width: 100%; font: inherit; color: var(--texto); background: #fff;
+  border: 1px solid #A88E9B; border-radius: 6px; padding: .6rem .7rem; min-height: 44px;
+}
+textarea { resize: vertical; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { border-color: var(--verde); }
+
+.formulario-corto { max-width: 26rem; }
+.formulario-corto .boton { margin-top: 1rem; }
+
+.mensaje { min-height: 1.5rem; margin: .75rem 0 0; color: var(--rojo); }
+.mensaje.bien { color: var(--verde-oscuro); }
+
+/* ---------- entrar ---------- */
+
+.entrar { max-width: 24rem; margin: 3rem auto; }
+.entrar .boton { width: 100%; margin-top: 1rem; }
+
+/* ---------- pestañas ---------- */
+
+.pestanas { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 2px solid var(--borde); margin-bottom: 1.5rem; }
+.pestanas button {
+  font: inherit; font-weight: 600; background: none; border: 0; color: var(--texto-suave);
+  padding: .6rem 1rem; min-height: 44px; border-bottom: 3px solid transparent; margin-bottom: -2px;
+}
+.pestanas button:hover { color: var(--rosa-texto); }
+.pestanas button[aria-current="page"] { color: var(--rosa-texto); border-bottom-color: var(--rosa-oscuro); }
+
+/* ---------- listas de fichas ---------- */
+
+.ayuda { color: var(--texto-suave); margin: 0 0 1rem; }
+.grupo { margin-top: 2rem; }
+.grupo-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
+
+.ficha { background: #fff; border: 1px solid var(--borde); border-radius: 6px; margin-bottom: .5rem; }
+.ficha summary { display: flex; gap: .75rem; align-items: baseline; padding: .8rem 1rem; min-height: 44px; }
+.ficha summary:hover .ficha-titulo { text-decoration: underline; }
+.ficha[open] summary { border-bottom: 1px solid var(--borde); }
+.ficha-fecha { color: var(--texto-suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ficha-titulo { font-weight: 600; }
+.ficha-campos { padding: 0 1rem 1rem; }
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.fuentes { border: 1px dashed var(--borde); border-radius: 6px; margin: 1rem 0 0; padding: .25rem 1rem 1rem; }
+.fuentes legend { font-weight: 600; padding: 0 .25rem; }
+.fuente { display: grid; grid-template-columns: 1fr 2fr auto; gap: .75rem; align-items: end; }
+.fuentes .boton-secundario { margin-top: .75rem; }
+
+.vacio, .cargando { color: var(--texto-suave); font-style: italic; }
+.aviso-error { color: var(--rojo); }
+.aviso-error .boton-secundario { margin-top: .5rem; }
+.aviso-bien { color: var(--verde-oscuro); font-weight: 600; }
+
+.lista-editoras { list-style: none; padding: 0; margin: 0 0 2rem; }
+.lista-editoras li {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: .5rem 0; border-bottom: 1px solid var(--borde);
+}
+
+/* ---------- barra de guardar (fija abajo mientras hay cambios) ---------- */
+
+.barra-guardar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: flex-end; gap: .75rem; flex-wrap: wrap;
+  padding: .75rem 1.25rem; background: #fff; border-top: 2px solid var(--rosa-oscuro);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, .08); /* elevación: queda por encima de la lista */
+}
+.barra-guardar p { margin: 0 auto 0 0; }
+
+@media (max-width: 36rem) {
+  .fila, .fuente { grid-template-columns: 1fr; }
+  .barra-guardar { justify-content: stretch; }
+  .barra-guardar p { flex-basis: 100%; }
+  .barra-guardar .boton { flex: 1; }
+  .marca span { display: none; }
+}

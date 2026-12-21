@@ -58,6 +58,10 @@ Objetivo: que Google conozca la web y la asocie con la asociación.
       la indexación de la portada y de las diez páginas principales.
 - [ ] **Bing Webmaster Tools**: importar desde Search Console (cinco minutos;
       Bing alimenta también a otros buscadores y asistentes).
+      Adelantado (21 dic. 2026): Bing ya conoce las 64 páginas del sitemap por
+      IndexNow (clave publicada en la raíz; `python scripts/indexnow.py`, o
+      con nombres de página para avisar solo de esas). Usarlo tras cambios de
+      verdad, no en cada publicación.
 - [ ] **Google Business Profile** **(asociación; no depende del dominio, se puede hacer ya: guía paso a paso en [GOOGLE-MAPS.md](GOOGLE-MAPS.md))**: categoría «Asociación
       benéfica» o «Grupo de apoyo»; dirección exacta («1º izquierda»),
       horario, teléfono, web, servicios, 10 fotos reales de la sede y del

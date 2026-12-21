@@ -43,9 +43,12 @@ def curl(url, *extra):
     return (m.group(1), m.group(2), salida) if m else ("000", "", salida)
 
 
-print("\n1. DNS (lo cambia quien tenga acceso a Interdominios)")
+print("\n1. DNS (panel de Arsys: Entradas DNS de mujerycancer.org)")
 a = nslookup("A", DOMINIO)
-ips = set(re.findall(r"Address(?:es)?:\s*([\d.]+)", a.split("Name:")[-1] if "Name:" in a else a.split("Nombre:")[-1]))
+# Con varias direcciones, nslookup pone una por línea: se toman todas las
+# que vienen después del nombre (las de antes son del servidor consultado)
+ips = set(re.findall(r"\b(\d{1,3}(?:\.\d{1,3}){3})\b",
+                     a.split("Name:")[-1] if "Name:" in a else a.split("Nombre:")[-1]))
 anotar(IPS_GITHUB <= ips, "%s apunta a GitHub Pages" % DOMINIO, ", ".join(sorted(ips)) or "sin respuesta")
 anotar(IP_WORDPRESS not in ips, "ya no apunta al WordPress antiguo (%s)" % IP_WORDPRESS)
 www = nslookup("CNAME", "www." + DOMINIO)
@@ -74,7 +77,7 @@ for antigua, destino in [("clinico/mama/causas.html", "cancer-de-mama.html"),
     codigo, _, cuerpo = curl(WEB + antigua)
     anotar(codigo == "200" and destino in cuerpo, antigua + " lleva a " + destino)
 codigo, _, cuerpo = curl(WEB + "noticia.php?ID=120")
-anotar(codigo == "404" and "reglas" in cuerpo, "noticia.php?ID=120: la 404 lleva a la Agenda",
+anotar(codigo == "404" and "reglas" in cuerpo, "noticia.php?ID=120: la 404 lleva a Actualidad",
        "lo hace el navegador al abrirla")
 
 print("\n4. La dirección provisional")

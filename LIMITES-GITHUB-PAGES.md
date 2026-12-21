@@ -8,20 +8,20 @@ servidor propio, por ejemplo).
 
 Hay dos tipos de límite:
 
-- **De la dirección provisional** (`a-herranz.github.io/amacgema-web/`): se
-  arreglan solos al pasar a mujerycancer.org, aunque se siga en GitHub
-  Pages. Ver [PUBLICAR-EN-DOMINIO.md](PUBLICAR-EN-DOMINIO.md).
+- **De la dirección provisional** (`a-herranz.github.io/amacgema-web/`): ya
+  resueltos al pasar a mujerycancer.org. Ver
+  [PUBLICAR-EN-DOMINIO.md](PUBLICAR-EN-DOMINIO.md).
 - **De GitHub Pages en sí**: solo se arreglan cambiando de alojamiento.
 
 Al quitar un rodeo, borrarlo también de esta lista.
 
-## Se arreglan con el dominio propio
+## Resueltos con el dominio propio (21 de diciembre de 2026)
 
-| Límite | Qué se hace hoy | Al pasar a mujerycancer.org |
-|---|---|---|
-| Los buscadores solo leen `robots.txt` en la raíz del dominio; en una subcarpeta (`/amacgema-web/`) no vale | Se genera igual (`escribir_sitemap` en `build.py`) y el sitemap se envía a mano en Search Console | Funciona solo |
-| Las direcciones de la web antigua (`mujerycancer.org/...`) no llegan a esta web | Las páginas de traslado se generan igual (`escribir_web_antigua`), pero nadie las usa todavía | Empiezan a funcionar solas |
-| La página 404 se sirve en cualquier carpeta, y sus enlaces relativos fallarían | `<base href>` con `SITE_URL` en `404.html` (`build.py`, junto a «GitHub Pages sirve 404.html…») | Sigue haciendo falta mientras se esté en GitHub Pages |
+- `robots.txt` ya está en la raíz del dominio y los buscadores lo leen.
+- Las direcciones de la web antigua (`mujerycancer.org/...`) llegan a esta
+  web y llevan a su página nueva.
+- La página 404 sigue necesitando su `<base href>` (`build.py`, junto a
+  «GitHub Pages sirve 404.html…») mientras se esté en GitHub Pages.
 
 ## Solo se arreglan cambiando de alojamiento
 

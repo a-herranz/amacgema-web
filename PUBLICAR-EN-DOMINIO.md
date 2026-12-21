@@ -4,18 +4,33 @@ Plan para el día en que la web pase de `a-herranz.github.io/amacgema-web` a
 `mujerycancer.org`, el dominio que tiene AMAC-GEMA desde 2004. La web sigue
 visible durante todo el proceso y cada paso se puede deshacer.
 
-**Estado (diciembre de 2026): todo preparado, falta el acceso al dominio.**
-La web ya se ha generado y comprobado como quedará en el dominio (ver
-«Ensayo»), y `scripts/comprobar_dominio.py` dice en cualquier momento qué
-falta. Hoy falla, como es normal: el dominio sigue apuntando al WordPress.
+**Estado: hecho el 21 de diciembre de 2026.** La web se publica en
+https://mujerycancer.org/ con HTTPS; `www` y la dirección provisional
+redirigen al dominio, y `scripts/comprobar_dominio.py` termina en «Todo
+correcto». Quedan las tareas de «4. Después».
+
+Cómo se hizo (distinto de lo previsto): el DNS **ya no está en
+Interdominios**. En el panel de Arsys (cuenta de la asociación, producto
+«Registro .org mujerycancer.org») se preparó la zona en *Panel de control ›
+Entradas DNS* (registros de la tabla de abajo, más una copia del correo:
+MX 10 `mail.mujerycancer.org`, `mail` y `webmail` a `93.174.4.71` y el TXT
+de SPF) y después, en *Panel de control › Servidores DNS › Modificar*, se
+cambiaron los servidores del dominio a `dns1.servidoresdns.net` y
+`dns2.servidoresdns.net`. El botón «Asignar los servidores DNS del hosting
+al dominio» daba «Error desconocido». **Vuelta atrás**: poner de nuevo
+`dns1.interdominios.com` y `dns2.interdominios.com` en ese mismo sitio (la
+zona antigua de Interdominios sigue allí, intacta).
 
 ## 1. Antes (asociación)
 
-- [ ] **Renovar el dominio**: caduca el **9 de enero de 2027**. Registrador:
-      Arsys / Nicline; el DNS se gestiona en Interdominios. Si no se recupera
-      el acceso a tiempo, pedir al menos que lo renueven.
-- [ ] **Recuperar el acceso** al panel de Interdominios (o de Arsys) con
-      permiso para cambiar el DNS. Lo está haciendo Alberto (dic. 2026).
+- [ ] **Renovar el dominio**: el registro público dice que caduca el
+      **9 de enero de 2027**; el panel de Arsys dice «Renovación: 09/01/2028».
+      Comprobar antes del 9 de enero que el registro público ya dice 2028.
+- [x] **Acceso al panel de Arsys** (dic. 2026), donde están el registro y,
+      desde el cambio, el DNS.
+- [ ] **Confirmar los datos del titular** del dominio: el panel de Arsys
+      avisa de que no están confirmados (enlace en *Servidores DNS*). Sin
+      confirmarlos, el dominio puede quedar suspendido.
 - [x] **Correo `@mujerycancer.org`**: nadie lo usa (confirmado en dic. 2026);
       el correo oficial es amacgema@gmail.com. El dominio tiene servidor de
       correo propio (`mail.mujerycancer.org`); el cambio no lo toca. Como no
@@ -112,7 +127,10 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
 
 ## 4. Después
 
-- [ ] **Search Console**: enviar `sitemap.xml`.
+- [ ] **GitHub**: pulsar *Verify* en <https://github.com/settings/pages> (el
+      TXT `_github-pages-challenge-a-herranz` ya está en la zona de Arsys).
+- [ ] **Search Console**: crear la propiedad de dominio, añadir su TXT en
+      *Entradas DNS* de Arsys, verificar y enviar `sitemap.xml`.
 - [ ] **Google Business Profile**: ficha de la sede con la web nueva.
 - [ ] Poner la web en la biografía de **Facebook** e **Instagram**.
 - [ ] Pedir que actualicen el enlace: guía de asociaciones del Ayuntamiento de
@@ -123,7 +141,7 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
       correo de la asociación, no de una persona.
 - [ ] Cuando se sepa que el correo no depende de él, dar de baja el
       alojamiento del WordPress antiguo.
-- [ ] Repasar [LIMITES-GITHUB-PAGES.md](LIMITES-GITHUB-PAGES.md): los límites
-      de la dirección provisional quedan resueltos; tacharlos de la lista.
+- [x] Repasar [LIMITES-GITHUB-PAGES.md](LIMITES-GITHUB-PAGES.md): los límites
+      de la dirección provisional quedan resueltos.
 - [ ] A medio plazo: pasar el repositorio de GitHub a una cuenta de la
       asociación (cambiaría el CNAME de `www`).

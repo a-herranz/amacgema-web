@@ -39,7 +39,7 @@ marcados con ⚠ (están en el cuestionario para la junta).
 | Dirección | Plaza del Pilar, 14, 1º izquierda, 50003 Zaragoza (confirmado en dic. 2026; la guía del Ayuntamiento aún dice «3º C», la sede antigua, y hay que pedir que la corrijan) |
 | Zona de servicio | Provincia de Zaragoza, Provincia de Huesca, Provincia de Teruel |
 | Teléfono | 976 29 77 64 |
-| Sitio web | `https://a-herranz.github.io/amacgema-web/?utm_source=google-maps` (el día del cambio: `https://mujerycancer.org/?utm_source=google-maps`). El final `?utm_source=…` permite saber en las estadísticas cuánta gente llega desde Maps |
+| Sitio web | `https://mujerycancer.org/?utm_source=google-maps`. El final `?utm_source=…` permite saber en las estadísticas cuánta gente llega desde Maps |
 | Horario | Lunes a jueves 9:00-14:00 y 16:00-20:00; viernes 9:00-14:00 ⚠ (horario pendiente de confirmar). Añadir **horarios especiales** en festivos, agosto y Navidad: Google avisa si no coinciden |
 | Fecha de apertura | 6 de junio de 1994 ⚠ (la web antigua decía noviembre de 1994) |
 | Correo | No hace falta: Google no lo muestra |

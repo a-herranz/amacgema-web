@@ -49,6 +49,9 @@ página nueva o cambio grande se comprueba contra esta tabla.
 
 ## Fase 1 · Primer mes tras el cambio de dominio
 
+**El cambio se hizo el 21 de diciembre de 2026**: la web ya está en
+https://mujerycancer.org/ (ver [PUBLICAR-EN-DOMINIO.md](PUBLICAR-EN-DOMINIO.md)).
+
 Objetivo: que Google conozca la web y la asocie con la asociación.
 
 - [ ] **Search Console**: propiedad de dominio, enviar `sitemap.xml`, pedir

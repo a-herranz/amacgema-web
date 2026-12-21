@@ -1,7 +1,7 @@
-# El editor de la web: Agenda y Actualidad
+# El editor de la web: Agenda, Actualidad y Manualidades
 
-Guía para quien, en la asociación, añade citas a la Agenda y noticias a
-Actualidad. Es un formulario con usuario y contraseña. No hace falta cuenta
+Guía para quien, en la asociación, añade citas a la Agenda, noticias a
+Actualidad o fotos de los detalles de manualidades. Es un formulario con usuario y contraseña. No hace falta cuenta
 de GitHub ni saber nada técnico.
 
 **Dirección del editor:** <https://mujerycancer.org/admin/>
@@ -93,6 +93,26 @@ Las tres últimas noticias salen en la portada. Si en 12 meses no hay
 ninguna, Actualidad se oculta sola. Mejor seis noticias al año de verdad
 que una al mes de relleno.
 
+## Manualidades: fotos de los detalles
+
+Para las voluntarias de manualidades. Las fotos salen en la página
+[Regalos solidarios](https://mujerycancer.org/como-ayudar-regalos.html),
+en «Detalles que hemos preparado», de la más reciente a la más antigua.
+
+1. Pestaña **«Manualidades»** y **«Añadir fotos»**. Se pueden elegir
+   varias a la vez, también desde el móvil.
+2. En cada foto, cuenta **qué es y para qué celebración** (por ejemplo
+   «Bolsitas de tela para una boda»). Es obligatorio: es también lo que
+   oye quien no puede ver la foto.
+3. La **fecha** viene puesta con la de hoy. Cámbiala si el detalle es de
+   otro día, o bórrala.
+4. **«Guardar y publicar».**
+
+Para quitar una foto de la web: «Quitar» y guardar.
+
+Si en el detalle aparecen nombres o datos de una familia (en una tarjeta,
+por ejemplo), pide permiso antes de publicar la foto.
+
 ## Si algo sale mal
 
 - **El editor dice qué falta** (por ejemplo «falta el título»): complétalo
@@ -115,7 +135,9 @@ Las administradoras ven además la pestaña **«Editoras»**:
 
 - **Crear un usuario:** usuario (sin tildes ni espacios, por ejemplo
   `maria.lopez`), una contraseña provisional y los permisos. *Editora*
-  edita Agenda y Actualidad; *Administradora* además crea y borra usuarios.
+  edita Agenda, Actualidad y Manualidades. *Manualidades* solo ve esa
+  pestaña: es para las voluntarias que suben las fotos de los detalles.
+  *Administradora* además crea y borra usuarios.
   Pásale el usuario, la contraseña y la dirección del editor. Ella la puede
   cambiar luego en «Mi contraseña».
 - **Contraseña olvidada:** crea otra vez el mismo usuario con una contraseña
@@ -133,7 +155,8 @@ Cómo funciona:
   <https://editor-amacgema.portodoloalto.workers.dev>.
 - El servidor comprueba usuario y contraseña. Las contraseñas se guardan
   cifradas (PBKDF2) en Cloudflare KV, nunca en claro. Después guarda los
-  cambios en `datos/agenda.json` o `datos/actualidad.json` con un token de
+  cambios en `datos/agenda.json`, `datos/actualidad.json` o
+  `datos/regalos.json` con un token de
   GitHub que solo conoce él. Cada guardado es un commit en `main`
   («Editor (usuario): cambia ...»), que lanza la publicación.
 - El servidor valida lo que llega (fechas, títulos, direcciones de las
@@ -141,13 +164,17 @@ Cómo funciona:
   escribir.
 - **Fotos:** el navegador las reduce a 2000 px (JPEG) y las sube al
   servidor (`/fotos`), que las deja en GitHub como blob suelto. Al guardar,
-  entran en el mismo commit que el JSON, en `galeria/noticias/` o
-  `galeria/agenda/` (`<fecha>-<título>-<id>.jpg`). Las que se quitan en el
+  entran en el mismo commit que el JSON, en `galeria/noticias/`,
+  `galeria/agenda/` o `galeria/regalos/` (`<fecha>-<título o texto>-<id>.jpg`). Las que se quitan en el
   editor se borran en ese commit. `scripts/build.py` hace la miniatura y la
   versión grande (WebP) como con las galerías, y se abren en el mismo visor.
 - **Crónicas:** la noticia creada desde una cita guarda `"cita":
   "<fecha>|<título>"`. Con eso la Agenda enlaza la cita con su noticia. Las
   citas descartadas se guardan en `descartadas` de `datos/actualidad.json`.
+- **Permisos:** el rol `manualidades` solo puede leer y guardar
+  `datos/regalos.json` (y subir fotos). `editora` y `admin`, los tres
+  archivos. Lo comprueba el servidor (`PERMISOS` en `worker.js`), no solo
+  el formulario.
 - Tras 10 contraseñas erróneas seguidas, ese usuario queda bloqueado 15
   minutos.
 - `scripts/build.py` convierte los JSON en las páginas y en los bloques de

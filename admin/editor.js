@@ -1,4 +1,4 @@
-// Editor de la Agenda y de Actualidad. Ver admin/index.html y EDITOR.md.
+// Editor de la Agenda, Actualidad y las fotos de Manualidades. Ver admin/index.html y EDITOR.md.
 (function () {
   "use strict";
 
@@ -10,12 +10,22 @@
   try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch (e) { sesion = null; }
 
   // Datos cargados de cada archivo: {contenido, sha}. "original" para deshacer.
-  var archivos = { agenda: null, actualidad: null };
-  var originales = { agenda: null, actualidad: null };
-  var pendientes = { agenda: false, actualidad: false };
+  var DATOS = ["agenda", "actualidad", "regalos"];
+  var archivos = { agenda: null, actualidad: null, regalos: null };
+  var originales = { agenda: null, actualidad: null, regalos: null };
+  var pendientes = { agenda: false, actualidad: false, regalos: false };
   var pestana = "agenda";
   var contador = 0;
-  var recienGuardado = { agenda: false, actualidad: false };
+  var recienGuardado = { agenda: false, actualidad: false, regalos: false };
+
+  // Pestañas que ve cada rol. Las voluntarias de manualidades solo suben
+  // las fotos de los detalles (Regalos solidarios).
+  function pestanasDelRol() {
+    if (sesion.rol === "manualidades") return ["regalos", "contrasena"];
+    var p = ["agenda", "actualidad", "regalos", "contrasena"];
+    if (sesion.rol === "admin") p.push("editoras");
+    return p;
+  }
 
   // ---------- servidor ----------
 
@@ -56,7 +66,11 @@
     $("sesion").hidden = !dentro;
     if (dentro) {
       $("quien").textContent = sesion.usuario;
-      $("pestana-editoras").hidden = sesion.rol !== "admin";
+      var permitidas = pestanasDelRol();
+      document.querySelectorAll("[data-pestana]").forEach(function (b) {
+        b.hidden = permitidas.indexOf(b.dataset.pestana) < 0;
+      });
+      if (permitidas.indexOf(pestana) < 0) pestana = permitidas[0];
       abrirPestana(pestana);
     } else {
       $("usuario").focus();
@@ -66,8 +80,9 @@
   function cerrarSesion(aviso) {
     sesion = null;
     localStorage.removeItem(CLAVE_SESION);
-    archivos = { agenda: null, actualidad: null };
-    pendientes = { agenda: false, actualidad: false };
+    archivos = { agenda: null, actualidad: null, regalos: null };
+    pendientes = { agenda: false, actualidad: false, regalos: false };
+    pestana = "agenda";
     actualizarBarra();
     mostrarPantalla();
     mensaje("mensaje-entrar", aviso || "");
@@ -107,10 +122,10 @@
       if (b.dataset.pestana === nombre) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    ["agenda", "actualidad", "contrasena", "editoras"].forEach(function (p) {
+    ["agenda", "actualidad", "regalos", "contrasena", "editoras"].forEach(function (p) {
       $("panel-" + p).hidden = p !== nombre;
     });
-    if ((nombre === "agenda" || nombre === "actualidad") && !archivos[nombre]) cargar(nombre);
+    if (DATOS.indexOf(nombre) >= 0 && !archivos[nombre]) cargar(nombre);
     if (nombre === "editoras") cargarEditoras();
     actualizarBarra();
   }
@@ -268,13 +283,16 @@
     var max = parseInt(caja.dataset.max, 10);
     var lista = caja.querySelector(".lista-fotos");
     var elegir = caja.querySelector(".elegir-fotos");
+    // Manualidades: cada foto es un detalle, con su texto y una fecha
+    // opcional, y las nuevas van arriba
+    var conFecha = caja.hasAttribute("data-con-fecha");
     datos.fotos = datos.fotos || [];
 
     function actualizarBoton() {
       caja.querySelector(".boton-archivo").hidden = datos.fotos.length >= max;
     }
 
-    function pintarFoto(f, vista) {
+    function pintarFoto(f, vista, nueva) {
       var fila = $("plantilla-foto").content.firstElementChild.cloneNode(true);
       enlazarEtiquetas(fila);
       var img = fila.querySelector("img");
@@ -285,13 +303,25 @@
       var campo = fila.querySelector("[data-foto=texto]");
       campo.value = f.texto || "";
       campo.addEventListener("input", function () { f.texto = campo.value; marcar(); });
+      if (conFecha) {
+        fila.querySelector(".foto-texto-etiqueta").textContent = caja.dataset.etiqueta;
+        var bloque = fila.querySelector(".foto-fecha");
+        bloque.hidden = false;
+        var fecha = bloque.querySelector("input");
+        fecha.value = f.fecha || "";
+        fecha.addEventListener("input", function () {
+          if (fecha.value) f.fecha = fecha.value; else delete f.fecha;
+          marcar();
+        });
+      }
       fila.querySelector(".quitar-foto").addEventListener("click", function () {
         datos.fotos.splice(datos.fotos.indexOf(f), 1);
         fila.remove();
         actualizarBoton();
         marcar();
       });
-      lista.appendChild(fila);
+      if (conFecha && nueva) lista.insertBefore(fila, lista.firstChild);
+      else lista.appendChild(fila);
       return fila;
     }
 
@@ -302,10 +332,11 @@
       var archivosElegidos = Array.prototype.slice.call(elegir.files, 0, max - datos.fotos.length);
       elegir.value = "";
       archivosElegidos.forEach(function (archivo) {
-        var f = { texto: "" };
-        datos.fotos.push(f);
+        // En manualidades se propone la fecha de hoy; se puede cambiar o borrar
+        var f = conFecha ? { texto: "", fecha: hoy() } : { texto: "" };
+        if (conFecha) datos.fotos.unshift(f); else datos.fotos.push(f);
         actualizarBoton();
-        var fila = pintarFoto(f, "");
+        var fila = pintarFoto(f, "", true);
         var aviso = fila.querySelector(".foto-estado");
         aviso.textContent = "Preparando la foto…";
         reducir(archivo).then(function (dataUrl) {
@@ -314,7 +345,7 @@
           return subirFoto(dataUrl);
         }).then(function (sha) {
           f.nueva = sha;
-          aviso.textContent = "Subida. Describe la foto y guarda.";
+          aviso.textContent = conFecha ? "Subida. Cuenta qué es y guarda." : "Subida. Describe la foto y guarda.";
           fila.querySelector("[data-foto=texto]").focus();
           marcar();
         }).catch(function (e) {
@@ -351,6 +382,7 @@
 
   function pintar(nombre) {
     var contenido = archivos[nombre].contenido;
+    if (nombre === "regalos") { pintarRegalos(contenido); return; }
     LISTAS[nombre].forEach(function (def) {
       var lista = contenido[def[0]] = contenido[def[0]] || [];
       var cont = $(def[1]);
@@ -402,6 +434,17 @@
   $("nueva-cita").addEventListener("click", function () { anadir("agenda", "citas", "lista-citas", "cita", {}); });
   $("nueva-repetida").addEventListener("click", function () { anadir("agenda", "repetidas", "lista-repetidas", "repetida", {}); });
   $("nueva-noticia").addEventListener("click", function () { anadir("actualidad", "noticias", "lista-noticias", "noticia", { fecha: hoy() }); });
+
+  // ---------- manualidades ----------
+  // Las fotos de los detalles de la página Regalos solidarios
+  // (datos/regalos.json). El panel entero hace de «ficha».
+  function pintarRegalos(contenido) {
+    var vieja = $("fotos-regalos");
+    var caja = vieja.cloneNode(true);  // sin los eventos de la vez anterior
+    caja.querySelector(".lista-fotos").innerHTML = "";
+    vieja.replaceWith(caja);
+    prepararFotos($("contenido-regalos"), contenido);
+  }
 
   // ---------- crónicas de citas pasadas ----------
   // En Actualidad se sugieren las citas de la Agenda de los últimos 6 meses
@@ -627,7 +670,7 @@
 
   // ---------- guardar ----------
 
-  function hayPendientes() { return pendientes.agenda || pendientes.actualidad; }
+  function hayPendientes() { return pendientes.agenda || pendientes.actualidad || pendientes.regalos; }
 
   function marcar() {
     pendientes[pestana] = true;
@@ -636,7 +679,7 @@
   }
 
   function actualizarBarra(texto) {
-    var visible = (pestana === "agenda" || pestana === "actualidad") && pendientes[pestana];
+    var visible = DATOS.indexOf(pestana) >= 0 && pendientes[pestana];
     $("barra-guardar").hidden = !visible;
     document.body.classList.toggle("con-barra", visible);
     if (texto) $("texto-guardar").textContent = texto;
@@ -712,7 +755,7 @@
         var nombre = document.createElement("span");
         nombre.innerHTML = "<strong></strong> <span class=\"nota\"></span>";
         nombre.querySelector("strong").textContent = u.usuario;
-        nombre.querySelector(".nota").textContent = u.rol === "admin" ? "administradora" : "editora";
+        nombre.querySelector(".nota").textContent = { admin: "administradora", manualidades: "manualidades" }[u.rol] || "editora";
         li.appendChild(nombre);
         if (u.usuario !== sesion.usuario) {
           var b = document.createElement("button");

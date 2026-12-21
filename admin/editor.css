@@ -167,6 +167,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 .boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .boton-archivo:focus-within { outline: 3px solid var(--verde); outline-offset: 2px; }
 
+/* Manualidades: el panel entero es una lista de fotos, con fecha */
+.foto-fecha label { margin-top: .6rem; }
+.foto-fecha input { max-width: 12rem; }
+#fotos-regalos .boton-archivo { margin-bottom: .25rem; }
+#fotos-regalos .lista-fotos:empty::before { content: "Todavía no hay fotos. Añade la primera con «Añadir fotos»."; display: block; padding: .75rem 0 0; color: var(--texto-suave); }
+
 /* ---------- crónicas sugeridas ---------- */
 
 /* Caja rosa claro: es lo único que pide una acción al entrar en Actualidad */

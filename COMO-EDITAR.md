@@ -26,7 +26,7 @@ Algunos textos no están en una página sino en piezas comunes a todas:
 | Citas de la Agenda | Mejor desde el editor: <https://mujerycancer.org/admin/> (guía en [EDITOR.md](EDITOR.md)). Los datos están en `datos/agenda.json` |
 | Noticias de Actualidad | Mejor desde el editor: <https://mujerycancer.org/admin/> (guía en [EDITOR.md](EDITOR.md)). Los datos están en `datos/actualidad.json` |
 | Fotos de la galería (al final de la Agenda) | Sube la foto a la carpeta `galeria/` («Add file» › «Upload files») y descríbela en `templates/galeria.txt` |
-| Fotos de ejemplos de Regalos solidarios | Sube la foto a la carpeta `galeria/regalos/` y descríbela en `templates/regalos.txt` |
+| Fotos de ejemplos de Regalos solidarios | Desde el editor, pestaña «Manualidades»: <https://mujerycancer.org/admin/> (guía en [EDITOR.md](EDITOR.md)). Los datos están en `datos/regalos.json` |
 
 ## 2. Editar
 

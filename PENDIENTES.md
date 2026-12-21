@@ -116,8 +116,8 @@ No hay ninguna forma de donar: todo pasa por «contacta».
       `<img class="espacio-imagen" src="img/..." alt="...">`.
 - [ ] **Fotos de los regalos solidarios**: la sección «Detalles que hemos
       preparado» ya está montada (nov. 2026) y aparece sola con la primera
-      foto: subirlas a `galeria/regalos/` y describirlas en
-      `templates/regalos.txt`. Faltan también los tipos de detalle, qué se
+      foto: las voluntarias de manualidades las suben desde el editor
+      (/admin, pestaña «Manualidades», ver [EDITOR.md](EDITOR.md)). Faltan también los tipos de detalle, qué se
       puede personalizar exactamente (la web pone como ejemplo nombres, fecha
       o un mensaje), el donativo orientativo y con cuánta antelación conviene
       encargarlos.

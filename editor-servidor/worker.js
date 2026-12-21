@@ -13,7 +13,10 @@
 // Secretos (npx wrangler secret put ...): GITHUB_TOKEN, FIRMA, CLAVE_ADMIN.
 // Configuración: wrangler.toml. Guía: EDITOR.md.
 
-const ARCHIVOS = { agenda: "datos/agenda.json", actualidad: "datos/actualidad.json" };
+const ARCHIVOS = { agenda: "datos/agenda.json", actualidad: "datos/actualidad.json", regalos: "datos/regalos.json" };
+// Qué puede editar cada rol. «manualidades»: solo las fotos de Regalos solidarios.
+const PERMISOS = { admin: ["agenda", "actualidad", "regalos"], editora: ["agenda", "actualidad", "regalos"], manualidades: ["regalos"] };
+const ROLES = Object.keys(PERMISOS);
 const DIAS_SESION = 30;
 const ITERACIONES = 100000; // el máximo que permite Cloudflare para PBKDF2
 const MAX_FALLOS = 10;      // intentos fallidos antes de bloquear 15 minutos
@@ -105,7 +108,7 @@ function cual(tipo, o) {
   return f.length === 3 ? `${tipo} del ${f[2]}/${f[1]}/${f[0]}` : `Una ${tipo.toLowerCase()} nueva`;
 }
 
-const MAX_FOTOS = { agenda: 1, noticias: 8 };
+const MAX_FOTOS = { agenda: 1, noticias: 8, regalos: 80 };
 const ARCHIVO_FOTO = /^[a-z0-9][a-z0-9/_.-]*\.(jpe?g|png|webp)$/i;
 const SHA = /^[0-9a-f]{40}$/;
 
@@ -122,6 +125,16 @@ function validarFotos(errores, tipo, o, max) {
 function validar(nombre, datos) {
   const errores = [];
   if (!datos || typeof datos !== "object") return ["El contenido no es válido."];
+  if (nombre === "regalos") {
+    const fotos = datos.fotos || [];
+    if (fotos.length > MAX_FOTOS.regalos) errores.push(`Como mucho ${MAX_FOTOS.regalos} fotos.`);
+    fotos.forEach((f, i) => {
+      if (!texto(f.texto)) errores.push(`Foto ${i + 1}: cuenta qué es y para qué celebración se hizo.`);
+      if (texto(f.fecha) && !FECHA.test(texto(f.fecha))) errores.push(`Foto ${i + 1}: la fecha no es válida.`);
+      if (!ARCHIVO_FOTO.test(texto(f.archivo)) && !SHA.test(texto(f.nueva))) errores.push(`Foto ${i + 1}: no se ha subido bien. Quítala y vuelve a añadirla.`);
+    });
+    return errores;
+  }
   if (nombre === "agenda") {
     for (const c of datos.citas || []) {
       if (!FECHA.test(texto(c.fecha))) errores.push(`${cual("Cita", c)}: falta la fecha.`);
@@ -168,8 +181,12 @@ function nombrarFotosNuevas(lista, carpeta) {
 }
 
 function archivosDeFotos(nombre, datos) {
-  const listas = nombre === "agenda" ? [datos.citas, datos.repetidas] : [datos.noticias];
   const r = new Set();
+  if (nombre === "regalos") {
+    for (const f of datos.fotos || []) if (texto(f.archivo)) r.add(texto(f.archivo));
+    return r;
+  }
+  const listas = nombre === "agenda" ? [datos.citas, datos.repetidas] : [datos.noticias];
   for (const l of listas) for (const o of l || []) for (const f of o.fotos || []) if (texto(f.archivo)) r.add(texto(f.archivo));
   return r;
 }
@@ -186,6 +203,12 @@ function limpiar(nombre, datos) {
     if (fotos.length) r.fotos = fotos;
     return r;
   };
+  if (nombre === "regalos") {
+    return {
+      fotos: (datos.fotos || []).map((f) => solo(f, ["archivo", "texto", "fecha", "enlace"]))
+        .filter((f) => ARCHIVO_FOTO.test(f.archivo || "")),
+    };
+  }
   if (nombre === "agenda") {
     return {
       citas: (datos.citas || []).map((c) => conFotos(solo(c, ["fecha", "titulo", "hora", "lugar", "enlace", "texto"]), c))
@@ -382,14 +405,14 @@ export default {
 
     try {
       // Crear la primera administradora (o cualquier usuario) con la clave
-      // de administración: lo usa scripts/editoras.py
+      // de administración (ver EDITOR.md)
       if (ruta === "/inicial" && peticion.method === "POST") {
         const clave = (peticion.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
         if (!env.CLAVE_ADMIN || !iguales(clave, env.CLAVE_ADMIN)) return error("Clave incorrecta.", 401);
         const d = await cuerpo();
         const usuario = normalizarUsuario(d.usuario);
         if (!usuario || String(d.contrasena || "").length < 8) return error("Usuario y contraseña de 8 caracteres o más.");
-        await guardarUsuario(env, usuario, d.contrasena, d.rol === "editora" ? "editora" : "admin");
+        await guardarUsuario(env, usuario, d.contrasena, ROLES.includes(d.rol) ? d.rol : "admin");
         return responder({ ok: true, usuario });
       }
 
@@ -423,9 +446,10 @@ export default {
         return responder({ ok: true });
       }
 
-      const mDatos = ruta.match(/^\/datos\/(agenda|actualidad)$/);
+      const mDatos = ruta.match(/^\/datos\/(agenda|actualidad|regalos)$/);
       if (mDatos) {
         const nombre = mDatos[1];
+        if (!(PERMISOS[sesion.rol] || []).includes(nombre)) return error("Tu usuario no puede editar esta parte de la web.", 403);
         const archivo = ARCHIVOS[nombre];
         if (peticion.method === "GET") {
           const r = await github(env, "/contents/" + archivo + "?ref=" + env.RAMA);
@@ -442,9 +466,20 @@ export default {
           if (actual.cuerpo.sha !== d.sha) {
             return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
           }
-          const carpeta = nombre === "agenda" ? "agenda" : "noticias";
-          const listas = nombre === "agenda" ? d.contenido.citas : d.contenido.noticias;
-          const nuevas = nombrarFotosNuevas(listas, carpeta);
+          const carpeta = { agenda: "agenda", actualidad: "noticias", regalos: "regalos" }[nombre];
+          let nuevas;
+          if (nombre === "regalos") {
+            // Cada foto es una ficha: el nombre sale de su fecha y su texto
+            const hoy = fechaMadrid(new Date().toISOString());
+            nuevas = [];
+            for (const f of d.contenido.fotos || []) {
+              if (!SHA.test(texto(f.nueva))) continue;
+              f.archivo = `regalos/${texto(f.fecha) || hoy}-${slug(f.texto) || "detalle"}-${f.nueva.slice(0, 7)}.jpg`;
+              nuevas.push({ path: "galeria/" + f.archivo, sha: f.nueva });
+            }
+          } else {
+            nuevas = nombrarFotosNuevas(nombre === "agenda" ? d.contenido.citas : d.contenido.noticias, carpeta);
+          }
           const limpio = limpiar(nombre, d.contenido);
           // Las fotos que se han quitado se borran (solo las que subió el editor)
           const antes = archivosDeFotos(nombre, JSON.parse(b64aUtf8(actual.cuerpo.content)));
@@ -467,6 +502,7 @@ export default {
 
       // Publicaciones de Instagram y Facebook para sugerir noticias
       if (ruta === "/redes" && peticion.method === "GET") {
+        if (!PERMISOS[sesion.rol]?.includes("actualidad")) return error("Tu usuario no puede ver esto.", 403);
         return responder(await publicacionesRedes(env, url.searchParams.get("actualizar") === "1"));
       }
 
@@ -474,6 +510,7 @@ export default {
       // (CORS): el servidor las pasa tal cual para que el editor las reduzca
       // y las suba como cualquier otra foto.
       if (ruta === "/redes/imagen" && peticion.method === "GET") {
+        if (!PERMISOS[sesion.rol]?.includes("actualidad")) return error("Tu usuario no puede ver esto.", 403);
         let origen;
         try { origen = new URL(url.searchParams.get("url")); } catch (e) { return error("Dirección no válida."); }
         // HOST_IMAGEN_PRUEBA solo se usa al probar en local (.dev.vars)
@@ -525,7 +562,7 @@ export default {
           const usuario = normalizarUsuario(d.usuario);
           if (!/^[a-z0-9._-]{3,40}$/.test(usuario)) return error("El usuario: de 3 a 40 letras sin tildes, números, punto o guion.");
           if (String(d.contrasena || "").length < 8) return error("La contraseña debe tener 8 caracteres o más.");
-          await guardarUsuario(env, usuario, d.contrasena, d.rol === "admin" ? "admin" : "editora");
+          await guardarUsuario(env, usuario, d.contrasena, ROLES.includes(d.rol) ? d.rol : "editora");
           return responder({ ok: true, usuario });
         }
         const mBorrar = ruta.match(/^\/usuarios\/([a-z0-9._-]+)$/);

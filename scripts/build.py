@@ -735,7 +735,8 @@ GALERIAS = {
         "instagram": True,
     },
     "GALERIA_REGALOS": {
-        "fuente": os.path.join("templates", "regalos.txt"),
+        # Lo editan las voluntarias de manualidades desde el editor (/admin)
+        "fuente": os.path.join("datos", "regalos.json"),
         "id": "detalles",
         "titulo": "Detalles que hemos preparado",
         "intro": ("Algunos de los detalles hechos a mano en la asociación, para la "
@@ -749,6 +750,8 @@ GALERIAS = {
 
 
 def leer_galeria(fuente):
+    if fuente.endswith(".json"):
+        return leer_galeria_json(fuente)
     fotos, actual = [], None
     for numero, linea in enumerate(read(fuente).splitlines(), 1):
         if linea.startswith("#") or not linea.strip():
@@ -774,6 +777,28 @@ def leer_galeria(fuente):
             except ValueError:
                 raise ValueError("%s: la fecha debe ser AAAA-MM-DD" % donde)
     # Más recientes primero; las que no tienen fecha, al final y en su orden
+    con_fecha = sorted((f for f in fotos if f.get("fecha")), key=lambda f: f["fecha"], reverse=True)
+    return con_fecha + [f for f in fotos if not f.get("fecha")]
+
+
+def leer_galeria_json(fuente):
+    """Galería escrita por el editor: {"fotos": [{archivo, texto, fecha?, enlace?}]}."""
+    fotos = []
+    for numero, d in enumerate(leer_json(fuente).get("fotos") or [], 1):
+        donde = "%s, foto n.º %d" % (fuente, numero)
+        foto = {"archivo": (d.get("archivo") or "").strip(), "texto": (d.get("texto") or "").strip()}
+        if not foto["archivo"] or not foto["texto"]:
+            raise ValueError("%s: falta el archivo o la descripción" % donde)
+        if not os.path.isfile(os.path.join(GALERIA_ORIGENES, foto["archivo"])):
+            raise ValueError("%s: no existe %s/%s" % (donde, GALERIA_ORIGENES, foto["archivo"]))
+        if (d.get("enlace") or "").strip():
+            foto["enlace"] = d["enlace"].strip()
+        if (d.get("fecha") or "").strip():
+            try:
+                foto["fecha"] = datetime.date.fromisoformat(d["fecha"].strip()[:10])
+            except ValueError:
+                raise ValueError("%s: la fecha debe ser AAAA-MM-DD" % donde)
+        fotos.append(foto)
     con_fecha = sorted((f for f in fotos if f.get("fecha")), key=lambda f: f["fecha"], reverse=True)
     return con_fecha + [f for f in fotos if not f.get("fecha")]
 

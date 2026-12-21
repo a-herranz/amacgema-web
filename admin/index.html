@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Editor de la web · AMAC-GEMA</title>
-  <!-- Editor de la Agenda y de Actualidad. Habla con el servidor del editor
+  <!-- Editor de la Agenda, Actualidad y Manualidades. Habla con el servidor del editor
        (editor-servidor/, en Cloudflare), que comprueba usuario y contraseña y
        guarda en GitHub. Guía: EDITOR.md -->
   <meta name="servidor-editor" content="https://editor-amacgema.portodoloalto.workers.dev">
@@ -25,7 +25,7 @@
     <!-- Entrar -->
     <section class="entrar" id="pantalla-entrar" hidden>
       <h1>Editor de la web</h1>
-      <p>Para añadir citas a la Agenda y noticias a Actualidad. Si no tienes usuario, pídeselo a quien lleva la web.</p>
+      <p>Para añadir citas a la Agenda, noticias a Actualidad y fotos de los detalles de manualidades. Si no tienes usuario, pídeselo a quien lleva la web.</p>
       <form id="form-entrar">
         <label for="usuario">Usuario</label>
         <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required>
@@ -41,6 +41,7 @@
       <nav class="pestanas" aria-label="Qué quieres editar">
         <button type="button" data-pestana="agenda" aria-current="page">Agenda</button>
         <button type="button" data-pestana="actualidad">Actualidad</button>
+        <button type="button" data-pestana="regalos">Manualidades</button>
         <button type="button" data-pestana="contrasena">Mi contraseña</button>
         <button type="button" data-pestana="editoras" id="pestana-editoras" hidden>Editoras</button>
       </nav>
@@ -94,6 +95,20 @@
         </div>
       </section>
 
+      <section class="panel" id="panel-regalos" hidden>
+        <h1>Manualidades</h1>
+        <p class="ayuda">Fotos de los detalles que preparáis para bodas, bautizos, comuniones y otras celebraciones. Salen en la página <a href="/como-ayudar-regalos.html" target="_blank" rel="noopener">Regalos solidarios</a>, de la más reciente a la más antigua.</p>
+        <p class="ayuda">Si en el detalle aparecen nombres o datos de una familia, pide permiso antes de publicar la foto.</p>
+        <div class="estado" id="estado-regalos"></div>
+        <div id="contenido-regalos" hidden>
+          <fieldset class="fotos grupo" id="fotos-regalos" data-max="80" data-con-fecha data-etiqueta="Qué es y para qué celebración">
+            <legend>Detalles</legend>
+            <label class="boton-secundario boton-archivo">Añadir fotos<input type="file" accept="image/*" multiple class="elegir-fotos"></label>
+            <div class="lista-fotos"></div>
+          </fieldset>
+        </div>
+      </section>
+
       <section class="panel" id="panel-contrasena" hidden>
         <h1>Mi contraseña</h1>
         <form id="form-contrasena" class="formulario-corto">
@@ -121,7 +136,8 @@
           <input id="nueva-clave" type="text" minlength="8" required autocomplete="off">
           <label for="nuevo-rol">Permisos</label>
           <select id="nuevo-rol">
-            <option value="editora">Editora: Agenda y Actualidad</option>
+            <option value="editora">Editora: Agenda, Actualidad y Manualidades</option>
+            <option value="manualidades">Manualidades: solo las fotos de los detalles</option>
             <option value="admin">Administradora: además, crea y borra usuarios</option>
           </select>
           <p class="mensaje" id="mensaje-editora" role="alert"></p>
@@ -199,8 +215,9 @@
     <div class="foto">
       <img class="foto-vista" alt="" width="96" height="96">
       <div class="foto-datos">
-        <label>Qué se ve en la foto <span class="nota">(para quien no puede verla)</span></label>
+        <label><span class="foto-texto-etiqueta">Qué se ve en la foto <span class="nota">(para quien no puede verla)</span></span></label>
         <input data-foto="texto" required>
+        <div class="foto-fecha" hidden><label>Fecha <span class="nota">(opcional)</span></label><input type="date" data-foto="fecha"></div>
         <p class="foto-estado" aria-live="polite"></p>
       </div>
       <button type="button" class="boton-texto quitar-foto">Quitar</button>

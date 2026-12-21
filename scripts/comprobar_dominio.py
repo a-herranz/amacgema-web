@@ -71,9 +71,10 @@ for pagina in ["me-acaban-de-diagnosticar.html", "contacto.html", "sitemap.xml",
     anotar(codigo == "200", pagina, "código " + codigo)
 
 print("\n3. Direcciones de la web antigua (2004-2019)")
-for antigua, destino in [("clinico/mama/causas.html", "cancer-de-mama.html"),
-                         ("amac/conoce/fundadoras.html", "historia.html"),
-                         ("proposito.html", "quienes-somos.html")]:
+# Los destinos van sin «.html», como se publican (ver ruta_publica en build.py)
+for antigua, destino in [("clinico/mama/causas.html", "cancer-de-mama"),
+                         ("amac/conoce/fundadoras.html", "historia"),
+                         ("proposito.html", "quienes-somos")]:
     codigo, _, cuerpo = curl(WEB + antigua)
     anotar(codigo == "200" and destino in cuerpo, antigua + " lleva a " + destino)
 codigo, _, cuerpo = curl(WEB + "noticia.php?ID=120")

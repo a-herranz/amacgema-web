@@ -35,9 +35,9 @@
     },
     {
       "fecha": "2026-10-19",
-      "titulo": "Día del Cáncer de Mama: la asociación, en prensa, radio y televisión",
-      "enlace": "sensibilizacion.html#en-los-medios",
-      "texto": "La presidenta, María José Rivas, habló de prevención en Aragón Digital («La prevención está en nuestras manos»). La asociación estuvo también en COPE Aragón y en Aragón TV, donde pidió más investigación y nuevos tratamientos para cronificar el cáncer de mama.",
+      "titulo": "Día del Cáncer de Mama: la asociación, en prensa y radio",
+      "enlace": "prensa.html#en-los-medios",
+      "texto": "La presidenta, María José Rivas, habló de prevención en Aragón Digital («La prevención está en nuestras manos»). La asociación estuvo también en COPE Aragón, en una entrevista a la presidenta.",
       "fuentes": [
         {
           "medio": "Aragón Digital",
@@ -46,10 +46,6 @@
         {
           "medio": "COPE Aragón",
           "url": "https://www.cope.es/emisoras/aragon/zaragoza-provincia/zaragoza/audios/cancer-mama-bata-blanca-miedo-llorar-sentirse-triste-no-significa-afrontar-mal-enfermedad-20261019_3458360.html"
-        },
-        {
-          "medio": "Aragón TV",
-          "url": "https://www.aragonplay.es/aragonnoticias/aragon/amac-gema-reivindica-la-investigacion-y-la-llegada-de-nuevos-tratamientos-para-cronificar-el-cancer-de-mama.html"
         }
       ]
     },
@@ -126,7 +122,7 @@
     {
       "fecha": "2025-10-19",
       "titulo": "Entrevista en Heraldo de Aragón",
-      "enlace": "sensibilizacion.html#en-los-medios",
+      "enlace": "prensa.html#en-los-medios",
       "texto": "Por el Día del Cáncer de Mama, sobre cómo afrontar el diagnóstico: las mujeres deben saber que no están solas.",
       "fuentes": [
         {

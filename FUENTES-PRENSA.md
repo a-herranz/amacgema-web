@@ -101,7 +101,7 @@ Cómo usarlo:
 | 2025 | [Heraldo: las mujeres deben saber que no están solas](https://www.heraldo.es/noticias/aragon/2025/10/19/como-afrontar-diagnostico-cancer-mama-las-mujeres-deben-saber-que-no-estan-solas-apoyo-es-clave-1863014.html) | 19 de octubre de 2025 | Actualidad |
 | 2026 | [Aragón Digital: María José Rivas, «La prevención está en nuestras manos»](https://www.aragondigital.es/articulo/sanidad/maria-jose-rivas-cancer-mama-prevencion-nuestras-manos/202610190900001015702.html) | Entrevista a la presidenta | Sensibilización (medios), Actualidad |
 | 2026 | [COPE Aragón: el cáncer de mama más allá de la bata blanca](https://www.cope.es/emisoras/aragon/zaragoza-provincia/zaragoza/audios/cancer-mama-bata-blanca-miedo-llorar-sentirse-triste-no-significa-afrontar-mal-enfermedad-20261019_3458360.html) | Audio, 19 de octubre de 2026 | Sensibilización (medios), Actualidad |
-| 2026 | [Aragón TV: AMAC-GEMA reivindica la investigación](https://www.aragonplay.es/aragonnoticias/aragon/amac-gema-reivindica-la-investigacion-y-la-llegada-de-nuevos-tratamientos-para-cronificar-el-cancer-de-mama.html) | Buenos Días Aragón | Sensibilización (medios), Actualidad |
+| 2024 | [Aragón TV: AMAC-GEMA reivindica la investigación](https://www.aragonplay.es/aragonnoticias/aragon/amac-gema-reivindica-la-investigacion-y-la-llegada-de-nuevos-tratamientos-para-cronificar-el-cancer-de-mama.html) | Buenos Días Aragón; emitido el 18 de octubre de 2024 | Prensa, Sensibilización (medios) |
 
 ## Colaboraciones con otras entidades
 

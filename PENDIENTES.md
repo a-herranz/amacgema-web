@@ -214,7 +214,7 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
 - [x] **Google Search Console**: propiedad `https://mujerycancer.org/`
       verificada con la etiqueta HTML (`VERIFICACION_GOOGLE` en
       [scripts/build.py](scripts/build.py), dic. 2026).
-      - [ ] En «Sitemaps», enviar `sitemap.xml`.
+      - [x] En «Sitemaps», enviar `sitemap.xml` (dic. 2026).
       - [ ] En «Inspección de URL», solicitar la indexación de la portada: en
             Google aún sale un resultado antiguo de `http://mujerycancer.org`
             («AMACGEMA - … clientela diversa…») que no es de esta web. Si

@@ -195,7 +195,7 @@ function limpiar(nombre, datos) {
   }
   const r = {
     noticias: (datos.noticias || []).map((n) => {
-      const r = solo(n, ["fecha", "titulo", "enlace", "cita", "texto"]);
+      const r = solo(n, ["fecha", "titulo", "enlace", "cita", "publicacion", "texto"]);
       const fuentes = (n.fuentes || []).map((f) => solo(f, ["medio", "url"])).filter((f) => f.url);
       if (fuentes.length) r.fuentes = fuentes;
       return conFotos(r, n);
@@ -245,6 +245,103 @@ async function github(env, ruta, opciones = {}) {
   });
   const cuerpo = await r.json().catch(() => ({}));
   return { ok: r.ok, status: r.status, cuerpo };
+}
+
+// ---------- Instagram y Facebook ----------
+// Lee las últimas publicaciones de las cuentas de la asociación con la API
+// oficial de Meta, para que el editor las sugiera como noticias. Tokens:
+//   IG_TOKEN: Instagram (API con inicio de sesión de Instagram). Caduca a
+//     los 60 días: se renueva solo cada 20 días y el nuevo se guarda en KV.
+//   FB_TOKEN: token de la página de Facebook (no caduca).
+// Si falta alguno, esa red no se lee. La lista se guarda en KV una hora.
+const DIAS_REDES = 60;
+const CACHE_REDES = 3600;
+const HOSTS_IMAGEN = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/;
+
+function fechaMadrid(iso) {
+  return new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+}
+
+async function tokenInstagram(env) {
+  const guardado = await env.USUARIOS.get("redes:ig_token", "json");
+  let token = guardado ? guardado.token : env.IG_TOKEN;
+  const renovado = guardado ? guardado.renovado : 0;
+  if (token && Date.now() - renovado > 20 * 864e5) {
+    const r = await fetch("https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=" + encodeURIComponent(token));
+    const c = await r.json().catch(() => ({}));
+    if (r.ok && c.access_token) {
+      token = c.access_token;
+      await env.USUARIOS.put("redes:ig_token", JSON.stringify({ token, renovado: Date.now() }));
+    }
+  }
+  return token;
+}
+
+async function leerInstagram(env) {
+  const token = await tokenInstagram(env);
+  if (!token) return null;
+  const campos = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}";
+  const r = await fetch("https://graph.instagram.com/me/media?limit=30&fields=" + encodeURIComponent(campos) + "&access_token=" + encodeURIComponent(token));
+  const c = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("Instagram: " + ((c.error && c.error.message) || r.status));
+  const imagen = (m) => (m.media_type === "VIDEO" ? m.thumbnail_url : m.media_url);
+  return (c.data || []).map((m) => ({
+    id: "ig:" + m.id,
+    red: "Instagram",
+    fecha: fechaMadrid(m.timestamp),
+    texto: m.caption || "",
+    enlace: m.permalink,
+    imagenes: (m.children ? m.children.data.map(imagen) : [imagen(m)]).filter(Boolean),
+  }));
+}
+
+async function leerFacebook(env) {
+  if (!env.FB_TOKEN) return null;
+  const campos = "id,message,created_time,permalink_url,full_picture,attachments{media,subattachments{media}}";
+  const r = await fetch("https://graph.facebook.com/me/posts?limit=30&fields=" + encodeURIComponent(campos) + "&access_token=" + encodeURIComponent(env.FB_TOKEN));
+  const c = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("Facebook: " + ((c.error && c.error.message) || r.status));
+  return (c.data || []).filter((p) => p.message).map((p) => {
+    const adjuntos = (p.attachments && p.attachments.data) || [];
+    let imagenes = [];
+    for (const a of adjuntos) {
+      const subs = (a.subattachments && a.subattachments.data) || [];
+      for (const s of subs) if (s.media && s.media.image) imagenes.push(s.media.image.src);
+      if (!subs.length && a.media && a.media.image) imagenes.push(a.media.image.src);
+    }
+    if (!imagenes.length && p.full_picture) imagenes = [p.full_picture];
+    return { id: "fb:" + p.id, red: "Facebook", fecha: fechaMadrid(p.created_time), texto: p.message, enlace: p.permalink_url, imagenes };
+  });
+}
+
+async function publicacionesRedes(env, forzar) {
+  if (!forzar) {
+    const cache = await env.USUARIOS.get("redes:cache", "json");
+    if (cache) return cache;
+  }
+  const errores = [];
+  const lista = [];
+  let configurado = false;
+  for (const leer of [leerInstagram, leerFacebook]) {
+    try {
+      const r = await leer(env);
+      if (r) { configurado = true; lista.push(...r); }
+    } catch (e) {
+      configurado = true;
+      errores.push(String(e.message || e));
+    }
+  }
+  const desde = new Date(Date.now() - DIAS_REDES * 864e5).toISOString().slice(0, 10);
+  // Lo que se publica a la vez en las dos redes aparece una sola vez (la de Instagram)
+  const huella = (p) => p.fecha + "|" + p.texto.replace(/\s+/g, " ").trim().slice(0, 80).toLowerCase();
+  const vistas = new Set(lista.filter((p) => p.red === "Instagram").map(huella));
+  const publicaciones = lista
+    .filter((p) => p.fecha >= desde && p.texto.trim())
+    .filter((p) => p.red === "Instagram" || !vistas.has(huella(p)))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const resultado = { configurado, publicaciones, errores, leido: new Date().toISOString() };
+  if (!errores.length) await env.USUARIOS.put("redes:cache", JSON.stringify(resultado), { expirationTtl: CACHE_REDES });
+  return resultado;
 }
 
 // ---------- respuestas ----------
@@ -366,6 +463,27 @@ export default {
           if (fallo) return error("GitHub no ha aceptado el cambio (" + fallo + ").", 502);
           return responder({ ok: true });
         }
+      }
+
+      // Publicaciones de Instagram y Facebook para sugerir noticias
+      if (ruta === "/redes" && peticion.method === "GET") {
+        return responder(await publicacionesRedes(env, url.searchParams.get("actualizar") === "1"));
+      }
+
+      // Las fotos de Instagram y Facebook no se pueden leer desde otra web
+      // (CORS): el servidor las pasa tal cual para que el editor las reduzca
+      // y las suba como cualquier otra foto.
+      if (ruta === "/redes/imagen" && peticion.method === "GET") {
+        let origen;
+        try { origen = new URL(url.searchParams.get("url")); } catch (e) { return error("Dirección no válida."); }
+        // HOST_IMAGEN_PRUEBA solo se usa al probar en local (.dev.vars)
+        const deRedes = origen.protocol === "https:" && HOSTS_IMAGEN.test(origen.hostname);
+        if (!deRedes && origen.host !== env.HOST_IMAGEN_PRUEBA) return error("Solo fotos de Instagram o Facebook.", 403);
+        const r = await fetch(origen.toString());
+        if (!r.ok) return error("No se ha podido descargar la foto (" + r.status + ").", 502);
+        return new Response(r.body, {
+          headers: { "Content-Type": r.headers.get("Content-Type") || "image/jpeg", ...cabecerasCors(env, peticion) },
+        });
       }
 
       // Subir una foto (JPEG, ya reducida en el navegador). Se guarda en

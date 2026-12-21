@@ -182,3 +182,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
   .foto-vista { width: 72px; height: 72px; }
   .foto .quitar-foto { grid-column: 2; justify-self: start; }
 }
+
+/* ---------- publicaciones de Instagram y Facebook ---------- */
+
+.sugerencias + .sugerencias { margin-top: .75rem; }
+.sugerencias li.publicacion { display: grid; grid-template-columns: 64px 1fr; gap: .75rem; align-items: start; }
+.publicacion > img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+.publicacion p { margin: 0; }
+.publicacion-cabecera { color: var(--texto-suave); font-size: .9rem; }
+.publicacion .publicacion-texto { margin: .2rem 0 .4rem; }
+.publicacion-botones { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }

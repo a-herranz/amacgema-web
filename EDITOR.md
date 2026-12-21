@@ -73,6 +73,22 @@ aparece **«Citas que ya han pasado»**:
 
 Se sugieren las citas de los últimos 6 meses.
 
+### Noticias a partir de Instagram y Facebook
+
+En Actualidad aparece también **«Publicado en Instagram y Facebook»**: las
+publicaciones de los últimos 60 días de las cuentas de la asociación que aún
+no están en la web. Lo publicado a la vez en las dos redes sale una sola
+vez.
+
+- **«Crear noticia»** copia la fecha, el texto (sin emojis ni etiquetas #),
+  hasta 8 fotos y el enlace a la publicación como fuente. El título es la
+  primera frase. **Repásalo antes de guardar:** lo que se escribe para las
+  redes no siempre sirve tal cual para la web. Escribe qué se ve en cada
+  foto y guarda.
+- **«No hace falta»** la quita de la lista para siempre (al guardar).
+
+La lista se actualiza cada hora como mucho.
+
 Las tres últimas noticias salen en la portada. Si en 12 meses no hay
 ninguna, Actualidad se oculta sola. Mejor seis noticias al año de verdad
 que una al mes de relleno.
@@ -137,6 +153,37 @@ Cómo funciona:
 - `scripts/build.py` convierte los JSON en las páginas y en los bloques de
   la portada. Los JSON también se pueden editar a mano.
 
+### Conectar Instagram y Facebook
+
+El servidor lee las publicaciones con la API oficial de Meta. Hace falta
+hacerlo una vez, con alguien que administre las cuentas de la asociación:
+
+1. **Instagram tiene que ser una cuenta profesional** (de empresa o de
+   creador). En la aplicación: Configuración › Tipo de cuenta y
+   herramientas › Cambiar a cuenta profesional. Es gratis y no cambia nada
+   de lo publicado.
+2. En <https://developers.facebook.com> › *Mis apps* › *Crear app*, de tipo
+   empresa. Puede quedarse en modo de desarrollo: solo lee las cuentas de
+   quien la crea.
+3. **Instagram:** en la app, añadir el producto *Instagram* › *Configuración
+   de la API con inicio de sesión de Instagram* › *Generar token* para la
+   cuenta de la asociación. Copiar el token y, desde `editor-servidor/`,
+   ejecutar `npx wrangler secret put IG_TOKEN` y pegarlo. El servidor lo
+   renueva solo cada 20 días.
+4. **Facebook:** en el *Explorador de la API Graph*, con la app elegida,
+   pedir un token de usuario con los permisos `pages_show_list` y
+   `pages_read_engagement`. Cambiarlo por uno de larga duración (botón
+   *i* › *Abrir en la herramienta de token de acceso* › *Ampliar token de
+   acceso*). Con ese, consultar `me/accounts`: el `access_token` de la página
+   AMAC-GEMA no caduca. Ponerlo con `npx wrangler secret put FB_TOKEN`.
+
+Si solo se conecta una de las dos redes, se lee solo esa. Si una deja de
+funcionar (por ejemplo, porque alguien quita los permisos), el editor lo
+dice en la caja de sugerencias.
+
+Para comprobarlo sin esperar a la hora de caché:
+`/redes?actualizar=1` en el servidor (con sesión iniciada).
+
 Secretos del servidor (Cloudflare › Workers › `editor-amacgema` ›
 Settings › Variables, o `npx wrangler secret put NOMBRE` desde
 `editor-servidor/`):
@@ -145,6 +192,8 @@ Settings › Variables, o `npx wrangler secret put NOMBRE` desde
 |---|---|
 | `GITHUB_TOKEN` | Token *fine-grained* de GitHub, solo para el repositorio `amacgema-web`, con **Contents: Read and write**. Cuando caduque, crear otro y volver a ponerlo. |
 | `FIRMA` | Texto aleatorio con el que se firman las sesiones. Cambiarlo cierra todas las sesiones abiertas. |
+| `IG_TOKEN` | Token de Instagram (ver «Conectar Instagram y Facebook»). Opcional. |
+| `FB_TOKEN` | Token de la página de Facebook. Opcional. |
 | `CLAVE_ADMIN` | Clave de emergencia para crear una administradora si nadie puede entrar (ver abajo). Guardarla en un gestor de contraseñas. |
 
 Crear una administradora de emergencia:

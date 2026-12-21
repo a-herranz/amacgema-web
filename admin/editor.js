@@ -135,6 +135,7 @@
       $("contenido-" + nombre).hidden = false;
       actualizarBarra();
       pintarSugerencias();
+      if (!redes && nombre === "actualidad") cargarRedes();
       // Las sugerencias de crónica necesitan las dos listas
       if (!archivos.actualidad && nombre === "agenda") cargarEnSilencio("actualidad");
       if (!archivos.agenda && nombre === "actualidad") cargarEnSilencio("agenda");
@@ -154,6 +155,7 @@
       pintar(nombre);
       $("contenido-" + nombre).hidden = false;
       pintarSugerencias();
+      if (!redes && nombre === "actualidad") cargarRedes();
     }).catch(function () {});
   }
 
@@ -276,6 +278,7 @@
       var fila = $("plantilla-foto").content.firstElementChild.cloneNode(true);
       enlazarEtiquetas(fila);
       var img = fila.querySelector("img");
+      vista = vista || f._vista;
       if (vista || f.archivo) img.src = vista || vistaPublicada(f.archivo);
       // Una foto recién guardada aún no tiene miniatura en la web
       img.addEventListener("error", function () { img.replaceWith(Object.assign(document.createElement("span"), { className: "foto-vista sin-vista", textContent: "Foto" })); });
@@ -428,10 +431,10 @@
 
   function pintarSugerencias() {
     var pendientesCronica = citasSinCronica();
+    var total = pendientesCronica.length + pintarRedes();
     var boton = document.querySelector('[data-pestana="actualidad"]');
-    boton.textContent = pendientesCronica.length ? "Actualidad (" + pendientesCronica.length + ")" : "Actualidad";
-    boton.setAttribute("aria-label", pendientesCronica.length ?
-      "Actualidad: " + pendientesCronica.length + " citas pasadas sin crónica" : "Actualidad");
+    boton.textContent = total ? "Actualidad (" + total + ")" : "Actualidad";
+    boton.setAttribute("aria-label", total ? "Actualidad: " + total + " sugerencias de noticias" : "Actualidad");
     var caja = $("sugerencias");
     caja.hidden = !archivos.actualidad || !pendientesCronica.length;
     var ul = $("lista-sugerencias");
@@ -473,6 +476,155 @@
     });
   }
 
+  // ---------- sugerencias desde Instagram y Facebook ----------
+  // El servidor lee las publicaciones (GET /redes). Se sugieren las que no
+  // tienen noticia (campo «publicacion») ni se han descartado («red:<id>»).
+  var redes = null;
+
+  function cargarRedes() {
+    pedir("GET", "/redes").then(function (r) {
+      redes = r;
+      pintarSugerencias();
+    }).catch(function (e) {
+      redes = { configurado: true, publicaciones: [], errores: [e.message] };
+      pintarSugerencias();
+    });
+  }
+
+  // Del texto de una publicación: sin etiquetas (#) al final, sin emojis
+  function limpiarTexto(t) {
+    return (t || "")
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "")
+      .split("\n").map(function (l) { return l.trim(); })
+      .filter(function (l) { return l && !/^([#@][\wáéíóúñü]+\s*)+$/i.test(l); })
+      .join(" ")
+      .replace(/(\s+#[\wáéíóúñü]+)+\s*$/i, "")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+  }
+
+  function tituloDe(texto) {
+    // La primera frase; el punto final sobra en un título, «!» y «?» no
+    var frase = texto.split(/(?<=[.!?])\s/)[0].replace(/\.$/, "");
+    if (frase.length <= 90) return frase;
+    var corte = frase.slice(0, 90);
+    return corte.slice(0, corte.lastIndexOf(" ")) + "…";
+  }
+
+  function redesPendientes() {
+    if (!redes || !archivos.actualidad) return [];
+    var act = archivos.actualidad.contenido;
+    var usadas = (act.noticias || []).map(function (n) { return n.publicacion; });
+    var descartadas = act.descartadas || [];
+    return (redes.publicaciones || []).filter(function (p) {
+      return usadas.indexOf(p.id) < 0 && descartadas.indexOf("red:" + p.id) < 0;
+    });
+  }
+
+  // Pinta la caja y devuelve cuántas hay
+  function pintarRedes() {
+    var caja = $("redes");
+    if (!redes || !redes.configurado || !archivos.actualidad) { caja.hidden = true; return 0; }
+    var lista = redesPendientes();
+    var errores = redes.errores || [];
+    $("redes-error").hidden = !errores.length;
+    $("redes-error").textContent = errores.length ? "No se han podido leer todas las redes: " + errores.join(" ") : "";
+    caja.hidden = !lista.length && !errores.length;
+    var ul = $("lista-redes");
+    ul.innerHTML = "";
+    lista.forEach(function (p) {
+      var li = document.createElement("li");
+      li.className = "publicacion";
+      if (p.imagenes[0]) {
+        var img = document.createElement("img");
+        img.src = p.imagenes[0];
+        img.alt = "";
+        img.width = 64;
+        img.height = 64;
+        img.loading = "lazy";
+        li.appendChild(img);
+      }
+      var cuerpo = document.createElement("div");
+      cuerpo.innerHTML = '<p class="publicacion-cabecera"><span class="ficha-fecha"></span> · <a target="_blank" rel="noopener noreferrer"></a></p><p class="publicacion-texto"></p><p class="foto-estado" aria-live="polite"></p>';
+      cuerpo.querySelector(".ficha-fecha").textContent = fechaLegible(p.fecha);
+      var enlace = cuerpo.querySelector("a");
+      enlace.href = p.enlace;
+      enlace.textContent = p.red + (p.imagenes.length ? " (" + p.imagenes.length + (p.imagenes.length === 1 ? " foto)" : " fotos)") : "");
+      var resumenTexto = limpiarTexto(p.texto);
+      cuerpo.querySelector(".publicacion-texto").textContent = resumenTexto.length > 220 ? resumenTexto.slice(0, 220) + "…" : resumenTexto;
+      var botones = document.createElement("div");
+      botones.className = "publicacion-botones";
+      var crear = document.createElement("button");
+      crear.type = "button";
+      crear.className = "boton-secundario";
+      crear.textContent = "Crear noticia";
+      crear.addEventListener("click", function () { crearDesdeRed(p, crear, cuerpo.querySelector(".foto-estado")); });
+      var descartar = document.createElement("button");
+      descartar.type = "button";
+      descartar.className = "boton-texto";
+      descartar.textContent = "No hace falta";
+      descartar.setAttribute("aria-label", "No hace falta noticia de la publicación del " + fechaLegible(p.fecha));
+      descartar.addEventListener("click", function () {
+        var act = archivos.actualidad.contenido;
+        act.descartadas = act.descartadas || [];
+        act.descartadas.push("red:" + p.id);
+        marcar();
+        pintarSugerencias();
+      });
+      botones.appendChild(crear);
+      botones.appendChild(descartar);
+      cuerpo.appendChild(botones);
+      li.appendChild(cuerpo);
+      ul.appendChild(li);
+    });
+    return lista.length;
+  }
+
+  function crearDesdeRed(p, boton, aviso) {
+    boton.disabled = true;
+    var texto = limpiarTexto(p.texto);
+    var noticia = {
+      fecha: p.fecha,
+      titulo: tituloDe(texto),
+      texto: texto,
+      publicacion: p.id,
+      fuentes: [{ medio: p.red + " de AMAC-GEMA", url: p.enlace }],
+      fotos: [],
+    };
+    var imagenes = p.imagenes.slice(0, 8);
+    var hechas = 0;
+    // Las fotos, una a una: descargar (a través del servidor), reducir y subir
+    var cadena = Promise.resolve();
+    imagenes.forEach(function (urlImagen) {
+      cadena = cadena.then(function () {
+        aviso.textContent = "Copiando las fotos (" + (hechas + 1) + " de " + imagenes.length + ")…";
+        return fetch(SERVIDOR + "/redes/imagen?url=" + encodeURIComponent(urlImagen), {
+          headers: { Authorization: "Bearer " + sesion.token },
+        }).then(function (r) {
+          if (!r.ok) throw new Error("descarga " + r.status);
+          return r.blob();
+        }).then(reducir).then(function (dataUrl) {
+          return subirFoto(dataUrl).then(function (sha) {
+            noticia.fotos.push({ nueva: sha, texto: "", _vista: dataUrl });
+            hechas++;
+          });
+        }).catch(function () { /* una foto que falla no impide crear la noticia */ });
+      });
+    });
+    cadena.then(function () {
+      aviso.textContent = "";
+      boton.disabled = false;
+      anadir("actualidad", "noticias", "lista-noticias", "noticia", noticia);
+      var nueva = $("lista-noticias").querySelector("details[open]");
+      if (nueva) nueva.scrollIntoView({ block: "start" });
+      if (hechas < imagenes.length) {
+        estado("actualidad", '<p class="aviso-error">No se han podido copiar ' + (imagenes.length - hechas) +
+          " fotos. Puedes descargarlas de la publicación y añadirlas a mano.</p>");
+      }
+      pintarSugerencias();
+    });
+  }
+
   // ---------- guardar ----------
 
   function hayPendientes() { return pendientes.agenda || pendientes.actualidad; }
@@ -495,7 +647,10 @@
     var boton = $("guardar");
     boton.disabled = true;
     actualizarBarra("Guardando… (con fotos puede tardar unos segundos)");
-    pedir("PUT", "/datos/" + nombre, { contenido: archivos[nombre].contenido, sha: archivos[nombre].sha })
+    var contenido = JSON.parse(JSON.stringify(archivos[nombre].contenido, function (k, v) {
+      return k.charAt(0) === "_" ? undefined : v;
+    }));
+    pedir("PUT", "/datos/" + nombre, { contenido: contenido, sha: archivos[nombre].sha })
       .then(function (r) {
         archivos[nombre].sha = r.sha;
         originales[nombre] = JSON.stringify(archivos[nombre].contenido);

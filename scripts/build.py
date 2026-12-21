@@ -26,13 +26,14 @@ os.chdir(ROOT)
 # Dirección pública del sitio, con "/" final. Se usa en las etiquetas para
 # compartir (WhatsApp y redes exigen URLs absolutas) y en la página 404.
 # Si la web pasa a un dominio propio, cambia solo esta línea.
-SITE_URL = "https://a-herranz.github.io/amacgema-web/"
-# Dirección del dominio propio (ver PUBLICAR-EN-DOMINIO.md). El día del
-# cambio, SITE_URL pasa a valer esto. Antes, para probar en local cómo
-# quedará la web en el dominio sin publicar nada:
-#     AMACGEMA_SITE_URL=https://mujerycancer.org/ python scripts/build.py
+# Desde el 21 de diciembre de 2026, el dominio propio (ver
+# PUBLICAR-EN-DOMINIO.md). Antes era la dirección provisional de GitHub
+# Pages, que ahora redirige aquí sola. Para probar en local con otra
+# dirección sin publicar nada:
+#     AMACGEMA_SITE_URL=https://otra-direccion/ python scripts/build.py
 DOMINIO_PROPIO = "https://mujerycancer.org/"
-SITE_URL = os.environ.get("AMACGEMA_SITE_URL", SITE_URL)
+# (Dirección provisional anterior: https://a-herranz.github.io/amacgema-web/)
+SITE_URL = os.environ.get("AMACGEMA_SITE_URL", DOMINIO_PROPIO)
 
 # Estadísticas de visitas con GoatCounter (gratuito para asociaciones, sin
 # cookies ni datos personales). Vacío = desactivadas. Para activarlas, crea

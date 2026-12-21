@@ -366,3 +366,6 @@ code { font-size: .92em; background: var(--rosa-claro); border-radius: 4px; padd
 .bloque-h2 textarea { font-family: var(--titulos); font-weight: 600; font-size: 1.15rem; }
 .bloque-h3 textarea, .bloque-h4 textarea, .bloque-summary textarea { font-weight: 600; }
 .bloque-li { margin-left: 1.25rem; }
+.visitas-clics { list-style: none; margin: 0; padding: 0; }
+.visitas-clics li { padding: .5rem 0; border-bottom: 1px solid var(--borde); overflow-wrap: anywhere; }
+.visitas-clics strong { font-family: var(--titulos); font-size: 1.25rem; color: var(--rosa-texto); }

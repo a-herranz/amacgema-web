@@ -232,6 +232,9 @@ Las administradoras ven la pestaña **«Visitas»**. Muestra, para los últimos
 
 - **Visitas**: personas que entran en la web (aunque abran varias páginas).
 - **Páginas vistas**: cada página que se abre.
+- **Clics que ayudan**: cuántas veces se ha pulsado el teléfono, el correo o
+  la descarga del tríptico, y desde qué páginas. Cuenta la pulsación, no si
+  luego se hizo la llamada o se envió el correo.
 - **Visitas por día**: un gráfico de barras; pasa el ratón o el dedo por una
   barra para ver el día.
 - **Apartados más vistos**: Portada, Quiénes somos, Qué hacemos, Hablando de

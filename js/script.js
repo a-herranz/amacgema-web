@@ -27,12 +27,27 @@ document.addEventListener('DOMContentLoaded', function () {
       sessionStorage.setItem('amacgema-visita', '1');
     } catch (e) { /* sin sessionStorage, cada página cuenta como visita */ }
     // text/plain: así el navegador no hace petición previa (CORS)
-    navigator.sendBeacon(meta.content, new Blob([JSON.stringify({
-      ruta: window.location.pathname,
+    var avisar = function (datos) {
+      datos.ruta = window.location.pathname;
+      navigator.sendBeacon(meta.content, new Blob([JSON.stringify(datos)], { type: 'text/plain' }));
+    };
+    avisar({
       titulo: document.title,
       seccion: document.body.getAttribute('data-seccion') || '',
       entrada: entrada
-    })], { type: 'text/plain' }));
+    });
+
+    // Clics que interesa contar: llamar, escribir y descargar el tríptico.
+    // Solo se cuenta la pulsación, nunca el número ni el correo.
+    document.addEventListener('click', function (ev) {
+      var enlace = ev.target.closest && ev.target.closest('a[href]');
+      if (!enlace) return;
+      var href = enlace.getAttribute('href') || '';
+      var evento = /^tel:/i.test(href) ? 'llamar'
+        : /^mailto:/i.test(href) ? 'escribir-correo'
+        : /triptico-primeros-pasos\.pdf$/i.test(href.split(/[?#]/)[0]) ? 'descargar-triptico' : '';
+      if (evento) avisar({ evento: evento });
+    });
   }
 
   var anioSpan = document.getElementById('anio');

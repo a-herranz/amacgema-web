@@ -1092,6 +1092,7 @@ TEXTO_ANALITICA = {
     "propia": ("ni utiliza publicidad. Para saber cuántas personas nos visitan y qué "
                "apartados miran más, la web suma una visita a un contador propio de la "
                "asociación: solo guarda cuántas veces se ha visto cada página cada día, "
+               "y cuántas veces se pulsan los botones de llamar, escribir o descargar el tríptico, "
                "sin cookies y sin guardar la dirección IP ni nada que te identifique. "
                "Si tu navegador envía la señal «No rastrear», ni siquiera se cuenta."),
     True: ("ni utiliza publicidad. Para saber qué páginas se visitan usamos "

@@ -469,6 +469,9 @@ async function publicacionesRedes(env, forzar) {
 const RUTA_PAGINA = /^\/[a-z0-9\/_-]{0,100}$/;
 const SECCION = /^[a-z0-9-]{0,40}$/;
 const ROBOTS = /bot|crawl|spider|slurp|preview|lighthouse|headless|curl|wget|python|monitor|uptime/i;
+// Clics que se cuentan (los manda js/script.js). Solo cuentan pulsaciones: no
+// se sabe si la llamada o el correo se llegó a hacer.
+const EVENTOS = ["llamar", "escribir-correo", "descargar-triptico"];
 const MAX_PAGINAS_DIA = 400; // tope de páginas distintas al día, contra relleno de basura
 const DIAS_GUARDADOS = 400;
 
@@ -479,6 +482,9 @@ async function prepararEstadisticas(db) {
     "CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, ruta TEXT NOT NULL, seccion TEXT NOT NULL DEFAULT '', " +
     "titulo TEXT NOT NULL DEFAULT '', vistas INTEGER NOT NULL DEFAULT 0, entradas INTEGER NOT NULL DEFAULT 0, " +
     "PRIMARY KEY (dia, ruta))").run();
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS clics (dia TEXT NOT NULL, evento TEXT NOT NULL, ruta TEXT NOT NULL, " +
+    "n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, evento, ruta))").run();
   tablaLista = true;
 }
 
@@ -497,6 +503,16 @@ async function contarVisita(env, peticion, d) {
   let ruta = String(d.ruta || "").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/index$/, "/");
   if (ruta.length > 1) ruta = ruta.replace(/\/+$/, "");
   if (!RUTA_PAGINA.test(ruta)) return;
+  // Un clic en llamar, escribir o descargar el tríptico
+  if (d.evento !== undefined) {
+    if (!EVENTOS.includes(d.evento)) return;
+    await prepararEstadisticas(env.ESTADISTICAS);
+    await env.ESTADISTICAS.prepare(
+      "INSERT INTO clics (dia, evento, ruta, n) VALUES (?1, ?2, ?3, 1) " +
+      "ON CONFLICT (dia, evento, ruta) DO UPDATE SET n = n + 1")
+      .bind(diaDeHoy(), d.evento, ruta).run();
+    return;
+  }
   const seccion = SECCION.test(String(d.seccion || "")) ? String(d.seccion || "") : "";
   const titulo = String(d.titulo || "").replace(/\s*[|·–-]\s*AMAC-GEMA\s*$/i, "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 100);
   await prepararEstadisticas(env.ESTADISTICAS);
@@ -513,7 +529,10 @@ async function contarVisita(env, peticion, d) {
   // De vez en cuando, se borra lo más antiguo
   if (Math.random() < 0.01) {
     const limite = diaDeHoy(new Date(Date.now() - DIAS_GUARDADOS * 864e5));
-    await env.ESTADISTICAS.prepare("DELETE FROM visitas WHERE dia < ?1").bind(limite).run();
+    await env.ESTADISTICAS.batch([
+      env.ESTADISTICAS.prepare("DELETE FROM visitas WHERE dia < ?1").bind(limite),
+      env.ESTADISTICAS.prepare("DELETE FROM clics WHERE dia < ?1").bind(limite),
+    ]);
   }
 }
 
@@ -521,12 +540,18 @@ async function resumenEstadisticas(env, dias) {
   await prepararEstadisticas(env.ESTADISTICAS);
   const desde = diaDeHoy(new Date(Date.now() - (dias - 1) * 864e5));
   const db = env.ESTADISTICAS;
-  const [porDia, porPagina, porSeccion] = await db.batch([
+  const [porDia, porPagina, porSeccion, porClic] = await db.batch([
     db.prepare("SELECT dia, SUM(vistas) AS vistas, SUM(entradas) AS visitas FROM visitas WHERE dia >= ?1 GROUP BY dia ORDER BY dia").bind(desde),
     db.prepare("SELECT ruta, MAX(titulo) AS titulo, MAX(seccion) AS seccion, SUM(vistas) AS vistas, SUM(entradas) AS entradas " +
       "FROM visitas WHERE dia >= ?1 GROUP BY ruta ORDER BY vistas DESC, ruta LIMIT 25").bind(desde),
     db.prepare("SELECT seccion, SUM(vistas) AS vistas FROM visitas WHERE dia >= ?1 GROUP BY seccion ORDER BY vistas DESC").bind(desde),
+    db.prepare("SELECT evento, ruta, SUM(n) AS n FROM clics WHERE dia >= ?1 GROUP BY evento, ruta ORDER BY n DESC, ruta").bind(desde),
   ]);
+  // Por cada clic: el total y las 5 páginas desde las que más se pulsa
+  const clics = EVENTOS.map((evento) => {
+    const filas = porClic.results.filter((f) => f.evento === evento);
+    return { evento, n: filas.reduce((t, f) => t + f.n, 0), paginas: filas.slice(0, 5).map((f) => ({ ruta: f.ruta, n: f.n })) };
+  });
   // Todos los días del periodo, también los que no tuvieron visitas
   const mapa = new Map(porDia.results.map((f) => [f.dia, f]));
   const serie = [];
@@ -539,7 +564,7 @@ async function resumenEstadisticas(env, dias) {
     dias, desde,
     visitas: serie.reduce((t, f) => t + f.visitas, 0),
     vistas: serie.reduce((t, f) => t + f.vistas, 0),
-    serie, paginas: porPagina.results, secciones: porSeccion.results,
+    serie, paginas: porPagina.results, secciones: porSeccion.results, clics,
   };
 }
 

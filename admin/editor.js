@@ -758,6 +758,23 @@
         nombre.querySelector(".nota").textContent = { admin: "administradora", manualidades: "manualidades" }[u.rol] || "editora";
         li.appendChild(nombre);
         if (u.usuario !== sesion.usuario) {
+          // Permisos: se cambian al momento, sin tocar la contraseña
+          var rol = document.createElement("select");
+          rol.setAttribute("aria-label", "Permisos de " + u.usuario);
+          [["editora", "Editora"], ["manualidades", "Manualidades"], ["admin", "Administradora"]].forEach(function (o) {
+            rol.add(new Option(o[1], o[0], false, o[0] === (u.rol || "editora")));
+          });
+          rol.addEventListener("change", function () {
+            rol.disabled = true;
+            pedir("PATCH", "/usuarios/" + encodeURIComponent(u.usuario), { rol: rol.value })
+              .then(function () {
+                mensaje("mensaje-editoras", "Permisos de " + u.usuario + " cambiados. Se aplican al momento.", true);
+                cargarEditoras();
+              })
+              .catch(function (e) { mensaje("mensaje-editoras", e.message); rol.disabled = false; });
+          });
+          nombre.querySelector(".nota").remove();  // ya lo dice el selector
+          li.appendChild(rol);
           var b = document.createElement("button");
           b.type = "button";
           b.className = "boton-texto";

@@ -374,7 +374,7 @@ function cabecerasCors(env, peticion) {
   const permitidos = env.ORIGENES.split(",").map((s) => s.trim());
   return {
     "Access-Control-Allow-Origin": permitidos.includes(origen) ? origen : permitidos[0],
-    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
@@ -566,6 +566,17 @@ export default {
           return responder({ ok: true, usuario });
         }
         const mBorrar = ruta.match(/^\/usuarios\/([a-z0-9._-]+)$/);
+        // Cambiar los permisos sin tocar la contraseña
+        if (mBorrar && peticion.method === "PATCH") {
+          if (mBorrar[1] === sesion.usuario) return error("No puedes cambiar tus propios permisos.");
+          const d = await cuerpo();
+          if (!ROLES.includes(d.rol)) return error("Permisos no válidos.");
+          const guardado = await env.USUARIOS.get("u:" + mBorrar[1], "json");
+          if (!guardado) return error("Ese usuario no existe.", 404);
+          guardado.rol = d.rol;
+          await env.USUARIOS.put("u:" + mBorrar[1], JSON.stringify(guardado));
+          return responder({ ok: true });
+        }
         if (mBorrar && peticion.method === "DELETE") {
           if (mBorrar[1] === sesion.usuario) return error("No puedes borrar tu propio usuario.");
           await env.USUARIOS.delete("u:" + mBorrar[1]);

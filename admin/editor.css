@@ -132,6 +132,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   padding: .5rem 0; border-bottom: 1px solid var(--borde);
 }
+.lista-editoras li > span:first-child { flex: 1; }
+.lista-editoras select { width: auto; margin: 0; }
+#mensaje-editoras { margin: -1rem 0 1.5rem; }
 
 /* ---------- barra de guardar (fija abajo mientras hay cambios) ---------- */
 

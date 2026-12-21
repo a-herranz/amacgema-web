@@ -140,6 +140,10 @@ Las administradoras ven además la pestaña **«Editoras»**:
   *Administradora* además crea y borra usuarios.
   Pásale el usuario, la contraseña y la dirección del editor. Ella la puede
   cambiar luego en «Mi contraseña».
+- **Cambiar los permisos:** elígelos en el desplegable de su fila. Se
+  aplican al momento y no cambian su contraseña. Los tuyos no se pueden
+  cambiar desde tu usuario (así nunca te quedas sin acceso): pídeselo a
+  otra administradora.
 - **Contraseña olvidada:** crea otra vez el mismo usuario con una contraseña
   nueva. Sustituye a la anterior.
 - **Quitar el acceso:** «Borrar» junto a su nombre. Deja de poder entrar al

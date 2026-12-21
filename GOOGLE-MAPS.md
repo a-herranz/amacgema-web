@@ -6,8 +6,10 @@ Zaragoza». **No depende del dominio**: se puede hacer ya, con la web
 provisional, y cambiar la dirección de la web el día del cambio.
 
 Es gratis. Lo tiene que hacer alguien de la asociación (Google verifica que
-la sede es real), con una cuenta de Google **de la asociación**, no personal:
-si esa persona se va, la ficha no se pierde. Lleva unos 30 minutos más la
+la sede es real), con la cuenta de Google **de la asociación**,
+`amacgema@gmail.com`, no con una personal: si esa persona se va, la ficha no
+se pierde. Si ya existe una ficha reclamada desde otra cuenta, pedir que se
+añada `amacgema@gmail.com` como propietaria. Lleva unos 30 minutos más la
 verificación, que puede tardar de unos días a unas semanas.
 
 ## Paso 0 · ¿Ya existe una ficha?

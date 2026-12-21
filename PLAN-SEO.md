@@ -54,8 +54,11 @@ https://mujerycancer.org/ (ver [PUBLICAR-EN-DOMINIO.md](PUBLICAR-EN-DOMINIO.md))
 
 Objetivo: que Google conozca la web y la asocie con la asociación.
 
-- [ ] **Search Console**: propiedad de dominio, enviar `sitemap.xml`, pedir
-      la indexación de la portada y de las diez páginas principales.
+- [ ] **Search Console**: con la cuenta de la asociación,
+      `amacgema@gmail.com`. Propiedad de dominio (su TXT va en *Entradas DNS*
+      de Arsys), enviar `sitemap.xml`, pedir la indexación de la portada y de
+      las diez páginas principales. Quien lleve la web puede entrar como
+      usuario añadido, sin compartir la contraseña.
 - [ ] **Bing Webmaster Tools**: importar desde Search Console (cinco minutos;
       Bing alimenta también a otros buscadores y asistentes).
       Adelantado (21 dic. 2026): Bing ya conoce las 64 páginas del sitemap por
@@ -65,8 +68,10 @@ Objetivo: que Google conozca la web y la asocie con la asociación.
 - [ ] **Google Business Profile** **(asociación; no depende del dominio, se puede hacer ya: guía paso a paso en [GOOGLE-MAPS.md](GOOGLE-MAPS.md))**: categoría «Asociación
       benéfica» o «Grupo de apoyo»; dirección exacta («1º izquierda»),
       horario, teléfono, web, servicios, 10 fotos reales de la sede y del
-      equipo. Verificación por carta o vídeo: puede tardar semanas, empezar ya.
-- [ ] **Estadísticas (GoatCounter)** **(asociación crea la cuenta)**: ya
+      equipo. Con la cuenta `amacgema@gmail.com`. Verificación por carta o vídeo:
+      puede tardar semanas, empezar ya.
+- [ ] **Estadísticas (GoatCounter)** **(asociación crea la cuenta, con
+      `amacgema@gmail.com`)**: ya
       cuenta las llamadas, los correos y las descargas del folleto.
 - [ ] **Mismos datos en todas partes** **(asociación)**: nombre, dirección,
       teléfono y web idénticos en la guía del Ayuntamiento (hoy dice «3º C»),

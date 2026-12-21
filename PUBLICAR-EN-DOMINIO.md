@@ -39,8 +39,8 @@ zona antigua de Interdominios sigue allí, intacta).
       tenga contenido de ejemplo).
 - [ ] **Datos legales** del aviso legal y la política de privacidad: con el
       dominio, la web pasa a ser la oficial.
-- [ ] **Cuenta de Google de la asociación** para Search Console (si puede ser,
-      la misma que tenga o vaya a tener la ficha de Google Maps).
+- [x] **Cuenta de Google de la asociación**: `amacgema@gmail.com` (dic. 2026).
+      Con ella se crean Search Console y la ficha de Google Maps.
 
 ## 2. Un día antes (quien tenga acceso al DNS)
 

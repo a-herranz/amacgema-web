@@ -1,0 +1,67 @@
+# Revisión mensual de la web publicada (scripts/vigilar.py): enlaces externos
+# rotos, certificado HTTPS, caducidad del dominio y publicación en
+# mujerycancer.org (DNS, www, páginas clave, direcciones de la web antigua).
+#
+# Si encuentra algún problema, abre una incidencia en la pestaña «Issues»
+# del repositorio (o añade un comentario a la que ya esté abierta), y GitHub
+# avisa por correo a quien vigile el repositorio. Cuando esté arreglado,
+# basta con cerrar la incidencia. El informe completo queda también en el
+# resumen de cada ejecución (pestaña Actions).
+#
+# Se lanza sola el día 2 de cada mes y a mano desde Actions > «Vigilar la
+# web» > «Run workflow». No cambia nada de la web.
+
+name: Vigilar la web
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 2 * *"  # día 2 de cada mes a las 7:00 UTC
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Pillow (fotos de la galería)
+        run: pip install pillow==10.4.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generar la web (para sacar la lista de enlaces)
+        run: python scripts/build.py
+
+      - name: Revisar
+        id: revisar
+        run: |
+          set +e
+          python scripts/vigilar.py informe.md
+          echo "estado=$?" >> "$GITHUB_OUTPUT"
+          cat informe.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Avisar con una incidencia
+        if: steps.revisar.outputs.estado != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITULO="Revisión mensual: hay algo que arreglar en la web"
+          ABIERTA=$(gh issue list --state open --search "in:title \"$TITULO\"" --json number --jq '.[0].number')
+          if [ -n "$ABIERTA" ]; then
+            gh issue comment "$ABIERTA" --body-file informe.md
+          else
+            gh issue create --title "$TITULO" --body-file informe.md
+          fi
+          exit 1

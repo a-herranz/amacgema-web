@@ -15,6 +15,13 @@ Hay dos tipos de límite:
 
 Al quitar un rodeo, borrarlo también de esta lista.
 
+**Decisión (21 de diciembre de 2026): seguir en GitHub Pages.** Tras pasar a
+mujerycancer.org se valoró cambiar de alojamiento para quitar los límites de
+abajo (Netlify, Cloudflare Pages o un hosting de Arsys con `.htaccess`) y se
+decidió no hacerlo: la web funciona bien así. Si se retoma, Netlify es la
+opción más sencilla: mantiene el DNS en Arsys y admite redirecciones 301,
+también de `.php?ID=`, y cabeceras propias con dos archivos de texto.
+
 ## Resueltos con el dominio propio (21 de diciembre de 2026)
 
 - `robots.txt` ya está en la raíz del dominio y los buscadores lo leen.

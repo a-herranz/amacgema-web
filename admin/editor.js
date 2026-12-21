@@ -134,11 +134,27 @@
       pintar(nombre);
       $("contenido-" + nombre).hidden = false;
       actualizarBarra();
+      pintarSugerencias();
+      // Las sugerencias de crónica necesitan las dos listas
+      if (!archivos.actualidad && nombre === "agenda") cargarEnSilencio("actualidad");
+      if (!archivos.agenda && nombre === "actualidad") cargarEnSilencio("agenda");
     }).catch(function (e) {
       estado(nombre, '<div class="aviso-error"><p></p><button type="button" class="boton-secundario">Volver a intentarlo</button></div>');
       $("estado-" + nombre).querySelector("p").textContent = e.message;
       $("estado-" + nombre).querySelector("button").addEventListener("click", function () { cargar(nombre); });
     });
+  }
+
+  // Carga un archivo sin pintarlo (para las sugerencias); se pinta al abrir su pestaña
+  function cargarEnSilencio(nombre) {
+    pedir("GET", "/datos/" + nombre).then(function (r) {
+      if (archivos[nombre]) return;
+      archivos[nombre] = r;
+      originales[nombre] = JSON.stringify(r.contenido);
+      pintar(nombre);
+      $("contenido-" + nombre).hidden = false;
+      pintarSugerencias();
+    }).catch(function () {});
   }
 
   function fechaLegible(iso) {
@@ -191,7 +207,10 @@
       nodo.remove();
       pintarVacios();
       marcar();
+      pintarSugerencias();
     });
+
+    if (tipo === "cita" || tipo === "noticia") prepararFotos(nodo, datos);
 
     if (tipo === "noticia") {
       datos.fuentes = datos.fuentes || [];
@@ -207,6 +226,100 @@
       });
     }
     return nodo;
+  }
+
+  // ---------- fotos ----------
+  // Se reducen en el navegador (lado mayor 2000 px, JPEG) y se suben al
+  // momento; entran en la web al guardar la ficha.
+  var LADO_MAXIMO = 2000;
+
+  function reducir(archivo) {
+    return createImageBitmap(archivo).then(function (imagen) {
+      var escala = Math.min(1, LADO_MAXIMO / Math.max(imagen.width, imagen.height));
+      var lienzo = document.createElement("canvas");
+      lienzo.width = Math.round(imagen.width * escala);
+      lienzo.height = Math.round(imagen.height * escala);
+      lienzo.getContext("2d").drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+      return lienzo.toDataURL("image/jpeg", 0.85);
+    });
+  }
+
+  function subirFoto(dataUrl) {
+    return fetch(SERVIDOR + "/fotos", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + sesion.token, "Content-Type": "text/plain" },
+      body: dataUrl.split(",")[1],
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (c) {
+        if (!r.ok) throw new Error(c.error || "No se ha podido subir (" + r.status + ").");
+        return c.nueva;
+      });
+    });
+  }
+
+  function vistaPublicada(archivo) {
+    return "/img/galeria/" + archivo.replace(/\.[a-z]+$/i, "") + "-mini.webp";
+  }
+
+  function prepararFotos(nodo, datos) {
+    var caja = nodo.querySelector(".fotos");
+    var max = parseInt(caja.dataset.max, 10);
+    var lista = caja.querySelector(".lista-fotos");
+    var elegir = caja.querySelector(".elegir-fotos");
+    datos.fotos = datos.fotos || [];
+
+    function actualizarBoton() {
+      caja.querySelector(".boton-archivo").hidden = datos.fotos.length >= max;
+    }
+
+    function pintarFoto(f, vista) {
+      var fila = $("plantilla-foto").content.firstElementChild.cloneNode(true);
+      enlazarEtiquetas(fila);
+      var img = fila.querySelector("img");
+      if (vista || f.archivo) img.src = vista || vistaPublicada(f.archivo);
+      // Una foto recién guardada aún no tiene miniatura en la web
+      img.addEventListener("error", function () { img.replaceWith(Object.assign(document.createElement("span"), { className: "foto-vista sin-vista", textContent: "Foto" })); });
+      var campo = fila.querySelector("[data-foto=texto]");
+      campo.value = f.texto || "";
+      campo.addEventListener("input", function () { f.texto = campo.value; marcar(); });
+      fila.querySelector(".quitar-foto").addEventListener("click", function () {
+        datos.fotos.splice(datos.fotos.indexOf(f), 1);
+        fila.remove();
+        actualizarBoton();
+        marcar();
+      });
+      lista.appendChild(fila);
+      return fila;
+    }
+
+    datos.fotos.forEach(function (f) { pintarFoto(f); });
+    actualizarBoton();
+
+    elegir.addEventListener("change", function () {
+      var archivosElegidos = Array.prototype.slice.call(elegir.files, 0, max - datos.fotos.length);
+      elegir.value = "";
+      archivosElegidos.forEach(function (archivo) {
+        var f = { texto: "" };
+        datos.fotos.push(f);
+        actualizarBoton();
+        var fila = pintarFoto(f, "");
+        var aviso = fila.querySelector(".foto-estado");
+        aviso.textContent = "Preparando la foto…";
+        reducir(archivo).then(function (dataUrl) {
+          fila.querySelector("img").src = dataUrl;
+          aviso.textContent = "Subiendo…";
+          return subirFoto(dataUrl);
+        }).then(function (sha) {
+          f.nueva = sha;
+          aviso.textContent = "Subida. Describe la foto y guarda.";
+          fila.querySelector("[data-foto=texto]").focus();
+          marcar();
+        }).catch(function (e) {
+          aviso.textContent = "No se ha podido subir: " + e.message + " Quítala y prueba otra vez.";
+          aviso.classList.add("error");
+        });
+      });
+    });
   }
 
   function crearFuente(f, lista) {
@@ -287,6 +400,79 @@
   $("nueva-repetida").addEventListener("click", function () { anadir("agenda", "repetidas", "lista-repetidas", "repetida", {}); });
   $("nueva-noticia").addEventListener("click", function () { anadir("actualidad", "noticias", "lista-noticias", "noticia", { fecha: hoy() }); });
 
+  // ---------- crónicas de citas pasadas ----------
+  // En Actualidad se sugieren las citas de la Agenda de los últimos 6 meses
+  // que ya han pasado y no tienen crónica. «No hace falta» las apunta en
+  // actualidad.json (descartadas) para no volver a sugerirlas.
+  function normal(t) { return (t || "").trim().toLowerCase(); }
+  function claveCita(c) { return c.fecha + "|" + (c.titulo || "").trim(); }
+
+  function citasSinCronica() {
+    if (!archivos.agenda || !archivos.actualidad) return [];
+    var act = archivos.actualidad.contenido;
+    var noticias = act.noticias || [];
+    var descartadas = act.descartadas || [];
+    var hoyIso = hoy();
+    var desde = new Date();
+    desde.setMonth(desde.getMonth() - 6);
+    var desdeIso = desde.toISOString().slice(0, 10);
+    return (archivos.agenda.contenido.citas || []).filter(function (c) {
+      if (!c.fecha || !c.titulo || c.fecha >= hoyIso || c.fecha < desdeIso) return false;
+      var clave = claveCita(c);
+      if (descartadas.indexOf(clave) >= 0) return false;
+      return !noticias.some(function (n) {
+        return n.cita === clave || (n.fecha === c.fecha && normal(n.titulo) === normal(c.titulo));
+      });
+    }).sort(function (a, b) { return b.fecha.localeCompare(a.fecha); });
+  }
+
+  function pintarSugerencias() {
+    var pendientesCronica = citasSinCronica();
+    var boton = document.querySelector('[data-pestana="actualidad"]');
+    boton.textContent = pendientesCronica.length ? "Actualidad (" + pendientesCronica.length + ")" : "Actualidad";
+    boton.setAttribute("aria-label", pendientesCronica.length ?
+      "Actualidad: " + pendientesCronica.length + " citas pasadas sin crónica" : "Actualidad");
+    var caja = $("sugerencias");
+    caja.hidden = !archivos.actualidad || !pendientesCronica.length;
+    var ul = $("lista-sugerencias");
+    ul.innerHTML = "";
+    pendientesCronica.forEach(function (c) {
+      var li = document.createElement("li");
+      var p = document.createElement("p");
+      p.innerHTML = '<span class="ficha-fecha"></span> <strong></strong>';
+      p.querySelector("span").textContent = fechaLegible(c.fecha);
+      p.querySelector("strong").textContent = c.titulo;
+      var escribir = document.createElement("button");
+      escribir.type = "button";
+      escribir.className = "boton-secundario";
+      escribir.textContent = "Escribir la crónica";
+      escribir.addEventListener("click", function () {
+        var noticia = { fecha: c.fecha, titulo: c.titulo, cita: claveCita(c) };
+        if (c.enlace) noticia.enlace = c.enlace;
+        anadir("actualidad", "noticias", "lista-noticias", "noticia", noticia);
+        var abierta = $("lista-noticias").querySelector("details[open] [data-campo=texto]");
+        if (abierta) abierta.focus();
+        pintarSugerencias();
+      });
+      var descartar = document.createElement("button");
+      descartar.type = "button";
+      descartar.className = "boton-texto";
+      descartar.textContent = "No hace falta";
+      descartar.setAttribute("aria-label", "No hace falta crónica de " + c.titulo);
+      descartar.addEventListener("click", function () {
+        var act = archivos.actualidad.contenido;
+        act.descartadas = act.descartadas || [];
+        act.descartadas.push(claveCita(c));
+        marcar();
+        pintarSugerencias();
+      });
+      li.appendChild(p);
+      li.appendChild(escribir);
+      li.appendChild(descartar);
+      ul.appendChild(li);
+    });
+  }
+
   // ---------- guardar ----------
 
   function hayPendientes() { return pendientes.agenda || pendientes.actualidad; }
@@ -308,7 +494,7 @@
     var nombre = pestana;
     var boton = $("guardar");
     boton.disabled = true;
-    actualizarBarra("Guardando…");
+    actualizarBarra("Guardando… (con fotos puede tardar unos segundos)");
     pedir("PUT", "/datos/" + nombre, { contenido: archivos[nombre].contenido, sha: archivos[nombre].sha })
       .then(function (r) {
         archivos[nombre].sha = r.sha;
@@ -334,6 +520,7 @@
     pendientes[nombre] = false;
     pintar(nombre);
     actualizarBarra();
+    pintarSugerencias();
   });
 
   window.addEventListener("beforeunload", function (ev) {

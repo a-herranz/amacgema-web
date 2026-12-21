@@ -150,3 +150,35 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
   .barra-guardar .boton { flex: 1; }
   .marca span { display: none; }
 }
+
+/* ---------- fotos de una ficha ---------- */
+
+.fotos { border: 1px dashed var(--borde); border-radius: 6px; margin: 1rem 0 0; padding: .25rem 1rem 1rem; }
+.fotos legend { font-weight: 600; padding: 0 .25rem; }
+.foto { display: grid; grid-template-columns: 96px 1fr auto; gap: .75rem; align-items: start; padding: .75rem 0; border-bottom: 1px solid var(--rosa-claro); }
+.foto-vista { width: 96px; height: 96px; object-fit: cover; border-radius: 4px; background: var(--rosa-claro); display: block; }
+.sin-vista { display: grid; place-items: center; color: var(--texto-suave); font-size: .9rem; }
+.foto-datos label { margin-top: 0; }
+.foto-estado { margin: .35rem 0 0; color: var(--verde-oscuro); font-size: .9rem; min-height: 1.2rem; }
+.foto-estado.error { color: var(--rojo); }
+/* El botón «Añadir fotos» es la etiqueta del selector de archivos, que se
+   oculta pero sigue alcanzable con el teclado */
+.boton-archivo { display: inline-flex; align-items: center; width: auto; margin-top: .75rem; font-weight: 400; }
+.boton-archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.boton-archivo:focus-within { outline: 3px solid var(--verde); outline-offset: 2px; }
+
+/* ---------- crónicas sugeridas ---------- */
+
+/* Caja rosa claro: es lo único que pide una acción al entrar en Actualidad */
+.sugerencias { background: var(--rosa-claro); border-radius: 6px; padding: 1rem 1.25rem; margin: 1rem 0 0; }
+.sugerencias h2 { margin-bottom: .25rem; }
+.sugerencias .ayuda { margin-bottom: .5rem; }
+.sugerencias ul { list-style: none; margin: 0; padding: 0; }
+.sugerencias li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem 0; border-top: 1px solid var(--borde); }
+.sugerencias li p { margin: 0; flex: 1 1 16rem; }
+
+@media (max-width: 36rem) {
+  .foto { grid-template-columns: 72px 1fr; }
+  .foto-vista { width: 72px; height: 72px; }
+  .foto .quitar-foto { grid-column: 2; justify-self: start; }
+}

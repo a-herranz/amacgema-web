@@ -1729,6 +1729,20 @@ html[data-letra] .boton-letra {
   transform: scale(1.04);
 }
 
+/* «Lee cómo fue» (Agenda) lleva a la noticia: que no quede bajo la cabecera fija */
+.noticia[id] {
+  scroll-margin-top: 7rem;
+}
+
+/* Fotos de una cita o noticia (subidas desde el editor): más pequeñas que
+   la galería, para que no tapen el texto */
+.fotos-cita {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.6rem;
+  margin: 0.8rem 0 0.4rem;
+  max-width: 40rem;
+}
+
 .galeria-pie {
   color: var(--color-texto-suave);
   font-size: 0.9rem;
@@ -3779,7 +3793,8 @@ a.via-contacto-dato:focus-visible {
 }
 
 /* --- «Añadir a mi calendario» (Agenda) --- */
-.cita-calendario {
+.cita-calendario,
+.cita-cronica {
   font-family: var(--fuente-titulos);
   font-size: 0.9rem;
   font-weight: 600;

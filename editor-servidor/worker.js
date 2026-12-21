@@ -18,6 +18,7 @@ const DIAS_SESION = 30;
 const ITERACIONES = 100000; // el máximo que permite Cloudflare para PBKDF2
 const MAX_FALLOS = 10;      // intentos fallidos antes de bloquear 15 minutos
 const MAX_BYTES = 300000;
+const MAX_FOTO_B64 = 4 * 1024 * 1024; // unos 3 MB de foto
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -104,6 +105,20 @@ function cual(tipo, o) {
   return f.length === 3 ? `${tipo} del ${f[2]}/${f[1]}/${f[0]}` : `Una ${tipo.toLowerCase()} nueva`;
 }
 
+const MAX_FOTOS = { agenda: 1, noticias: 8 };
+const ARCHIVO_FOTO = /^[a-z0-9][a-z0-9/_.-]*\.(jpe?g|png|webp)$/i;
+const SHA = /^[0-9a-f]{40}$/;
+
+function validarFotos(errores, tipo, o, max) {
+  const fotos = o.fotos || [];
+  if (!Array.isArray(fotos)) return;
+  if (fotos.length > max) errores.push(`${cual(tipo, o)}: como mucho ${max} ${max === 1 ? "foto" : "fotos"}.`);
+  for (const f of fotos) {
+    if (!texto(f.texto)) errores.push(`${cual(tipo, o)}: describe cada foto (qué se ve en ella).`);
+    if (!ARCHIVO_FOTO.test(texto(f.archivo)) && !SHA.test(texto(f.nueva))) errores.push(`${cual(tipo, o)}: una foto no se ha subido bien. Quítala y vuelve a añadirla.`);
+  }
+}
+
 function validar(nombre, datos) {
   const errores = [];
   if (!datos || typeof datos !== "object") return ["El contenido no es válido."];
@@ -111,6 +126,7 @@ function validar(nombre, datos) {
     for (const c of datos.citas || []) {
       if (!FECHA.test(texto(c.fecha))) errores.push(`${cual("Cita", c)}: falta la fecha.`);
       if (!texto(c.titulo)) errores.push(`${cual("Cita", c)}: falta el título.`);
+      validarFotos(errores, "Cita", c, MAX_FOTOS.agenda);
     }
     for (const c of datos.repetidas || []) {
       if (!texto(c.cuando)) errores.push(`${cual("Cita", c)}: falta cuándo se repite.`);
@@ -125,9 +141,37 @@ function validar(nombre, datos) {
           errores.push(`${cual("Noticia", n)}: la dirección de la fuente debe empezar por https://`);
         }
       }
+      validarFotos(errores, "Noticia", n, MAX_FOTOS.noticias);
     }
   }
   return errores;
+}
+
+function slug(t) {
+  return texto(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "");
+}
+
+// Da nombre a las fotos recién subidas (galeria/<carpeta>/<fecha>-<título>-<id>.jpg)
+// y devuelve las entradas que hay que añadir al commit
+function nombrarFotosNuevas(lista, carpeta) {
+  const nuevas = [];
+  for (const o of lista || []) {
+    for (const f of o.fotos || []) {
+      if (SHA.test(texto(f.nueva))) {
+        f.archivo = `${carpeta}/${texto(o.fecha)}-${slug(o.titulo) || "foto"}-${f.nueva.slice(0, 7)}.jpg`;
+        nuevas.push({ path: "galeria/" + f.archivo, sha: f.nueva });
+      }
+    }
+  }
+  return nuevas;
+}
+
+function archivosDeFotos(nombre, datos) {
+  const listas = nombre === "agenda" ? [datos.citas, datos.repetidas] : [datos.noticias];
+  const r = new Set();
+  for (const l of listas) for (const o of l || []) for (const f of o.fotos || []) if (texto(f.archivo)) r.add(texto(f.archivo));
+  return r;
 }
 
 // Deja solo los campos conocidos, sin espacios sobrantes ni campos vacíos
@@ -137,21 +181,54 @@ function limpiar(nombre, datos) {
     for (const c of campos) if (texto(o[c])) r[c] = texto(o[c]);
     return r;
   };
+  const conFotos = (r, o) => {
+    const fotos = (o.fotos || []).map((f) => solo(f, ["archivo", "texto"])).filter((f) => ARCHIVO_FOTO.test(f.archivo || ""));
+    if (fotos.length) r.fotos = fotos;
+    return r;
+  };
   if (nombre === "agenda") {
     return {
-      citas: (datos.citas || []).map((c) => solo(c, ["fecha", "titulo", "hora", "lugar", "enlace", "texto"]))
+      citas: (datos.citas || []).map((c) => conFotos(solo(c, ["fecha", "titulo", "hora", "lugar", "enlace", "texto"]), c))
         .sort((a, b) => a.fecha.localeCompare(b.fecha)),
       repetidas: (datos.repetidas || []).map((c) => solo(c, ["cuando", "titulo", "enlace", "texto"])),
     };
   }
-  return {
+  const r = {
     noticias: (datos.noticias || []).map((n) => {
-      const r = solo(n, ["fecha", "titulo", "enlace", "texto"]);
+      const r = solo(n, ["fecha", "titulo", "enlace", "cita", "texto"]);
       const fuentes = (n.fuentes || []).map((f) => solo(f, ["medio", "url"])).filter((f) => f.url);
       if (fuentes.length) r.fuentes = fuentes;
-      return r;
+      return conFotos(r, n);
     }).sort((a, b) => b.fecha.localeCompare(a.fecha)),
   };
+  // Citas pasadas para las que alguien ha dicho que no hace falta crónica
+  const descartadas = [...new Set((datos.descartadas || []).map(texto).filter(Boolean))].sort();
+  if (descartadas.length) r.descartadas = descartadas;
+  return r;
+}
+
+// Un solo commit con varios archivos (el JSON, las fotos nuevas y las
+// fotos quitadas). Falla con 409 si la rama ha cambiado entretanto.
+async function commitArchivos(env, mensaje, entradas) {
+  const ref = await github(env, "/git/ref/heads/" + env.RAMA);
+  if (!ref.ok) throw new Error("No se ha podido leer la rama (" + ref.status + ")");
+  const padre = ref.cuerpo.object.sha;
+  const commitPadre = await github(env, "/git/commits/" + padre);
+  const arbol = await github(env, "/git/trees", {
+    method: "POST",
+    body: JSON.stringify({ base_tree: commitPadre.cuerpo.tree.sha, tree: entradas }),
+  });
+  if (!arbol.ok) throw new Error("GitHub no ha aceptado los archivos (" + arbol.status + ")");
+  const commit = await github(env, "/git/commits", {
+    method: "POST",
+    body: JSON.stringify({ message: mensaje, tree: arbol.cuerpo.sha, parents: [padre] }),
+  });
+  if (!commit.ok) throw new Error("GitHub no ha aceptado el cambio (" + commit.status + ")");
+  const mover = await github(env, "/git/refs/heads/" + env.RAMA, {
+    method: "PATCH",
+    body: JSON.stringify({ sha: commit.cuerpo.sha, force: false }),
+  });
+  return mover.ok ? null : mover.status;
 }
 
 // ---------- GitHub ----------
@@ -262,22 +339,55 @@ export default {
           const d = await cuerpo();
           const errores = validar(nombre, d.contenido);
           if (errores.length) return responder({ error: "Revisa estos campos:", errores }, 422);
-          const contenido = JSON.stringify(limpiar(nombre, d.contenido), null, 2) + "\n";
-          const r = await github(env, "/contents/" + archivo, {
-            method: "PUT",
-            body: JSON.stringify({
-              message: `Editor (${sesion.usuario}): cambia ${archivo}`,
-              content: utf8aB64(contenido),
-              sha: d.sha,
-              branch: env.RAMA,
-            }),
-          });
-          if (r.status === 409 || r.status === 422) {
+          // Comprueba que nadie ha guardado este archivo desde que se abrió
+          const actual = await github(env, "/contents/" + archivo + "?ref=" + env.RAMA);
+          if (!actual.ok) return error("No se ha podido leer de GitHub (" + actual.status + ").", 502);
+          if (actual.cuerpo.sha !== d.sha) {
             return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
           }
-          if (!r.ok) return error("GitHub no ha aceptado el cambio (" + r.status + ").", 502);
-          return responder({ ok: true, sha: r.cuerpo.content.sha });
+          const carpeta = nombre === "agenda" ? "agenda" : "noticias";
+          const listas = nombre === "agenda" ? d.contenido.citas : d.contenido.noticias;
+          const nuevas = nombrarFotosNuevas(listas, carpeta);
+          const limpio = limpiar(nombre, d.contenido);
+          // Las fotos que se han quitado se borran (solo las que subió el editor)
+          const antes = archivosDeFotos(nombre, JSON.parse(b64aUtf8(actual.cuerpo.content)));
+          const ahora = archivosDeFotos(nombre, limpio);
+          const borrar = [...antes].filter((a) => !ahora.has(a) && a.startsWith(carpeta + "/"))
+            .map((a) => ({ path: "galeria/" + a, mode: "100644", type: "blob", sha: null }));
+          const entradas = [
+            { path: archivo, mode: "100644", type: "blob", content: JSON.stringify(limpio, null, 2) + "\n" },
+            ...nuevas.map((n) => ({ path: n.path, mode: "100644", type: "blob", sha: n.sha })),
+            ...borrar,
+          ];
+          const fallo = await commitArchivos(env, `Editor (${sesion.usuario}): cambia ${archivo}`, entradas);
+          if (fallo === 409 || fallo === 422) {
+            return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
+          }
+          if (fallo) return error("GitHub no ha aceptado el cambio (" + fallo + ").", 502);
+          return responder({ ok: true });
         }
+      }
+
+      // Subir una foto (JPEG, ya reducida en el navegador). Se guarda en
+      // GitHub como «blob» suelto; entra en la web al guardar la ficha.
+      if (ruta === "/fotos" && peticion.method === "POST") {
+        const b64 = (await peticion.text()).trim();
+        if (b64.length > MAX_FOTO_B64) return error("La foto es demasiado grande.", 413);
+        if (!b64.startsWith("/9j/") || !/^[A-Za-z0-9+/]+=*$/.test(b64)) return error("La foto debe ser JPEG.");
+        const r = await fetch("https://api.github.com/repos/" + env.REPO + "/git/blobs", {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + env.GITHUB_TOKEN,
+            Accept: "application/vnd.github+json",
+            "User-Agent": "editor-web-amacgema",
+            "Content-Type": "application/json",
+          },
+          // Se monta a mano para no tener que analizar la foto entera
+          body: '{"encoding":"base64","content":"' + b64 + '"}',
+        });
+        const blob = await r.json().catch(() => ({}));
+        if (!r.ok) return error("GitHub no ha aceptado la foto (" + r.status + ").", 502);
+        return responder({ nueva: blob.sha });
       }
 
       // Gestión de editoras: solo administradoras

@@ -29,7 +29,8 @@ arriba a la derecha. Hazlo siempre en un ordenador que no sea tuyo.
      (por ejemplo `proyecto-marcha-por-la-salud.html`), o una dirección
      completa (`https://...`). Si no hay, déjalo vacío.
    - **Descripción**: una o dos frases.
-3. Pulsa **«Guardar y publicar»** en la barra de abajo.
+3. **Cartel o foto** (opcional): «Añadir foto». Se verá junto a la cita.
+4. Pulsa **«Guardar y publicar»** en la barra de abajo.
 
 Para cambiar una cita, pulsa en ella para abrirla, cambia lo que haga falta
 y guarda. Para quitarla, ábrela y pulsa «Quitar esta cita».
@@ -52,7 +53,25 @@ actividad.
    hay.
 4. **Fuentes**: si ha salido en prensa, «Añadir fuente» con el medio y la
    dirección de la noticia. Da credibilidad y ayuda en Google.
-5. **«Guardar y publicar»**.
+5. **Fotos** (hasta 8): «Añadir fotos» y elige una o varias del móvil o del
+   ordenador. Debajo de cada una, escribe **qué se ve** (por ejemplo «Socias
+   en el stand de la Marcha, en el Parque Grande»): lo leen las personas que
+   no ven bien y Google. Sube solo fotos en las que todas las personas que
+   salen hayan dado permiso.
+6. **«Guardar y publicar»**.
+
+### Crónicas de lo que ya ha pasado
+
+Cuando una cita de la Agenda ya ha pasado y no tiene noticia, la pestaña
+Actualidad lo avisa con un número, por ejemplo «Actualidad (1)», y arriba
+aparece **«Citas que ya han pasado»**:
+
+- **«Escribir la crónica»** crea una noticia con la fecha, el título y el
+  enlace de la cita. Cuenta cómo fue y añade fotos. Al publicarla, la cita
+  de la Agenda enlaza con ella («Lee cómo fue»).
+- **«No hace falta»** la quita de la lista para siempre (al guardar).
+
+Se sugieren las citas de los últimos 6 meses.
 
 Las tres últimas noticias salen en la portada. Si en 12 meses no hay
 ninguna, Actualidad se oculta sola. Mejor seis noticias al año de verdad
@@ -66,6 +85,9 @@ que una al mes de relleno.
   página y vuelve a hacer tu cambio.
 - **No se ve el cambio en la web:** espera 2 o 3 minutos y recarga con
   Ctrl + F5.
+- **Una foto no se sube:** comprueba la conexión, quítala y vuelve a
+  añadirla. Las fotos se reducen solas antes de subirlas: no hace falta
+  prepararlas.
 - **Has olvidado la contraseña:** pide a quien lleva la web que te ponga
   una nueva.
 - Todo lo que se guarda queda registrado con tu usuario: se puede ver quién
@@ -99,7 +121,17 @@ Cómo funciona:
   GitHub que solo conoce él. Cada guardado es un commit en `main`
   («Editor (usuario): cambia ...»), que lanza la publicación.
 - El servidor valida lo que llega (fechas, títulos, direcciones de las
-  fuentes) y quita campos desconocidos antes de escribir.
+  fuentes, descripción de cada foto) y quita campos desconocidos antes de
+  escribir.
+- **Fotos:** el navegador las reduce a 2000 px (JPEG) y las sube al
+  servidor (`/fotos`), que las deja en GitHub como blob suelto. Al guardar,
+  entran en el mismo commit que el JSON, en `galeria/noticias/` o
+  `galeria/agenda/` (`<fecha>-<título>-<id>.jpg`). Las que se quitan en el
+  editor se borran en ese commit. `scripts/build.py` hace la miniatura y la
+  versión grande (WebP) como con las galerías, y se abren en el mismo visor.
+- **Crónicas:** la noticia creada desde una cita guarda `"cita":
+  "<fecha>|<título>"`. Con eso la Agenda enlaza la cita con su noticia. Las
+  citas descartadas se guardan en `descartadas` de `datos/actualidad.json`.
 - Tras 10 contraseñas erróneas seguidas, ese usuario queda bloqueado 15
   minutos.
 - `scripts/build.py` convierte los JSON en las páginas y en los bloques de

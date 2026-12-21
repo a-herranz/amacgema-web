@@ -72,6 +72,11 @@
         <h1>Actualidad</h1>
         <p class="ayuda">Las tres últimas noticias salen en la portada. Si ha salido en prensa, pon la fuente.</p>
         <div class="estado" id="estado-actualidad"></div>
+        <div class="sugerencias" id="sugerencias" hidden>
+          <h2>Citas que ya han pasado</h2>
+          <p class="ayuda">¿Contamos cómo fue? Una crónica breve con alguna foto ayuda a que la gente vea lo que hace la asociación.</p>
+          <ul id="lista-sugerencias"></ul>
+        </div>
         <div id="contenido-actualidad" hidden>
           <div class="grupo">
             <div class="grupo-cabecera">
@@ -138,6 +143,11 @@
         <label>Lugar <span class="nota">(sala, dirección y localidad)</span></label><input data-campo="lugar">
         <label>Enlace <span class="nota">(página de la web, por ejemplo proyecto-marcha-por-la-salud.html, o https://...)</span></label><input data-campo="enlace">
         <label>Descripción <span class="nota">(una o dos frases)</span></label><textarea data-campo="texto" rows="3"></textarea>
+        <fieldset class="fotos" data-max="1">
+          <legend>Cartel o foto <span class="nota">(opcional, una)</span></legend>
+          <div class="lista-fotos"></div>
+          <label class="boton-secundario boton-archivo">Añadir foto<input type="file" accept="image/*" class="elegir-fotos"></label>
+        </fieldset>
         <button type="button" class="boton-borrar">Quitar esta cita</button>
       </div>
     </details>
@@ -162,16 +172,33 @@
       <div class="ficha-campos">
         <label>Fecha</label><input type="date" data-campo="fecha" required>
         <label>Título</label><input data-campo="titulo" required>
-        <label>Texto <span class="nota">(dos o tres frases: qué pasó, cuándo y dónde)</span></label><textarea data-campo="texto" rows="4"></textarea>
+        <label>Texto <span class="nota">(dos o tres frases: qué pasó, cuándo y dónde)</span></label><textarea data-campo="texto" rows="4" placeholder="Cuenta cómo fue: qué se hizo, quién participó y qué salió de ahí."></textarea>
         <label>Página relacionada <span class="nota">(opcional, por ejemplo proyecto-marcha-por-la-salud.html)</span></label><input data-campo="enlace">
         <fieldset class="fuentes">
           <legend>Fuentes <span class="nota">(si ha salido en prensa)</span></legend>
           <div class="lista-fuentes"></div>
           <button type="button" class="boton-secundario nueva-fuente">Añadir fuente</button>
         </fieldset>
+        <fieldset class="fotos" data-max="8">
+          <legend>Fotos <span class="nota">(hasta 8; solo de personas que hayan dado permiso)</span></legend>
+          <div class="lista-fotos"></div>
+          <label class="boton-secundario boton-archivo">Añadir fotos<input type="file" accept="image/*" multiple class="elegir-fotos"></label>
+        </fieldset>
         <button type="button" class="boton-borrar">Quitar esta noticia</button>
       </div>
     </details>
+  </template>
+
+  <template id="plantilla-foto">
+    <div class="foto">
+      <img class="foto-vista" alt="" width="96" height="96">
+      <div class="foto-datos">
+        <label>Qué se ve en la foto <span class="nota">(para quien no puede verla)</span></label>
+        <input data-foto="texto" required>
+        <p class="foto-estado" aria-live="polite"></p>
+      </div>
+      <button type="button" class="boton-texto quitar-foto">Quitar</button>
+    </div>
   </template>
 
   <template id="plantilla-fuente">

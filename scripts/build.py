@@ -382,6 +382,29 @@ def leer_json(ruta):
         raise ValueError("%s, línea %d: el archivo está mal escrito (%s)" % (ruta, e.lineno, e.msg))
 
 
+def leer_fotos(lista, donde):
+    """Fotos de una cita o noticia: [{"archivo", "texto"}], con el archivo
+    relativo a galeria/ (el editor las sube a galeria/agenda/ y
+    galeria/noticias/). El texto describe la foto: es obligatorio."""
+    fotos = []
+    for f in lista or []:
+        archivo, texto = (f.get("archivo") or "").strip(), (f.get("texto") or "").strip()
+        if not archivo:
+            continue
+        if not os.path.isfile(os.path.join(GALERIA_ORIGENES, archivo)):
+            raise ValueError("%s: no existe la foto %s/%s" % (donde, GALERIA_ORIGENES, archivo))
+        if not texto:
+            raise ValueError("%s: la foto %s no tiene descripción" % (donde, archivo))
+        fotos.append({"archivo": archivo, "texto": texto})
+    return fotos
+
+
+def clave_cita(fecha, titulo):
+    """Identifica una cita de la agenda; la noticia que es su crónica la
+    guarda en su campo «cita» (lo pone el editor al escribir la crónica)."""
+    return "%s|%s" % (fecha, titulo.strip())
+
+
 def solo_si(texto, marca, mostrar):
     """Quita el bloque {{SI_MARCA}}...{{FIN_SI_MARCA}} si no hay que
     mostrarlo; si hay que mostrarlo, quita solo las marcas."""
@@ -404,6 +427,7 @@ def leer_agenda():
             for campo in ("hora", "lugar", "enlace"):
                 if (d.get(campo) or "").strip():
                     cita[campo] = d[campo].strip()
+            cita["fotos"] = leer_fotos(d.get("fotos"), "%s: «%s»" % (AGENDA_FUENTE, cita["titulo"]))
             if tipo == "fecha":
                 try:
                     cita["fecha"] = datetime.date.fromisoformat(cuando)
@@ -496,6 +520,22 @@ def fecha_larga(fecha):
                                   MESES[fecha.month - 1], fecha.year)
 
 
+def fotos_html(fotos, clase=""):
+    """Miniaturas que se abren en el visor de fotos (js/script.js)."""
+    if not fotos:
+        return ""
+    esc = html.escape
+    elementos = []
+    for foto in fotos:
+        (mini, (ancho, alto)), (grande, _) = foto["mini"], foto["grande"]
+        elementos.append(
+            '    <li><a class="galeria-foto" href="%s" data-pie="%s"><img src="%s" width="%d" '
+            'height="%d" alt="%s" loading="lazy" decoding="async"></a></li>'
+            % (grande, esc(foto["texto"]), mini, ancho, alto, esc(foto["texto"])))
+    return '  <ul class="galeria fotos-cita%s">\n%s\n  </ul>' % (" " + clase if clase else "",
+                                                               "\n".join(elementos))
+
+
 def cita_html(cita, nivel="h3"):
     esc = html.escape
     if cita["tipo"] == "fecha":
@@ -517,6 +557,11 @@ def cita_html(cita, nivel="h3"):
         partes.append('  <p class="cita-lugar">%s</p>' % esc(cita["lugar"]))
     if cita["texto"]:
         partes.append("  <p>%s</p>" % esc(" ".join(cita["texto"])))
+    if cita.get("fotos"):
+        partes.append(fotos_html(cita["fotos"]))
+    if cita.get("cronica"):
+        partes.append('  <p class="cita-cronica"><a href="actualidad.html#%s">Lee cómo fue</a></p>'
+                      % cita["cronica"])
     if cita.get("ics"):
         partes.append('  <p class="cita-calendario"><a href="%s" download>Añadir a mi calendario</a></p>'
                       % cita["ics"])
@@ -601,8 +646,11 @@ def leer_actualidad():
                              % (ACTUALIDAD_FUENTE, numero))
         noticia = {"fecha": fecha, "titulo": (d.get("titulo") or "").strip(),
                    "texto": [t for t in [(d.get("texto") or "").strip()] if t], "fuentes": []}
-        if (d.get("enlace") or "").strip():
-            noticia["enlace"] = d["enlace"].strip()
+        for campo in ("enlace", "cita"):
+            if (d.get(campo) or "").strip():
+                noticia[campo] = d[campo].strip()
+        noticia["fotos"] = leer_fotos(d.get("fotos"), "%s: «%s»" % (ACTUALIDAD_FUENTE, noticia["titulo"]))
+        noticia["id"] = "noticia-%s-%s" % (fecha.isoformat(), _slug(noticia["titulo"])[:50].strip("-"))
         for f in d.get("fuentes") or []:
             medio, url = (f.get("medio") or "").strip(), (f.get("url") or "").strip()
             if not url.startswith("http"):
@@ -622,12 +670,14 @@ def noticia_html(noticia, nivel="h3", breve=False):
     titulo = esc(noticia["titulo"])
     if noticia.get("enlace"):
         titulo = '<a href="%s">%s</a>' % (esc(noticia["enlace"]), titulo)
-    partes = ['<li class="cita noticia">',
+    partes = ['<li class="cita noticia"%s>' % ("" if breve else ' id="%s"' % noticia["id"]),
               '  <p class="cita-cuando"><time datetime="%s">%d de %s de %d</time></p>'
               % (fecha.isoformat(), fecha.day, MESES[fecha.month - 1], fecha.year),
               '  <%s>%s</%s>' % (nivel, titulo, nivel)]
     if noticia["texto"] and not breve:
         partes.append("  <p>%s</p>" % esc(" ".join(noticia["texto"])))
+    if noticia["fotos"] and not breve:
+        partes.append(fotos_html(noticia["fotos"]))
     if noticia["fuentes"] and not breve:
         enlaces = ", ".join('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>'
                             % (esc(url), esc(medio)) for medio, url in noticia["fuentes"])
@@ -1648,6 +1698,10 @@ def build():
     footer = solo_si(footer, "AGENDA", agenda_visible)
     sin_indexar = set(SIN_INDEXAR) | (set() if agenda_visible else {"agenda.html"})
     noticias = leer_actualidad()
+    # Cada cita pasada enlaza con su crónica, si la hay en Actualidad
+    cronicas = {n["cita"]: n["id"] for n in noticias if n.get("cita")}
+    for cita in citas_pasadas:
+        cita["cronica"] = cronicas.get(clave_cita(cita["fecha"].isoformat(), cita["titulo"]))
     actualidad_visible = any(n["fecha"] >= hace_meses(hoy, ACTUALIDAD_VISIBLE_MESES)
                              for n in noticias)
     footer = solo_si(footer, "ACTUALIDAD", actualidad_visible)
@@ -1691,6 +1745,9 @@ def build():
     for carpeta in ESTATICOS:
         shutil.copytree(carpeta, os.path.join(SALIDA, carpeta))
     preparar_calendarios(citas_futuras)
+    # Fotos subidas desde el editor: miniatura y versión grande, como las galerías
+    preparar_fotos([f for c in citas_con_fecha + citas_repetidas for f in c["fotos"]]
+                   + [f for n in noticias for f in n["fotos"]])
     galerias = {}
     for marcador, ajustes in GALERIAS.items():
         fotos = leer_galeria(ajustes["fuente"])

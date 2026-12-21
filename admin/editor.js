@@ -26,7 +26,7 @@
     var p = ["agenda", "actualidad", "regalos"];
     if (sesion.rol === "admin") p.push("preguntas", "paginas");
     p.push("contrasena");
-    if (sesion.rol === "admin") p.push("editoras");
+    if (sesion.rol === "admin") p.push("visitas", "editoras");
     return p;
   }
 
@@ -152,11 +152,12 @@
       if (b.dataset.pestana === nombre) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    ["agenda", "actualidad", "regalos", "preguntas", "paginas", "contrasena", "editoras"].forEach(function (p) {
+    ["agenda", "actualidad", "regalos", "preguntas", "paginas", "contrasena", "visitas", "editoras"].forEach(function (p) {
       $("panel-" + p).hidden = p !== nombre;
     });
     if (DATOS.indexOf(nombre) >= 0 && !archivos[nombre]) cargar(nombre);
     if (nombre === "editoras") cargarEditoras();
+    if (nombre === "visitas") cargarVisitas();
     if (nombre === "paginas" && !listaPaginas) cargarListaPaginas();
     actualizarBarra();
   }
@@ -1124,6 +1125,92 @@
       })
       .catch(function (e) { mensaje("mensaje-contrasena", e.message); });
   });
+
+  // ---------- visitas ----------
+
+  var diasVisitas = 30;
+  // Nombre de cada apartado de la web (el «nav» de sus páginas)
+  var APARTADOS = {
+    "index": "Portada", "quienes-somos": "Quiénes somos", "que-hacemos": "Qué hacemos",
+    "agenda": "Agenda", "hablando-de-cancer": "Hablando de cáncer", "como-ayudar": "Cómo ayudar",
+    "buscar": "Buscar", "contacto": "Contacto", "otras": "Otras páginas (legales, actualidad, prensa…)"
+  };
+
+  document.querySelectorAll("[data-dias]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      diasVisitas = parseInt(b.dataset.dias, 10);
+      cargarVisitas();
+    });
+  });
+
+  function numero(n) { return Number(n || 0).toLocaleString("es-ES"); }
+
+  function listaConBarras(ol, filas, total) {
+    ol.innerHTML = "";
+    if (!filas.length) { ol.innerHTML = '<li class="nota">Aún no hay visitas en este periodo.</li>'; return; }
+    var maximo = Math.max.apply(null, filas.map(function (f) { return f.vistas; })) || 1;
+    filas.forEach(function (f) {
+      var li = document.createElement("li");
+      var nombre = document.createElement("span");
+      nombre.className = "visitas-nombre";
+      if (f.enlace) {
+        var a = document.createElement("a");
+        a.href = f.enlace; a.target = "_blank"; a.rel = "noopener"; a.textContent = f.nombre;
+        nombre.appendChild(a);
+      } else nombre.textContent = f.nombre;
+      var barra = document.createElement("span");
+      barra.className = "visitas-barra"; barra.setAttribute("aria-hidden", "true");
+      var relleno = document.createElement("span");
+      relleno.style.width = Math.max(2, Math.round(f.vistas / maximo * 100)) + "%";
+      barra.appendChild(relleno);
+      var cifra = document.createElement("span");
+      cifra.className = "visitas-cifra";
+      cifra.textContent = numero(f.vistas) + (total ? " · " + Math.round(f.vistas / total * 100) + " %" : "");
+      li.appendChild(nombre); li.appendChild(barra); li.appendChild(cifra);
+      ol.appendChild(li);
+    });
+  }
+
+  function cargarVisitas() {
+    document.querySelectorAll("[data-dias]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(parseInt(b.dataset.dias, 10) === diasVisitas));
+    });
+    estado("visitas", '<p class="cargando">Cargando…</p>');
+    $("contenido-visitas").hidden = true;
+    pedir("GET", "/estadisticas?dias=" + diasVisitas).then(function (r) {
+      estado("visitas", "");
+      $("contenido-visitas").hidden = false;
+      $("cifra-visitas").textContent = numero(r.visitas);
+      $("cifra-vistas").textContent = numero(r.vistas);
+      $("cifra-media").textContent = (r.visitas / r.dias).toLocaleString("es-ES", { maximumFractionDigits: 1 });
+
+      var grafico = $("visitas-dias");
+      grafico.innerHTML = "";
+      var tope = Math.max.apply(null, r.serie.map(function (f) { return f.visitas; })) || 1;
+      r.serie.forEach(function (f) {
+        var col = document.createElement("span");
+        col.className = "visitas-col";
+        col.title = f.dia.split("-").reverse().join("/") + ": " + numero(f.visitas) + " visitas, " + numero(f.vistas) + " páginas vistas";
+        var alto = document.createElement("span");
+        alto.style.height = f.visitas ? Math.max(3, Math.round(f.visitas / tope * 100)) + "%" : "0";
+        col.appendChild(alto);
+        grafico.appendChild(col);
+      });
+      var primero = r.serie[0].dia.split("-").reverse().join("/");
+      var ultimo = r.serie[r.serie.length - 1].dia.split("-").reverse().join("/");
+      $("visitas-dias-pie").textContent = primero + " – " + ultimo + ". Día con más visitas: " + numero(tope) + ". Pasa el ratón o el dedo por una barra para ver el día.";
+
+      listaConBarras($("visitas-secciones"), r.secciones.map(function (s) {
+        return { nombre: APARTADOS[s.seccion] || s.seccion || "Otras páginas", vistas: s.vistas };
+      }), r.vistas);
+      listaConBarras($("visitas-paginas"), r.paginas.map(function (p) {
+        return { nombre: p.titulo || p.ruta, enlace: p.ruta, vistas: p.vistas };
+      }), r.vistas);
+    }).catch(function (e) {
+      estado("visitas", '<p class="aviso-error"></p>');
+      $("estado-visitas").querySelector("p").textContent = e.message;
+    });
+  }
 
   // ---------- editoras ----------
 

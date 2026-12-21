@@ -335,6 +335,28 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { border-color
 .revisar p { margin: .25rem 0 .75rem; }
 code { font-size: .92em; background: var(--rosa-claro); border-radius: 4px; padding: .05rem .3rem; }
 
+/* ---------- visitas ---------- */
+.visitas-periodo { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.visitas-periodo [aria-pressed="true"] { background: var(--verde-oscuro); color: #fff; }
+.visitas-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin: 1rem 0; }
+.visitas-cifras div { background: #fff; border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; box-shadow: var(--sombra-suave); }
+.visitas-cifras strong { display: block; font-family: var(--titulos); font-size: 2rem; line-height: 1.1; color: var(--rosa-texto); }
+.visitas-cifras span { color: var(--texto-suave); font-size: .95rem; }
+.visitas-barras { display: flex; align-items: flex-end; gap: 2px; height: 10rem; padding: .5rem; background: #fff; border: 1px solid var(--borde); border-radius: var(--radio-chico); }
+.visitas-col { flex: 1 1 0; min-width: 1px; height: 100%; display: flex; align-items: flex-end; }
+.visitas-col span { display: block; width: 100%; background: var(--rosa-oscuro); border-radius: 2px 2px 0 0; }
+.visitas-col:hover span { background: var(--rosa-hover); }
+.visitas-lista { list-style: none; margin: 0; padding: 0; }
+.visitas-lista li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 8rem; gap: .75rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--borde); }
+.visitas-nombre { overflow-wrap: anywhere; }
+.visitas-barra { height: .7rem; background: var(--rosa-claro); border-radius: 99px; overflow: hidden; }
+.visitas-barra span { display: block; height: 100%; background: var(--rosa-oscuro); }
+.visitas-cifra { text-align: right; font-variant-numeric: tabular-nums; color: var(--texto-suave); }
+@media (max-width: 600px) {
+  .visitas-lista li { grid-template-columns: 1fr auto; }
+  .visitas-barra { grid-column: 1 / -1; order: 3; }
+}
+
 /* Páginas médicas: un cuadro de texto por cada texto de la página */
 .bloque { margin: 0 0 .75rem; }
 .bloque label { display: block; font-family: var(--titulos); font-weight: 500; font-size: .8rem; color: var(--verde-oscuro); margin-bottom: .2rem; }

@@ -92,10 +92,13 @@ Para ver el resultado antes de subirlo:
 ```bash
 python scripts/build.py
 python scripts/comprobar.py
-python -m http.server -d publicar
+python scripts/servir.py
 ```
 
-y abre http://localhost:8000. `publicar/` se rehace entera en cada build,
+y abre http://localhost:8000. (No sirve `python -m http.server`: la web
+enlaza sus páginas sin «.html», como `contacto` en vez de `contacto.html`, y
+solo `servir.py` y GitHub Pages lo entienden. En `pages/` los enlaces se
+siguen escribiendo con `.html`; el build los acorta.) `publicar/` se rehace entera en cada build,
 así que una página borrada o renombrada en `pages/` desaparece sola.
 
 ## Para cambiar el contenido de una página

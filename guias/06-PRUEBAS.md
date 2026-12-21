@@ -77,10 +77,12 @@ funciona). No cambia nada.
 ```bash
 python scripts/build.py          # o con --sin-buscador si no tienes Node
 python scripts/comprobar.py      # debe decir "0 errores"
-python -m http.server -d publicar
+python scripts/servir.py         # no python -m http.server: ver abajo
 ```
 
-Y abre `http://localhost:8000`. Para comprobar cómo quedará en el dominio
+Y abre `http://localhost:8000`. Las páginas se enlazan sin «.html»
+(`/contacto`), igual que en GitHub Pages; `python -m http.server` no lo
+entiende y daría enlaces rotos. Para comprobar cómo quedará en el dominio
 propio sin publicar nada:
 
 ```bash

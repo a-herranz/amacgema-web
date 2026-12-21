@@ -35,6 +35,39 @@ DOMINIO_PROPIO = "https://mujerycancer.org/"
 # (Dirección provisional anterior: https://a-herranz.github.io/amacgema-web/)
 SITE_URL = os.environ.get("AMACGEMA_SITE_URL", DOMINIO_PROPIO)
 
+
+# Direcciones sin «.html»: GitHub Pages sirve contacto.html cuando se pide
+# /contacto, así que en enlaces, canonical, sitemap y datos para Google se
+# publica la forma corta (mujerycancer.org/contacto). Las páginas se siguen
+# escribiendo con .html en pages/ y templates/: el build las acorta al final
+# (acortar_enlaces). Las direcciones con .html siguen funcionando, y su
+# canonical dice a Google cuál es la buena. Para verlas en local hace falta
+# python scripts/servir.py (python -m http.server no las entiende).
+def ruta_publica(enlace):
+    """«contacto.html#mapa» → «contacto#mapa»; «index.html» → «». Lo que no
+    es una página de la web (http..., img/..., #ancla) no cambia."""
+    m = re.fullmatch(r"([a-z0-9-]+)\.html([#?].*)?", enlace)
+    if not m:
+        return enlace
+    nombre, resto = m.group(1), m.group(2) or ""
+    return ("" if nombre == "index" else nombre) + resto
+
+
+def url_publica(enlace):
+    """Dirección completa de una página de la web, sin «.html»."""
+    return enlace if enlace.startswith("http") else SITE_URL + ruta_publica(enlace)
+
+
+def acortar_enlaces(texto, paginas):
+    """Quita «.html» de los href y action que llevan a páginas de la web
+    (paginas: nombres de archivo que existen, incluidas las redirecciones).
+    La portada queda como «./»."""
+    def cambiar(m):
+        if m.group(2) + ".html" not in paginas:
+            return m.group(0)
+        return '%s="%s"' % (m.group(1), ruta_publica(m.group(2) + ".html" + (m.group(3) or "")) or "./")
+    return re.sub(r'\b(href|action)="([a-z0-9-]+)\.html([#?][^"]*)?"', cambiar, texto)
+
 # Estadísticas de visitas con GoatCounter (gratuito para asociaciones, sin
 # cookies ni datos personales). Vacío = desactivadas. Para activarlas, crea
 # la cuenta en https://www.goatcounter.com y pon aquí su código: si el panel
@@ -137,7 +170,7 @@ def pagina_medica(meta, fname, titulos, page_path):
             else "Cáncer ginecológico" if "cancer-ginecologico" in carpeta
             else "Cáncer")
     datos = {"@context": "https://schema.org", "@type": "MedicalWebPage",
-             "name": titulos.get(fname, ""), "url": SITE_URL + fname,
+             "name": titulos.get(fname, ""), "url": url_publica(fname),
              "inLanguage": "es",
              "about": {"@type": "MedicalCondition", "name": tema},
              "medicalAudience": {"@type": "MedicalAudience", "audienceType": "Patient"},
@@ -383,7 +416,9 @@ def leer_agenda():
 # móvil o el ordenador abren con su calendario. La hora se toma de «hora:»
 # (la primera, y la segunda si hay un «de 10:00 a 12:00»); sin hora, la cita
 # ocupa el día entero, y sin hora de fin, dura dos horas.
-CALENDARIO_SALIDA = "agenda"
+# (No «agenda»: una carpeta con el nombre de una página, en /agenda sin
+# «.html», podría tapar la página.)
+CALENDARIO_SALIDA = "calendario"
 CALENDARIO_ZONA = """BEGIN:VTIMEZONE
 TZID:Europe/Madrid
 BEGIN:STANDARD
@@ -427,7 +462,7 @@ def preparar_calendarios(citas):
         descripcion = " ".join(cita["texto"])
         enlace = cita.get("enlace", "")
         if enlace:
-            url = enlace if enlace.startswith("http") else SITE_URL + enlace
+            url = url_publica(enlace)
             descripcion = (descripcion + "\n\n" if descripcion else "") + url
         lineas = (["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AMAC-GEMA//Agenda//ES",
                    "CALSCALE:GREGORIAN"] + CALENDARIO_ZONA.split("\n") + ["BEGIN:VEVENT",
@@ -1109,7 +1144,7 @@ def migas(fname, meta, subnav_tpl, titulos):
     for i, p in enumerate(ruta, 1):
         nombre = "Inicio" if p == "index.html" else titulos.get(p, p)
         elementos.append({"@type": "ListItem", "position": i, "name": nombre,
-                          "item": SITE_URL + ("" if p == "index.html" else p)})
+                          "item": url_publica(p)})
     return json_ld({"@context": "https://schema.org", "@type": "BreadcrumbList",
                     "itemListElement": elementos})
 
@@ -1152,7 +1187,7 @@ def eventos_estructurados(citas):
             evento["description"] = " ".join(cita["texto"])
         enlace = cita.get("enlace", "")
         if enlace:
-            evento["url"] = enlace if enlace.startswith("http") else SITE_URL + enlace
+            evento["url"] = url_publica(enlace)
         eventos.append(json_ld(evento))
     return "".join(eventos)
 
@@ -1176,7 +1211,7 @@ def escribir_sitemap(paginas, sin_indexar, fuentes=None):
     fuentes = fuentes or {}
     urls = "\n".join(
         "  <url><loc>%s</loc>%s</url>" % (
-            SITE_URL + ("" if p == "index.html" else p),
+            url_publica(p),
             "<lastmod>%s</lastmod>" % fecha_modificacion(fuentes[p]) if p in fuentes else "")
         for p in sorted(paginas) if p not in sin_indexar)
     with open(os.path.join(SALIDA, "sitemap.xml"), "w", encoding="utf-8") as fh:
@@ -1222,7 +1257,8 @@ def escribir_redirecciones(paginas):
         if antigua in paginas:
             raise ValueError("%s es a la vez una página y una redirección" % antigua)
         with open(os.path.join(SALIDA, antigua), "w", encoding="utf-8") as fh:
-            fh.write(pagina_traslado(SITE_URL + destino, destino, por_ancla))
+            fh.write(pagina_traslado(url_publica(destino), ruta_publica(destino) or "./",
+                                     {a: ruta_publica(d) for a, d in por_ancla.items()}))
 
 
 # ---------- Direcciones de la web antigua (mujerycancer.org) ----------
@@ -1366,9 +1402,10 @@ def script_web_antigua():
     """Para la página 404: si la dirección pedida es de la web antigua (por
     ejemplo noticia.php?ID=120), lleva a su equivalente con WEB_ANTIGUA."""
     base = urlparse(SITE_URL).path
-    reglas = json.dumps([list(r) for r in WEB_ANTIGUA if r[0]], ensure_ascii=False)
-    por_id = json.dumps({k: [v[0], v[1]] for k, v in WEB_ANTIGUA_ID.items()},
+    reglas = json.dumps([[r[0], ruta_publica(r[1])] for r in WEB_ANTIGUA if r[0]],
                         ensure_ascii=False)
+    por_id = json.dumps({k: [v[0], {i: ruta_publica(d) for i, d in v[1].items()}]
+                         for k, v in WEB_ANTIGUA_ID.items()}, ensure_ascii=False)
     return "\n".join([
         "<script>",
         "  (function () {",
@@ -1429,7 +1466,7 @@ def escribir_web_antigua(paginas):
         archivo = os.path.join(SALIDA, *ruta.split("/"))
         os.makedirs(os.path.dirname(archivo), exist_ok=True)
         with open(archivo, "w", encoding="utf-8") as fh:
-            fh.write(pagina_traslado(SITE_URL + destino, SITE_URL + destino, {}))
+            fh.write(pagina_traslado(url_publica(destino), url_publica(destino), {}))
 
 
 def pagina_traslado(canonica, destino, por_ancla):
@@ -1496,7 +1533,7 @@ def generar_qr():
     SITE_URL (dominio propio), el QR cambia solo en la siguiente publicación."""
     ejecutar_npx([QRCODE, "-t", "svg", "-e", "M",
                   "-o", os.path.join(SALIDA, "img", "qr-primeros-pasos.svg"),
-                  SITE_URL + "me-acaban-de-diagnosticar.html"],
+                  url_publica("me-acaban-de-diagnosticar.html")],
                  "el código QR del folleto")
 
 
@@ -1651,6 +1688,8 @@ def build():
         galerias[marcador] = galeria_html(fotos, ajustes)
 
     built = []
+    # Páginas a las que se puede enlazar sin «.html» (ver acortar_enlaces)
+    paginas_publicadas = set(seen) | set(REDIRECCIONES)
     sin_revisar = []
     sin_revision_medica = []
 
@@ -1673,7 +1712,7 @@ def build():
                    .replace("{{ULTIMAS_NOTICIAS}}", ultimas_noticias_html(noticias, actualidad_visible))
                    .replace("{{ANIOS_ACOMPANANDO}}", str(anios_acompanando(hoy)))
                    .replace("{{URL_PRIMEROS_PASOS}}",
-                            (SITE_URL + "me-acaban-de-diagnosticar.html").split("://", 1)[1]))
+                            url_publica("me-acaban-de-diagnosticar.html").split("://", 1)[1]))
         for marcador, pintada in galerias.items():
             content = content.replace("{{%s}}" % marcador, pintada)
         content = generar_indice(content)
@@ -1714,7 +1753,7 @@ def build():
 
         page_html = (
             layout
-            .replace("{{URL}}", SITE_URL + ("" if fname == "index.html" else fname))
+            .replace("{{URL}}", url_publica(fname))
             .replace("{{IMAGEN_COMPARTIR}}",
                      SITE_URL + imagen_compartir(fname, meta.get("title", ""), content,
                                                  tema_de(page_path)))
@@ -1731,7 +1770,7 @@ def build():
                      '<meta name="robots" content="noindex">'
                      if fname in sin_indexar or fname == "404.html"
                      else '<link rel="canonical" href="%s">'
-                     % (SITE_URL + ("" if fname == "index.html" else fname)))
+                     % url_publica(fname))
             .replace("{{DATOS_ESTRUCTURADOS}}",
                      (datos_estructurados() if fname == "index.html" else "")
                      + ("" if fname in sin_indexar or fname == "404.html"
@@ -1753,6 +1792,8 @@ def build():
         page_html = avisar_pestana_nueva(page_html)
         page_html = poner_correos(page_html, correos, fname)
         page_html = marcar_clics(page_html)
+
+        page_html = acortar_enlaces(page_html, paginas_publicadas)
 
         # GitHub Pages sirve 404.html para cualquier ruta inexistente, incluso
         # a varias carpetas de profundidad: sin <base>, sus rutas relativas

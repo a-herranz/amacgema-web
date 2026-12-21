@@ -93,7 +93,12 @@ def main():
             ruta = os.path.join(SALIDA, *destino.split("/"))
             if destino.endswith("/"):
                 ruta = os.path.join(ruta, "index.html")
-            if not os.path.exists(ruta):
+                destino += "index.html"
+            # Las páginas se enlazan sin «.html» (como las sirve GitHub Pages)
+            if not os.path.isfile(ruta) and os.path.isfile(ruta + ".html"):
+                ruta += ".html"
+                destino += ".html"
+            if not os.path.isfile(ruta):
                 errores.append((fname, "enlace roto: %s" % url))
                 continue
             if partes.fragment and destino.endswith(".html"):

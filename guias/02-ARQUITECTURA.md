@@ -119,7 +119,7 @@ No lo repitas a mano en las páginas:
 | Crear una página | Archivo nuevo en la subcarpeta de `pages/` que toque, con su bloque de metadatos; enlazarla desde donde corresponda y, si es de un grupo, añadirla a su `templates/subnav/` |
 | Mover o renombrar una página | Añadir el nombre antiguo a `REDIRECCIONES` en `build.py` |
 | Cambiar de dominio | Cambiar `SITE_URL` (ver PUBLICAR-EN-DOMINIO.md) |
-| Ver la web en local | `python scripts/build.py`, luego `python -m http.server -d publicar` y abrir `http://localhost:8000` |
+| Ver la web en local | `python scripts/build.py`, luego `python scripts/servir.py` y abrir `http://localhost:8000` |
 | Generar sin Node | `python scripts/build.py --sin-buscador` |
 
 ## Qué no hacer

@@ -1,5 +1,19 @@
 // Actualiza automáticamente el año del pie de página en todas las páginas
 document.addEventListener('DOMContentLoaded', function () {
+  // Las páginas se publican sin «.html» (mujerycancer.org/contacto; ver
+  // ruta_publica en scripts/build.py). Este script trabaja con el nombre de
+  // archivo: paginaActual() lo da siempre con .html, y hrefDe() convierte un
+  // nombre de archivo en el href que llevan los enlaces publicados.
+  var paginaActual = function () {
+    var nombre = window.location.pathname.split('/').pop() || 'index.html';
+    return /\.html$/.test(nombre) ? nombre : nombre + '.html';
+  };
+  var hrefDe = function (archivo) {
+    var partes = archivo.split('#');
+    var ruta = partes[0] === 'index.html' ? './' : partes[0].replace(/\.html$/, '');
+    return ruta + (partes.length > 1 ? '#' + partes[1] : '');
+  };
+
   var anioSpan = document.getElementById('anio');
   if (anioSpan) {
     anioSpan.textContent = new Date().getFullYear();
@@ -152,7 +166,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Añade el submenú de "Quiénes somos" de forma coherente en todas las páginas.
-  var enlaceQuienes = document.querySelector('.nav-principal a[href="quienes-somos.html"]');
+  var enlaceQuienes = document.querySelector('.nav-principal a[href="' + hrefDe('quienes-somos.html') + '"]');
   if (enlaceQuienes) {
     var elementoMenu = enlaceQuienes.closest('li');
     var idSubmenu = 'submenu-quienes-somos';
@@ -161,12 +175,12 @@ document.addEventListener('DOMContentLoaded', function () {
       '<button class="boton-submenu" type="button" aria-expanded="false" aria-controls="' + idSubmenu + '">' +
       '<span class="sr-only">Abrir submenú de Quiénes somos</span><span aria-hidden="true">⌄</span></button>' +
       '<ul class="submenu" id="' + idSubmenu + '">' +
-      '<li><a href="quienes-somos.html">Quiénes somos</a></li>' +
-      '<li><a href="historia.html">Historia</a></li>' +
-      '<li><a href="estructura.html">Equipo y organización</a></li></ul>'
+      '<li><a href="' + hrefDe('quienes-somos.html') + '">Quiénes somos</a></li>' +
+      '<li><a href="' + hrefDe('historia.html') + '">Historia</a></li>' +
+      '<li><a href="' + hrefDe('estructura.html') + '">Equipo y organización</a></li></ul>'
     );
-    var paginaActualQuienes = window.location.pathname.split('/').pop() || 'index.html';
-    var enlaceSubmenuActual = elementoMenu.querySelector('.submenu a[href="' + paginaActualQuienes + '"]');
+    var paginaActualQuienes = paginaActual();
+    var enlaceSubmenuActual = elementoMenu.querySelector('.submenu a[href="' + hrefDe(paginaActualQuienes) + '"]');
     if (enlaceSubmenuActual) {
       enlaceSubmenuActual.setAttribute('aria-current', 'page');
     }
@@ -178,7 +192,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Añade el desplegable de "Hablando de cáncer" con sus categorías.
-  var enlaceHablando = document.querySelector('.nav-principal a[href="hablando-de-cancer.html"]');
+  var enlaceHablando = document.querySelector('.nav-principal a[href="' + hrefDe('hablando-de-cancer.html') + '"]');
   if (enlaceHablando) {
     var elementoHablando = enlaceHablando.closest('li');
     var idSubmenuHablando = 'submenu-hablando-de-cancer';
@@ -187,12 +201,12 @@ document.addEventListener('DOMContentLoaded', function () {
       '<button class="boton-submenu" type="button" aria-expanded="false" aria-controls="' + idSubmenuHablando + '">' +
       '<span class="sr-only">Abrir submenú de Hablando de cáncer</span><span aria-hidden="true">⌄</span></button>' +
       '<ul class="submenu" id="' + idSubmenuHablando + '">' +
-      '<li><a href="hablando-de-cancer.html">¿En qué momento estás?</a></li>' +
-      '<li><a href="me-acaban-de-diagnosticar.html">Primeros pasos</a></li>' +
-      '<li><a href="cancer-de-mama.html">Cáncer de mama</a></li>' +
-      '<li><a href="cancer-ginecologico.html">Cáncer ginecológico</a></li>' +
-      '<li><a href="hablando-de-cancer.html#titulo-vivir">Vivir con la enfermedad</a></li>' +
-      '<li><a href="glosario.html">Glosario</a></li></ul>'
+      '<li><a href="' + hrefDe('hablando-de-cancer.html') + '">¿En qué momento estás?</a></li>' +
+      '<li><a href="' + hrefDe('me-acaban-de-diagnosticar.html') + '">Primeros pasos</a></li>' +
+      '<li><a href="' + hrefDe('cancer-de-mama.html') + '">Cáncer de mama</a></li>' +
+      '<li><a href="' + hrefDe('cancer-ginecologico.html') + '">Cáncer ginecológico</a></li>' +
+      '<li><a href="' + hrefDe('hablando-de-cancer.html#titulo-vivir') + '">Vivir con la enfermedad</a></li>' +
+      '<li><a href="' + hrefDe('glosario.html') + '">Glosario</a></li></ul>'
     );
 
     // Marca como activa la categoría a la que pertenece la página actual,
@@ -210,7 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
       'hablando-de-cancer.html#titulo-vivir': ['linfedema.html', 'aspectos-sociales.html', 'aspectos-psicologicos.html', 'despues-del-tratamiento.html', 'mujeres-jovenes.html', 'sexualidad.html', 'alimentacion-y-ejercicio.html', 'familiares.html'],
       'glosario.html': ['glosario.html']
     };
-    var paginaActualHablando = window.location.pathname.split('/').pop() || 'index.html';
+    var paginaActualHablando = paginaActual();
     var hrefCategoriaActual = null;
     Object.keys(categoriasHablando).forEach(function (href) {
       if (categoriasHablando[href].indexOf(paginaActualHablando) !== -1) {
@@ -218,7 +232,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
     if (hrefCategoriaActual) {
-      var enlaceCategoriaActual = elementoHablando.querySelector('.submenu a[href="' + hrefCategoriaActual + '"]');
+      var enlaceCategoriaActual = elementoHablando.querySelector('.submenu a[href="' + hrefDe(hrefCategoriaActual) + '"]');
       if (enlaceCategoriaActual) {
         enlaceCategoriaActual.setAttribute('aria-current', 'page');
       }
@@ -232,7 +246,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Ofrece acceso directo a cada vía de ayuda desde "Qué hacemos".
-  var enlaceQueHacemos = document.querySelector('.nav-principal a[href="que-hacemos.html"]');
+  var enlaceQueHacemos = document.querySelector('.nav-principal a[href="' + hrefDe('que-hacemos.html') + '"]');
   if (enlaceQueHacemos) {
     var elementoAyudas = enlaceQueHacemos.closest('li');
     var idSubmenuAyudas = 'submenu-que-hacemos';
@@ -242,16 +256,16 @@ document.addEventListener('DOMContentLoaded', function () {
       '<span class="sr-only">Abrir submenú de Qué hacemos</span><span aria-hidden="true">⌄</span></button>' +
       '<ul class="submenu" id="' + idSubmenuAyudas + '">' +
       '<li class="submenu-frente">Atención a las mujeres y sus familias</li>' +
-      '<li><a href="ayuda-profesional.html">Ayuda profesional</a></li>' +
-      '<li><a href="ayuda-testimonial.html">Ayuda testimonial</a></li>' +
-      '<li><a href="actividades-guiadas.html">Actividades guiadas</a></li>' +
+      '<li><a href="' + hrefDe('ayuda-profesional.html') + '">Ayuda profesional</a></li>' +
+      '<li><a href="' + hrefDe('ayuda-testimonial.html') + '">Ayuda testimonial</a></li>' +
+      '<li><a href="' + hrefDe('actividades-guiadas.html') + '">Actividades guiadas</a></li>' +
       '<li class="submenu-frente">Sensibilización</li>' +
-      '<li><a href="sensibilizacion.html">Charlas, jornadas y campañas</a></li>' +
-      '<li><a href="investigacion.html">Solidaridad e investigación</a></li></ul>'
+      '<li><a href="' + hrefDe('sensibilizacion.html') + '">Charlas, jornadas y campañas</a></li>' +
+      '<li><a href="' + hrefDe('investigacion.html') + '">Solidaridad e investigación</a></li></ul>'
     );
     // Marca la parte de Qué hacemos en la que estás, también desde sus
     // páginas interiores (un servicio, un proyecto)
-    var paginaActualAyudas = window.location.pathname.split('/').pop() || 'index.html';
+    var paginaActualAyudas = paginaActual();
     var categoriasAyudas = {
       'ayuda-profesional.html': /^ayuda-profesional/,
       'ayuda-testimonial.html': /^ayuda-testimonial/,
@@ -261,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
     Object.keys(categoriasAyudas).forEach(function (href) {
       if (categoriasAyudas[href].test(paginaActualAyudas)) {
-        elementoAyudas.querySelector('.submenu a[href="' + href + '"]').setAttribute('aria-current', 'page');
+        elementoAyudas.querySelector('.submenu a[href="' + hrefDe(href) + '"]').setAttribute('aria-current', 'page');
       }
     });
     var botonSubmenuAyudas = elementoAyudas.querySelector('.boton-submenu');
@@ -755,7 +769,7 @@ document.addEventListener('DOMContentLoaded', function () {
     recuadro.hidden = true;
     recuadro.innerHTML = '<button class="definicion-cerrar" type="button" aria-label="Cerrar">×</button>'
       + '<p class="definicion-termino" tabindex="-1"></p><p class="definicion-texto"></p>'
-      + '<p class="definicion-mas"><a href="glosario.html">Ver en el glosario</a></p>';
+      + '<p class="definicion-mas"><a href="' + hrefDe('glosario.html') + '">Ver en el glosario</a></p>';
     document.body.appendChild(recuadro);
     var enlaceActual = null;
     var cerrarDefinicion = function (devolverFoco) {
@@ -794,7 +808,7 @@ document.addEventListener('DOMContentLoaded', function () {
         enlaceActual = enlace;
         recuadro.querySelector('.definicion-termino').textContent = definiciones[id].termino;
         recuadro.querySelector('.definicion-texto').textContent = definiciones[id].definicion;
-        recuadro.querySelector('.definicion-mas a').href = 'glosario.html#' + id;
+        recuadro.querySelector('.definicion-mas a').href = hrefDe('glosario.html#' + id);
         recuadro.setAttribute('aria-label', 'Qué significa ' + definiciones[id].termino);
         recuadro.hidden = false;
         colocarDefinicion(enlace);
@@ -1047,7 +1061,15 @@ document.addEventListener('DOMContentLoaded', function () {
       element: '#buscador',
       showImages: false,
       showSubResults: true,
-      autofocus: true
+      autofocus: true,
+      // El índice guarda las direcciones con .html; se enseñan sin él, como
+      // en el resto de la web
+      processResult: function (resultado) {
+        var acortar = function (url) { return url.replace(/\.html(?=#|$)/, '').replace(/\/index$/, '/'); };
+        resultado.url = acortar(resultado.url);
+        (resultado.sub_results || []).forEach(function (sub) { sub.url = acortar(sub.url); });
+        return resultado;
+      }
     });
     var consulta = new URLSearchParams(window.location.search).get('q');
     if (consulta) {

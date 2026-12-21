@@ -23,6 +23,16 @@ Al quitar un rodeo, borrarlo también de esta lista.
 - La página 404 sigue necesitando su `<base href>` (`build.py`, junto a
   «GitHub Pages sirve 404.html…») mientras se esté en GitHub Pages.
 
+## Direcciones sin «.html»
+
+GitHub Pages sirve `contacto.html` cuando se pide `/contacto`, así que la web
+se enlaza y se anuncia a Google sin «.html» (`ruta_publica` y
+`acortar_enlaces` en `build.py`, `hrefDe` en `js/script.js`). Pero
+`/contacto.html` también responde, con la misma página (su canonical dice
+cuál es la buena), y para verla en local hace falta `scripts/servir.py`.
+Con un alojamiento que lo permita: redirigir con 301 cada `.html` a su
+forma corta.
+
 ## Solo se arreglan cambiando de alojamiento
 
 | Límite | Qué se hace hoy | Con un alojamiento que lo permita |

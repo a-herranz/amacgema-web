@@ -196,6 +196,27 @@ Las administradoras ven además la pestaña **«Editoras»**:
 - **Quitar el acceso:** «Borrar» junto a su nombre. Deja de poder entrar al
   momento.
 
+## Visitas: cuánta gente entra y qué miran más
+
+Las administradoras ven la pestaña **«Visitas»**. Muestra, para los últimos
+7 días, 30 días, 3 meses o 1 año:
+
+- **Visitas**: personas que entran en la web (aunque abran varias páginas).
+- **Páginas vistas**: cada página que se abre.
+- **Visitas por día**: un gráfico de barras; pasa el ratón o el dedo por una
+  barra para ver el día.
+- **Apartados más vistos**: Portada, Quiénes somos, Qué hacemos, Hablando de
+  cáncer, Cómo ayudar, etc.
+- **Páginas más vistas**: las 25 primeras, con su enlace.
+
+Es un contador anónimo hecho para la asociación: solo guarda «esta página se
+ha visto N veces este día». No usa cookies, no guarda la dirección IP ni
+nada que identifique a nadie, no cuenta robots ni a quien tiene activado «No
+rastrear» en el navegador, y no cuenta las visitas desde el editor. Como no
+identifica a las personas, una misma persona que entre desde otro
+dispositivo, o después de cerrar el navegador, cuenta como otra visita.
+Las cifras cuentan desde que se activó; no hay datos de antes.
+
 ## Para quien lleva la web (parte técnica)
 
 Cómo funciona:
@@ -295,3 +316,20 @@ Probar en local:
 3. Generar la web, cambiar en `publicar/admin/index.html` la dirección del
    servidor por `http://localhost:8799` y servir con
    `python scripts/servir.py`.
+
+### Activar el contador de visitas
+
+Una sola vez (necesita la cuenta de Cloudflare del editor):
+
+1. `cd editor-servidor && npx wrangler d1 create amacgema-estadisticas`.
+   Muestra un `database_id`.
+2. En `wrangler.toml`, quita los `#` del bloque `[[d1_databases]]` del final
+   y pega ese `database_id`.
+3. `npx wrangler deploy`. La tabla se crea sola con la primera visita.
+
+Mientras no se haga, la web funciona igual y la pestaña «Visitas» avisa de
+que falta activarlas. El aviso de la web (`ESTADISTICAS_URL` en
+`scripts/build.py`) ya está puesto; con `ESTADISTICAS_URL = ""` se desactiva
+el contador y las políticas de privacidad y cookies dejan de mencionarlo.
+Se conservan 400 días de datos. En el plan gratuito de Cloudflare caben
+100.000 visitas al día.

@@ -28,6 +28,7 @@
         <li><button type="button" data-pestana="regalos">Manualidades</button></li>
         <li><button type="button" data-pestana="preguntas">Textos médicos</button></li>
         <li><button type="button" data-pestana="contrasena">Mi contraseña</button></li>
+        <li><button type="button" data-pestana="visitas">Visitas</button></li>
         <li><button type="button" data-pestana="editoras" id="pestana-editoras">Editoras</button></li>
         <li class="nav-sesion"><span id="quien"></span><button type="button" id="salir">Salir</button></li>
       </ul>
@@ -167,6 +168,39 @@
           <p class="mensaje" id="mensaje-contrasena" role="alert"></p>
           <button type="submit" class="boton">Cambiar la contraseña</button>
         </form>
+      </section>
+
+      <section class="panel" id="panel-visitas" hidden>
+        <h1>Visitas</h1>
+        <p class="ayuda">Cuántas personas visitan la web y qué apartados miran más. Es un contador anónimo: no guarda quién eres, ni tu dirección IP, ni usa cookies. No cuenta robots, ni a quien tiene activado «No rastrear», ni las visitas desde el propio editor.</p>
+        <div class="visitas-periodo" role="group" aria-label="Periodo">
+          <button type="button" class="boton-secundario" data-dias="7">7 días</button>
+          <button type="button" class="boton-secundario" data-dias="30" aria-pressed="true">30 días</button>
+          <button type="button" class="boton-secundario" data-dias="90">3 meses</button>
+          <button type="button" class="boton-secundario" data-dias="365">1 año</button>
+        </div>
+        <div class="estado" id="estado-visitas"></div>
+        <div id="contenido-visitas" hidden>
+          <div class="visitas-cifras">
+            <div><strong id="cifra-visitas">0</strong><span>visitas</span></div>
+            <div><strong id="cifra-vistas">0</strong><span>páginas vistas</span></div>
+            <div><strong id="cifra-media">0</strong><span>visitas al día, de media</span></div>
+          </div>
+          <p class="ayuda">Una <strong>visita</strong> es una persona que entra en la web (aunque mire varias páginas). Una <strong>página vista</strong> es cada página que abre.</p>
+          <div class="grupo">
+            <h2>Visitas por día</h2>
+            <div class="visitas-barras" id="visitas-dias" role="img" aria-label="Gráfico de visitas por día"></div>
+            <p class="ayuda" id="visitas-dias-pie"></p>
+          </div>
+          <div class="grupo">
+            <h2>Apartados más vistos</h2>
+            <ol class="visitas-lista" id="visitas-secciones"></ol>
+          </div>
+          <div class="grupo">
+            <h2>Páginas más vistas</h2>
+            <ol class="visitas-lista" id="visitas-paginas"></ol>
+          </div>
+        </div>
       </section>
 
       <section class="panel" id="panel-editoras" hidden>

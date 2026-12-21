@@ -9,6 +9,8 @@
 //   - Usuarios en KV (USUARIOS): usuario -> {sal, hash, rol}. Contraseñas
 //     con PBKDF2-SHA256; nunca en claro.
 //   - Sesiones: firmadas con FIRMA (HMAC), duran 30 días. No se guardan.
+//   - Estadísticas de visitas en D1 (ESTADISTICAS): contadores por día y
+//     página, sin datos personales.
 //
 // Secretos (npx wrangler secret put ...): GITHUB_TOKEN, FIRMA, CLAVE_ADMIN.
 // Configuración: wrangler.toml. Guía: EDITOR.md.
@@ -456,6 +458,89 @@ async function publicacionesRedes(env, forzar) {
   return resultado;
 }
 
+// ---------- estadísticas de visitas ----------
+//
+// Contador propio, sin cookies ni datos personales: cada visita suma 1 a
+// los contadores de «día + página». No se guarda la IP, ni el navegador, ni
+// nada que identifique a quien visita (D1, binding ESTADISTICAS).
+
+const RUTA_PAGINA = /^\/[a-z0-9\/_-]{0,100}$/;
+const SECCION = /^[a-z0-9-]{0,40}$/;
+const ROBOTS = /bot|crawl|spider|slurp|preview|lighthouse|headless|curl|wget|python|monitor|uptime/i;
+const MAX_PAGINAS_DIA = 400; // tope de páginas distintas al día, contra relleno de basura
+const DIAS_GUARDADOS = 400;
+
+let tablaLista = false;
+async function prepararEstadisticas(db) {
+  if (tablaLista) return;
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, ruta TEXT NOT NULL, seccion TEXT NOT NULL DEFAULT '', " +
+    "titulo TEXT NOT NULL DEFAULT '', vistas INTEGER NOT NULL DEFAULT 0, entradas INTEGER NOT NULL DEFAULT 0, " +
+    "PRIMARY KEY (dia, ruta))").run();
+  tablaLista = true;
+}
+
+// Fecha de hoy en España (AAAA-MM-DD), para que el «día» cambie a medianoche de allí
+function diaDeHoy(ahora = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(ahora);
+}
+
+async function contarVisita(env, peticion, d) {
+  if (!env.ESTADISTICAS) return;
+  if (ROBOTS.test(peticion.headers.get("User-Agent") || "")) return;
+  const origen = peticion.headers.get("Origin") || "";
+  const permitidos = env.ORIGENES.split(",").map((s) => s.trim());
+  // Solo las visitas a la web publicada (no las de la copia local)
+  if (!permitidos.includes(origen) || /localhost|127\.0\.0\.1/.test(origen)) return;
+  let ruta = String(d.ruta || "").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/index$/, "/");
+  if (ruta.length > 1) ruta = ruta.replace(/\/+$/, "");
+  if (!RUTA_PAGINA.test(ruta)) return;
+  const seccion = SECCION.test(String(d.seccion || "")) ? String(d.seccion || "") : "";
+  const titulo = String(d.titulo || "").replace(/\s*[|·–-]\s*AMAC-GEMA\s*$/i, "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 100);
+  await prepararEstadisticas(env.ESTADISTICAS);
+  const dia = diaDeHoy();
+  const entrada = d.entrada ? 1 : 0;
+  await env.ESTADISTICAS.prepare(
+    "INSERT INTO visitas (dia, ruta, seccion, titulo, vistas, entradas) " +
+    "SELECT ?1, ?2, ?3, ?4, 1, ?5 " +
+    "WHERE (SELECT COUNT(*) FROM visitas WHERE dia = ?1) < " + MAX_PAGINAS_DIA +
+    " OR EXISTS (SELECT 1 FROM visitas WHERE dia = ?1 AND ruta = ?2) " +
+    "ON CONFLICT (dia, ruta) DO UPDATE SET vistas = vistas + 1, entradas = entradas + ?5, " +
+    "seccion = excluded.seccion, titulo = excluded.titulo")
+    .bind(dia, ruta, seccion, titulo, entrada).run();
+  // De vez en cuando, se borra lo más antiguo
+  if (Math.random() < 0.01) {
+    const limite = diaDeHoy(new Date(Date.now() - DIAS_GUARDADOS * 864e5));
+    await env.ESTADISTICAS.prepare("DELETE FROM visitas WHERE dia < ?1").bind(limite).run();
+  }
+}
+
+async function resumenEstadisticas(env, dias) {
+  await prepararEstadisticas(env.ESTADISTICAS);
+  const desde = diaDeHoy(new Date(Date.now() - (dias - 1) * 864e5));
+  const db = env.ESTADISTICAS;
+  const [porDia, porPagina, porSeccion] = await db.batch([
+    db.prepare("SELECT dia, SUM(vistas) AS vistas, SUM(entradas) AS visitas FROM visitas WHERE dia >= ?1 GROUP BY dia ORDER BY dia").bind(desde),
+    db.prepare("SELECT ruta, MAX(titulo) AS titulo, MAX(seccion) AS seccion, SUM(vistas) AS vistas, SUM(entradas) AS entradas " +
+      "FROM visitas WHERE dia >= ?1 GROUP BY ruta ORDER BY vistas DESC, ruta LIMIT 25").bind(desde),
+    db.prepare("SELECT seccion, SUM(vistas) AS vistas FROM visitas WHERE dia >= ?1 GROUP BY seccion ORDER BY vistas DESC").bind(desde),
+  ]);
+  // Todos los días del periodo, también los que no tuvieron visitas
+  const mapa = new Map(porDia.results.map((f) => [f.dia, f]));
+  const serie = [];
+  for (let i = dias - 1; i >= 0; i--) {
+    const dia = diaDeHoy(new Date(Date.now() - i * 864e5));
+    const f = mapa.get(dia);
+    serie.push({ dia, vistas: f ? f.vistas : 0, visitas: f ? f.visitas : 0 });
+  }
+  return {
+    dias, desde,
+    visitas: serie.reduce((t, f) => t + f.visitas, 0),
+    vistas: serie.reduce((t, f) => t + f.vistas, 0),
+    serie, paginas: porPagina.results, secciones: porSeccion.results,
+  };
+}
+
 // ---------- respuestas ----------
 
 function cabecerasCors(env, peticion) {
@@ -505,6 +590,13 @@ export default {
         if (!perfilInicial) return error("El nombre y el cargo no son válidos.");
         await guardarUsuario(env, usuario, d.contrasena, ROLES.includes(d.rol) ? d.rol : "admin", perfilInicial);
         return responder({ ok: true, usuario });
+      }
+
+      // Visita a una página de la web (la envía js/script.js al cargarla).
+      // Pública, y no devuelve nada: solo suma a los contadores.
+      if (ruta === "/visita" && peticion.method === "POST") {
+        try { await contarVisita(env, peticion, await cuerpo()); } catch (e) { /* una visita que no se cuenta no se avisa */ }
+        return new Response(null, { status: 204, headers: cabecerasCors(env, peticion) });
       }
 
       if (ruta === "/entrar" && peticion.method === "POST") {
@@ -596,6 +688,14 @@ export default {
           if (fallo) return error("GitHub no ha aceptado el cambio (" + fallo + ").", 502);
           return responder({ ok: true });
         }
+      }
+
+      // Visitas y páginas más vistas: solo administradoras
+      if (ruta === "/estadisticas" && peticion.method === "GET") {
+        if (sesion.rol !== "admin") return error("Solo una administradora puede ver las estadísticas.", 403);
+        if (!env.ESTADISTICAS) return error("Las estadísticas aún no están activadas en el servidor (falta la base de datos: ver EDITOR.md).", 503);
+        const dias = Math.min(365, Math.max(1, parseInt(url.searchParams.get("dias") || "30", 10) || 30));
+        return responder(await resumenEstadisticas(env, dias));
       }
 
       // Publicaciones de Instagram y Facebook para sugerir noticias

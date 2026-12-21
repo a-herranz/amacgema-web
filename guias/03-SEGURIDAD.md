@@ -24,10 +24,13 @@ de verdad hace falta.**
    correo (`mailto:`). No hay formularios que envíen información.
 2. **No se pide información médica por correo.** Lo dice la política de
    privacidad; los textos de `templates/correos.txt` no deben pedirla.
-3. **Nada de cookies de seguimiento ni de publicidad.** Las estadísticas, si
-   se activan, usan GoatCounter (sin cookies ni datos personales). Se activa
-   poniendo el código en `GOATCOUNTER` de `scripts/build.py`; al hacerlo, las
-   políticas de cookies y privacidad lo mencionan solas.
+3. **Nada de cookies de seguimiento ni de publicidad.** Las estadísticas son
+   un contador propio (`ESTADISTICAS_URL` en `scripts/build.py`; lo recibe el
+   servidor del editor y lo guarda en Cloudflare D1): solo suma «página +
+   día», sin cookies, sin IP, sin nada que identifique a nadie, y respeta
+   «No rastrear». Se ve en el editor, pestaña «Visitas». También puede usarse
+   GoatCounter poniendo su código en `GOATCOUNTER`. Con cualquiera de los
+   dos, las políticas de cookies y privacidad lo mencionan solas.
 4. **Lo que se guarda en el navegador se queda allí.** `localStorage` guarda
    solo preferencias y listas de la propia lectora: `amacgema-letra`,
    `amacgema-guia-*` y las listas de preguntas y marcas. Nada se envía a
@@ -52,6 +55,7 @@ declarados en la política de privacidad y en la de cookies.
 | GitHub Pages | Alojar la web | Política de privacidad |
 | Google Maps (iframe en Contacto) | Mapa de la sede | Política de cookies |
 | Google (Gmail) | Correo de la asociación | Política de privacidad |
+| Cloudflare (servidor del editor y contador de visitas) | Contador anónimo de páginas vistas | Política de privacidad, de forma automática |
 | GoatCounter (si se activa) | Estadísticas sin cookies | Ambas, de forma automática |
 | Facebook, Instagram | Enlaces del pie (solo enlaces, no cargan nada) | Política de privacidad |
 
@@ -116,7 +120,8 @@ la web no tiene formularios, sesiones ni datos que robar. Si algún día se
 mueve a un alojamiento que permita cabeceras, activar al menos:
 
 - `Content-Security-Policy` que solo permita `self`, Google Maps (frame) y
-  GoatCounter si está activo;
+  GoatCounter si está activo y el servidor del editor (`connect-src`, para el
+  contador de visitas);
 - `X-Content-Type-Options: nosniff`;
 - `Referrer-Policy: strict-origin-when-cross-origin`;
 - `Permissions-Policy` sin cámara, micrófono ni geolocalización.

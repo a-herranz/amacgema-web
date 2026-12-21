@@ -75,6 +75,12 @@ def acortar_enlaces(texto, paginas):
 # la política de cookies y la de privacidad lo mencionan solas.
 GOATCOUNTER = ""
 
+# Contador de visitas propio: cada página avisa al servidor del editor
+# (editor-servidor/), que suma a unos contadores por día y página. Sin
+# cookies, sin IP y sin datos personales. Se ve en el editor, pestaña
+# «Visitas». Vacío = desactivado.
+ESTADISTICAS_URL = "https://editor-amacgema.portodoloalto.workers.dev/visita"
+
 # Verificación de la web en Google Search Console (método «etiqueta HTML»):
 # el valor de content="..." que da Google. Vacío = sin verificar.
 VERIFICACION_GOOGLE = ""
@@ -1083,10 +1089,19 @@ def generar_indice(content):
 # ---------- Estadísticas y verificación de Google ----------
 TEXTO_ANALITICA = {
     False: "ni utiliza herramientas de analítica o publicidad.",
+    "propia": ("ni utiliza publicidad. Para saber cuántas personas nos visitan y qué "
+               "apartados miran más, la web suma una visita a un contador propio de la "
+               "asociación: solo guarda cuántas veces se ha visto cada página cada día, "
+               "sin cookies y sin guardar la dirección IP ni nada que te identifique. "
+               "Si tu navegador envía la señal «No rastrear», ni siquiera se cuenta."),
     True: ("ni utiliza publicidad. Para saber qué páginas se visitan usamos "
            "GoatCounter, un servicio de estadísticas que no instala cookies ni "
            "recoge datos personales: solo cuenta visitas de forma anónima."),
 }
+PROVEEDOR_PROPIO = (
+    "      <li><strong>Contador de visitas de la asociación:</strong> suma cuántas veces se ve "
+    "cada página, sin cookies y sin guardar la dirección IP. Funciona en un servidor de "
+    "Cloudflare, el mismo que usa la asociación para el editor de la web.</li>\n")
 PROVEEDOR_ESTADISTICAS = (
     "      <li><strong>GoatCounter (estadísticas de visitas):</strong> cuenta las "
     "páginas visitadas de forma anónima, sin cookies y sin guardar la dirección IP.</li>\n")
@@ -1105,6 +1120,8 @@ def cabecera_extra():
     if VERIFICACION_GOOGLE:
         partes.append('  <meta name="google-site-verification" content="%s">\n'
                       % VERIFICACION_GOOGLE)
+    if ESTADISTICAS_URL:
+        partes.append('  <meta name="estadisticas" content="%s">\n' % ESTADISTICAS_URL)
     if GOATCOUNTER:
         partes.append('  <script data-goatcounter="https://%s.goatcounter.com/count" '
                       'async src="https://gc.zgo.at/count.js"></script>\n' % GOATCOUNTER)
@@ -1939,9 +1956,11 @@ def build():
                      + (eventos_estructurados(citas_futuras) if fname == "agenda.html" else "")
                      + (pagina_medica(meta, fname, titulos, page_path) if medica else ""))
             .replace("{{CABECERA_EXTRA}}", cabecera_extra())
-            .replace("{{TEXTO_ANALITICA}}", TEXTO_ANALITICA[bool(GOATCOUNTER)])
+            .replace("{{TEXTO_ANALITICA}}",
+                     TEXTO_ANALITICA[True if GOATCOUNTER else "propia" if ESTADISTICAS_URL else False])
             .replace("{{PROVEEDOR_ESTADISTICAS}}",
-                     PROVEEDOR_ESTADISTICAS if GOATCOUNTER else "")
+                     (PROVEEDOR_ESTADISTICAS if GOATCOUNTER else "")
+                     + (PROVEEDOR_PROPIO if ESTADISTICAS_URL else ""))
         )
 
         if fname in sin_indexar:
@@ -1949,6 +1968,9 @@ def build():
 
         if tema_de(page_path):
             page_html = page_html.replace("<body>", '<body data-tema="%s">' % tema_de(page_path), 1)
+        # Sección de la página, para el contador de visitas (nav sin .html)
+        page_html = page_html.replace(
+            "<body", '<body data-seccion="%s"' % (meta.get("nav", "").replace(".html", "") or "otras"), 1)
         page_html = avisar_pestana_nueva(page_html)
         page_html = poner_correos(page_html, correos, fname)
         page_html = marcar_clics(page_html)

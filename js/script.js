@@ -14,6 +14,27 @@ document.addEventListener('DOMContentLoaded', function () {
     return ruta + (partes.length > 1 ? '#' + partes[1] : '');
   };
 
+  // Contador de visitas (sin cookies ni datos personales): avisa al servidor
+  // de la asociación de que se ha visto esta página. Solo manda la ruta, el
+  // título y la sección; la primera página de la sesión cuenta como «visita».
+  // Respeta «No rastrear» y no cuenta la página 404.
+  var meta = document.querySelector('meta[name="estadisticas"]');
+  if (meta && navigator.sendBeacon && navigator.doNotTrack !== '1' &&
+      !/^(localhost|127\.)/.test(window.location.hostname) && !document.querySelector('meta[name="robots"][content*="noindex"]')) {
+    var entrada = true;
+    try {
+      entrada = !sessionStorage.getItem('amacgema-visita');
+      sessionStorage.setItem('amacgema-visita', '1');
+    } catch (e) { /* sin sessionStorage, cada página cuenta como visita */ }
+    // text/plain: así el navegador no hace petición previa (CORS)
+    navigator.sendBeacon(meta.content, new Blob([JSON.stringify({
+      ruta: window.location.pathname,
+      titulo: document.title,
+      seccion: document.body.getAttribute('data-seccion') || '',
+      entrada: entrada
+    })], { type: 'text/plain' }));
+  }
+
   var anioSpan = document.getElementById('anio');
   if (anioSpan) {
     anioSpan.textContent = new Date().getFullYear();

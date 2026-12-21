@@ -65,6 +65,13 @@ Objetivo: que Google conozca la web y la asocie con la asociación.
       IndexNow (clave publicada en la raíz; `python scripts/indexnow.py`, o
       con nombres de página para avisar solo de esas). Usarlo tras cambios de
       verdad, no en cada publicación.
+- [x] **Velocidad y calidad técnica en el dominio** (Lighthouse en móvil,
+      21 dic. 2026): portada, Me acaban de diagnosticar, Hablando de cáncer,
+      Contacto y Agenda dan 95-100 en rendimiento y 100 en accesibilidad,
+      buenas prácticas y SEO (LCP 1,5-2,4 s, CLS 0). Lo que queda es menor:
+      caché de 10 minutos (límite de GitHub Pages, ver
+      [LIMITES-GITHUB-PAGES.md](LIMITES-GITHUB-PAGES.md)) y unos 10 KB de CSS
+      sin minificar. Repetir si se añaden fotos grandes o scripts.
 - [ ] **Google Business Profile** **(asociación; no depende del dominio, se puede hacer ya: guía paso a paso en [GOOGLE-MAPS.md](GOOGLE-MAPS.md))**: categoría «Asociación
       benéfica» o «Grupo de apoyo»; dirección exacta («1º izquierda»),
       horario, teléfono, web, servicios, 10 fotos reales de la sede y del

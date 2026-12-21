@@ -382,3 +382,13 @@ code { font-size: .92em; background: var(--rosa-claro); border-radius: 4px; padd
 .estado-sistema .estado-fallo strong { color: var(--rojo); }
 .estado-nombre { font-weight: 600; }
 @media (max-width: 600px) { .estado-sistema li { grid-template-columns: 1fr; gap: .1rem; } }
+
+/* Añadir, quitar y crear en las páginas médicas */
+.bloque-cabecera { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.bloque.quitado textarea { text-decoration: line-through; background: #f4f0ee; }
+.bloque-nuevo { padding: .75rem 1rem; border: 2px dashed var(--verde); border-radius: var(--radio); background: #fff; }
+.bloque-nuevo textarea + textarea, .bloque-nuevo .nota + textarea { margin-top: .2rem; }
+.anadir-debajo { width: auto; min-width: 12rem; margin: 0 0 1rem; padding: .35rem .75rem; font-size: .85rem; border-style: dashed; }
+.barra-paginas { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+.barra-paginas > div { flex: 1 1 18rem; }
+.grupo-titulo { font-family: var(--titulos); font-weight: 600; font-size: 1.15rem; color: var(--rosa-texto); flex: 1 1 14rem; }

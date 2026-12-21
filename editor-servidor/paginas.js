@@ -1,11 +1,16 @@
-// Páginas médicas de «Hablando de cáncer»: se editan en el propio HTML, sin
-// tocar la estructura. Cada párrafo, elemento de lista, título, pregunta o
-// pie de foto es un «bloque» de texto con su número. Dentro del texto solo
-// se admiten enlaces, negrita y cursiva, que se escriben así:
+// Páginas médicas de «Hablando de cáncer»: se editan en el propio HTML.
+// Cada párrafo, elemento de lista, título, pregunta o pie de foto es un
+// «bloque» de texto con su número. Dentro del texto solo se admiten enlaces,
+// negrita y cursiva, que se escriben así:
 //   [texto](destino)   **negrita**   *cursiva*
 // Todo bloque que tenga otra cosa (botones, tarjetas, marcadores {{...}},
 // asteriscos sueltos, enlaces con clases...) queda bloqueado: se ve en la web
-// pero el editor no lo toca. La estructura la sigue cambiando un admin.
+// pero el editor no lo toca.
+//
+// Estructura: se pueden añadir debajo de un bloque otro párrafo, otro
+// elemento de lista, un título, un subtítulo o una pregunta desplegable (según
+// dónde esté el bloque), y quitar bloques sueltos. También se crean páginas
+// nuevas en una sección y se borran las que no enlaza nada más.
 //
 // La revisión profesional va en la cabecera de la página (revision: Nombre,
 // cargo · AAAA-MM-DD), que ya lee scripts/build.py para el aviso y los datos
@@ -19,6 +24,14 @@ const SIN_REVISION = new Set([
   "cancer-ginecologico.html", "glosario.html",
 ]);
 
+// Secciones donde se pueden crear páginas: carpeta, menú (templates/subnav)
+// y portada, que lista sus páginas.
+export const SECCIONES = {
+  mama: { nombre: "Cáncer de mama", carpeta: "cancer-de-mama/", subnav: "cancer-mama", portada: "cancer-de-mama/cancer-de-mama.html" },
+  gine: { nombre: "Cáncer ginecológico", carpeta: "cancer-ginecologico/", subnav: "cancer-ginecologico", portada: "cancer-ginecologico/cancer-ginecologico.html" },
+  generales: { nombre: "Aspectos generales", carpeta: "aspectos-generales/", subnav: "aspectos-generales", portada: "aspectos-generales/aspectos-generales.html" },
+};
+
 export function esRutaDePagina(ruta) {
   if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?\.html$/.test(ruta)) return false;
   return !SIN_REVISION.has(ruta.split("/").pop());
@@ -28,6 +41,8 @@ const ENLACE = /^(https:\/\/[^\s)]+|[a-z0-9-]+\.html(#[a-z0-9-]+)?|tel:\+?[0-9]+
 const BLOQUE = /<(p|li|h2|h3|h4|summary|dt|dd|figcaption|td|th)(\s[^>]*)?>((?:[^<]|<\/?(?:strong|em)>|<a\s[^>]*>|<\/a>)*)<\/\1>/g;
 const ETIQUETA_A = /^<a\s+href="([^"]*)"(?:\s+target="_blank"\s+rel="noopener noreferrer")?>$/;
 const MAX_TEXTO = 3000;
+const MAX_CAMBIOS = 60;
+const VACIAS = new Set(["br", "img", "hr", "input", "meta", "link", "source", "col", "wbr", "area", "base", "embed", "track"]);
 
 export function separar(texto) {
   const m = texto.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -85,7 +100,7 @@ export function aMarcas(interior) {
 // Texto con marcas → HTML interior. Devuelve { html } o { error }.
 export function aHtml(texto) {
   const t = norm(String(texto || ""));
-  if (!t) return { error: "Hay un texto vacío. Si quieres quitarlo, díselo a una administradora." };
+  if (!t) return { error: "Hay un texto vacío. Escríbelo o quita ese bloque." };
   if (t.length > MAX_TEXTO) return { error: "Un texto es demasiado largo." };
   if (/\{\{|\}\}/.test(t)) return { error: "No se pueden usar llaves dobles." };
   let error = "";
@@ -100,7 +115,78 @@ export function aHtml(texto) {
   return { html: h };
 }
 
+// Recorre las etiquetas del cuerpo y devuelve, por posición de apertura,
+// el elemento con su padre, sus ancestros y dónde cierra.
+function recorrer(cuerpo) {
+  const pila = [];
+  const abiertas = new Map();
+  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>/g;
+  let m;
+  while ((m = re.exec(cuerpo))) {
+    if (!m[2]) continue; // comentario
+    const tag = m[2].toLowerCase();
+    if (m[1]) {
+      let k = pila.length - 1;
+      while (k >= 0 && pila[k].tag !== tag) k--;
+      if (k < 0) continue;
+      pila.length = k + 1;
+      pila.pop().cierra = m.index + m[0].length;
+    } else {
+      if (VACIAS.has(tag) || m[3].trim().endsWith("/")) continue;
+      const padre = pila[pila.length - 1] || null;
+      const e = { tag, abre: m.index, attrs: m[3], padre, pila: pila.slice(), hijosLi: 0, cierra: -1 };
+      if (tag === "li" && padre) padre.hijosLi++;
+      pila.push(e);
+      abiertas.set(m.index, e);
+    }
+  }
+  return abiertas;
+}
+
+const detallesDe = (e) => [...e.pila].reverse().find((x) => x.tag === "details" && x.cierra > 0) || null;
+
+// Qué se puede añadir debajo de un bloque: p, li, h2, h3 o pregunta
+function opcionesDe(b) {
+  const e = b.entrada;
+  if (!e || e.cierra < 0 || b.marcas === null) return [];
+  const det = detallesDe(e);
+  const padre = e.padre ? e.padre.tag : "";
+  if (b.etiqueta === "li") return padre === "ul" || padre === "ol" ? ["li"] : [];
+  if (padre === "summary" || b.etiqueta === "summary") return det ? ["pregunta"] : [];
+  if (!["p", "h2", "h3", "h4"].includes(b.etiqueta)) return [];
+  const enFlujo = ["div", "section", "article"].includes(padre);
+  const lectura = enFlujo && /contenido-lectura/.test(e.padre.attrs);
+  const o = [];
+  if (enFlujo || padre === "li") o.push("p");
+  if (lectura && !det) o.push("h2", "h3", "pregunta");
+  else if (enFlujo && det) o.push("h3", "pregunta");
+  return o;
+}
+
+// Se puede quitar este bloque? Devuelve { desde, hasta } o { motivo }
+function rangoDeQuitar(b, cuerpo) {
+  const e = b.entrada;
+  if (!e || e.cierra < 0 || b.marcas === null) return { motivo: "Este texto no se puede quitar desde el editor." };
+  let a = e.abre, z = e.cierra;
+  if (e.padre && e.padre.tag === "summary" || b.etiqueta === "summary") {
+    const det = detallesDe(e);
+    if (!det) return { motivo: "Este texto no se puede quitar desde el editor." };
+    a = det.abre; z = det.cierra;
+  } else if (!["p", "li", "h2", "h3", "h4"].includes(b.etiqueta)) {
+    return { motivo: "Este tipo de texto no se puede quitar desde el editor." };
+  } else if (/\sid\s*=/.test(" " + e.attrs)) {
+    return { motivo: "Este título tiene un enlace interno desde otras páginas: que lo quite una administradora." };
+  } else if (b.etiqueta === "li" && e.padre && e.padre.hijosLi < 2) {
+    return { motivo: "Es el único elemento de la lista: que lo quite una administradora." };
+  }
+  // Se lleva también la sangría y el salto de línea de antes
+  const previo = cuerpo.slice(0, a).match(/\n[ \t]*$/);
+  if (previo) a -= previo[0].length;
+  return { desde: a, hasta: z };
+}
+
 export function bloquesDe(cuerpo) {
+  const abiertas = recorrer(cuerpo);
   const lista = [];
   for (const m of cuerpo.matchAll(BLOQUE)) {
     const interior = m[3];
@@ -113,7 +199,8 @@ export function bloquesDe(cuerpo) {
         if (vuelta.error || norm(vuelta.html) !== norm(interior)) marcas = null;
       }
     }
-    lista.push({ etiqueta: m[1], ini, fin: ini + interior.length, marcas });
+    const entrada = abiertas.get(m.index);
+    lista.push({ etiqueta: m[1], ini, fin: ini + interior.length, marcas, entrada: entrada && entrada.cierra === m.index + m[0].length ? entrada : null });
   }
   return lista;
 }
@@ -123,39 +210,170 @@ export function leerPagina(texto) {
   if (!p) return null;
   const bloques = [];
   bloquesDe(p.cuerpo).forEach((b, i) => {
-    if (b.marcas !== null) bloques.push({ i, etiqueta: b.etiqueta, texto: b.marcas });
+    if (b.marcas === null) return;
+    bloques.push({
+      i, etiqueta: b.etiqueta, texto: b.marcas,
+      permite: opcionesDe(b), quitable: !rangoDeQuitar(b, p.cuerpo).motivo,
+    });
   });
   return {
     titulo: valorDe(p.cabecera, "title").replace(/\s*\|.*$/, ""),
     revision: valorDe(p.cabecera, "revision"),
     ia: valorDe(p.cabecera, "aviso") === "ia",
+    creada: valorDe(p.cabecera, "creada") === "editor",
     bloques,
   };
 }
 
-// cambios: [{ i, antes, despues }]. revision: texto nuevo de «revision:»,
-// "" para quitarla o undefined para dejarla como está.
-export function aplicar(texto, cambios, revision) {
+function sangriaDe(cuerpo, pos) {
+  const m = cuerpo.slice(0, pos).match(/(?:^|\n)([ \t]*)$/);
+  return m ? m[1] : "                    ";
+}
+
+function htmlDeNuevo(n, sangria, estiloH2) {
+  const t = aHtml(n.texto);
+  if (t.error) return t;
+  if (n.tipo === "pregunta") {
+    const r = aHtml(n.respuesta);
+    if (r.error) return { error: "Falta la respuesta de la pregunta nueva. " + r.error };
+    const titulo = estiloH2 ? "<summary><h2>" + t.html + "</h2></summary>" : "<summary>" + t.html + "</summary>";
+    return { html: "\n" + sangria + '<details class="desplegable">\n' + sangria + "    " + titulo + "\n" + sangria +
+      '    <div class="desplegable-cuerpo">\n' + sangria + "    <p>" + r.html + "</p>\n" + sangria + "    </div>\n" + sangria + "</details>" };
+  }
+  return { html: "\n" + sangria + "<" + n.tipo + ">" + t.html + "</" + n.tipo + ">" };
+}
+
+// pedido: { cambios: [{i, antes, despues}], quitar: [{i, antes}],
+//           nuevos: [{ despues_de, tipo, texto, respuesta? }] }
+// revision: texto nuevo de «revision:», "" para quitarla o undefined.
+export function aplicar(texto, pedido, revision) {
   const p = separar(texto);
   if (!p) return { error: "La página no tiene el formato esperado." };
+  const cambios = pedido.cambios || [], quitar = pedido.quitar || [], nuevos = pedido.nuevos || [];
+  if (cambios.length + quitar.length + nuevos.length > 3 * MAX_CAMBIOS) return { error: "Son demasiados cambios de una vez. Guarda por partes." };
+  if (quitar.length > MAX_CAMBIOS || nuevos.length > MAX_CAMBIOS) return { error: "Son demasiados cambios de una vez. Guarda por partes." };
+  const obsoleta = { error: "La página ha cambiado mientras editabas. Recarga y vuelve a hacer tu cambio." };
   const lista = bloquesDe(p.cuerpo);
-  let cuerpo = p.cuerpo;
-  let hubo = false;
-  const ordenados = [...cambios].sort((a, b) => b.i - a.i);
-  for (const c of ordenados) {
+  const cuerpo = p.cuerpo;
+  const ops = [];
+  const estiloH2 = /<summary>\s*<h2>/.test(cuerpo);
+  for (const c of cambios) {
     const b = lista[c.i];
-    if (!b || b.marcas === null || b.marcas !== c.antes) return { error: "La página ha cambiado mientras editabas. Recarga y vuelve a hacer tu cambio." };
+    if (!b || b.marcas === null || b.marcas !== c.antes) return obsoleta;
     if (norm(String(c.despues)) === b.marcas) continue;
     const nuevo = aHtml(c.despues);
     if (nuevo.error) return { error: nuevo.error };
-    cuerpo = cuerpo.slice(0, b.ini) + nuevo.html + cuerpo.slice(b.fin);
-    hubo = true;
+    ops.push({ desde: b.ini, hasta: b.fin, texto: nuevo.html });
   }
+  for (const q of quitar) {
+    const b = lista[q.i];
+    if (!b || b.marcas === null || b.marcas !== q.antes) return obsoleta;
+    const r = rangoDeQuitar(b, cuerpo);
+    if (r.motivo) return { error: r.motivo };
+    ops.push({ desde: r.desde, hasta: r.hasta, texto: "" });
+  }
+  const grupos = new Map();
+  for (const n of nuevos) {
+    const b = lista[n.despues_de];
+    if (!b || b.marcas === null) return obsoleta;
+    if (!opcionesDe(b).includes(n.tipo)) return { error: "No se puede añadir ese tipo de texto debajo de «" + b.marcas.slice(0, 40) + "»." };
+    const g = grupos.get(n.despues_de) || [];
+    // Tras una pregunta desplegable solo caben más preguntas
+    if (g.some((x) => x.tipo === "pregunta") && n.tipo !== "pregunta") return { error: "Después de una pregunta desplegable solo se pueden añadir más preguntas." };
+    g.push(n);
+    grupos.set(n.despues_de, g);
+  }
+  const insertos = new Map(); // posición → HTML
+  for (const [i, g] of grupos) {
+    const b = lista[i];
+    const det = detallesDe(b.entrada);
+    for (const n of g) {
+      const pos = n.tipo === "pregunta" && det ? det.cierra : b.entrada.cierra;
+      const h = htmlDeNuevo(n, sangriaDe(cuerpo, (n.tipo === "pregunta" && det ? det.abre : b.entrada.abre)), estiloH2);
+      if (h.error) return { error: h.error };
+      insertos.set(pos, (insertos.get(pos) || "") + h.html);
+    }
+  }
+  for (const [pos, t] of insertos) ops.push({ desde: pos, hasta: pos, texto: t });
+  // Nada se pisa con nada
+  const ordenadas = [...ops].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
+  const rangos = ordenadas.filter((o) => o.hasta > o.desde);
+  for (let k = 1; k < rangos.length; k++) if (rangos[k].desde < rangos[k - 1].hasta) return { error: "Has cambiado un texto que también quitas. Guarda por partes." };
+  for (const o of ordenadas.filter((x) => x.hasta === x.desde))
+    if (rangos.some((r) => o.desde > r.desde && o.desde < r.hasta)) return { error: "Has añadido algo dentro de un texto que quitas. Guarda por partes." };
+  let nuevoCuerpo = cuerpo;
+  for (const o of [...ops].sort((a, b) => b.desde - a.desde || b.hasta - a.hasta))
+    nuevoCuerpo = nuevoCuerpo.slice(0, o.desde) + o.texto + nuevoCuerpo.slice(o.hasta);
   let cabecera = p.cabecera;
   if (revision !== undefined) {
     const sin = cabecera.split("\n").filter((l) => !/^revision:/.test(l));
     if (revision) sin.push("revision: " + revision);
     cabecera = sin.join("\n");
   }
-  return { texto: "---\n" + cabecera + "\n---\n" + cuerpo, hubo };
+  return { texto: "---\n" + cabecera + "\n---\n" + nuevoCuerpo, hubo: ops.length > 0 };
+}
+
+// ---------- páginas nuevas y borradas ----------
+
+export function nombreDeArchivo(titulo) {
+  return norm(String(titulo || "")).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/g, "");
+}
+
+// Datos de una página nueva ya validados, o { error }
+export function validarNueva(d) {
+  const titulo = norm(String(d.titulo || "")), descripcion = norm(String(d.descripcion || ""));
+  if (!SECCIONES[d.seccion]) return { error: "Elige la sección de la página." };
+  if (titulo.length < 4 || titulo.length > 90) return { error: "El título debe tener entre 4 y 90 letras." };
+  if (descripcion.length < 20 || descripcion.length > 200) return { error: "La descripción corta debe tener entre 20 y 200 letras." };
+  if (/[<>{}|]/.test(titulo + descripcion)) return { error: "El título y la descripción no pueden llevar < > { } ni |." };
+  const nombre = nombreDeArchivo(titulo);
+  if (nombre.length < 3) return { error: "El título no sirve para formar el nombre de la página." };
+  const parrafo = aHtml(d.parrafo);
+  if (parrafo.error) return { error: "Escribe el primer párrafo de la página. " + parrafo.error };
+  return { seccion: d.seccion, titulo, descripcion, nombre, archivo: nombre + ".html", parrafo: parrafo.html };
+}
+
+export function paginaNueva(v) {
+  const s = SECCIONES[v.seccion];
+  return "---\n" +
+    "title: " + v.titulo + " | Hablando de cáncer | AMAC-GEMA\n" +
+    "description: " + v.descripcion + "\n" +
+    "nav: hablando-de-cancer.html\n" +
+    "subnav: " + s.subnav + "\n" +
+    "cierre: apoyo\n" +
+    "creada: editor\n" +
+    "---\n" +
+    '<section class="hero hero-interior">\n' +
+    '                <div class="contenedor">\n' +
+    "                    <h1>" + escapar(v.titulo) + "</h1>\n" +
+    "                    <p>" + escapar(v.descripcion) + "</p>\n" +
+    "                </div>\n" +
+    "            </section>\n\n" +
+    '            <section class="seccion">\n' +
+    '                <div class="contenedor contenido-lectura">\n\n' +
+    "                    <p>" + v.parrafo + "</p>\n\n" +
+    "                </div>\n" +
+    "            </section>\n";
+}
+
+// Añade la página al menú de la sección (antes del enlace aparte al glosario)
+export function anadirAlMenu(menu, archivo, titulo) {
+  const m = menu.match(/^([ \t]*)<li class="subnav-aparte">/m);
+  if (!m) return null;
+  return menu.slice(0, m.index) + m[1] + '<li><a href="' + archivo + '"{{ACTIVE:' + archivo + "}}>" + escapar(titulo) + "</a></li>\n" + menu.slice(m.index);
+}
+
+// Y a la lista de la portada de la sección
+export function anadirAPortada(portada, archivo, titulo, descripcion) {
+  const todas = [...portada.matchAll(/^([ \t]*)<li><a class="arbol-nodo"[^\n]*<\/li>[ \t]*\n/gm)];
+  const u = todas[todas.length - 1];
+  if (!u) return null;
+  const linea = u[1] + '<li><a class="arbol-nodo" href="' + archivo + '"><span class="arbol-titulo">' + escapar(titulo) +
+    '</span><span class="arbol-desc">' + escapar(descripcion) + "</span></a></li>\n";
+  return portada.slice(0, u.index + u[0].length) + linea + portada.slice(u.index + u[0].length);
+}
+
+export function quitarEnlaces(texto, archivo) {
+  return texto.replace(new RegExp('^[^\\n]*href="' + archivo.replace(/[.]/g, "\\.") + '"[^\\n]*\\n', "gm"), "");
 }

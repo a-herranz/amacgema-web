@@ -613,14 +613,29 @@
       grupo.className = "grupo";
       var cab = document.createElement("div");
       cab.className = "grupo-cabecera";
-      var h = document.createElement("h2");
-      h.textContent = sec.titulo;
+      var h = document.createElement("input");
+      h.className = "grupo-titulo";
+      h.value = sec.titulo;
+      h.setAttribute("aria-label", "Título de la sección");
+      h.placeholder = "Título de la sección";
+      h.addEventListener("input", function () { sec.titulo = h.value; marcar(); });
       cab.appendChild(h);
       var nueva = document.createElement("button");
       nueva.type = "button";
       nueva.className = "boton-secundario";
       nueva.textContent = "Añadir pregunta";
       cab.appendChild(nueva);
+      var quitarSec = document.createElement("button");
+      quitarSec.type = "button";
+      quitarSec.className = "boton-texto";
+      quitarSec.textContent = "Quitar sección";
+      quitarSec.addEventListener("click", function () {
+        if (!confirm("¿Quitar la sección «" + (sec.titulo || "sin título") + "» con sus " + sec.preguntas.length + " preguntas? Se quitará de la web al guardar.")) return;
+        contenido.secciones.splice(contenido.secciones.indexOf(sec), 1);
+        marcar();
+        pintarPreguntas(contenido);
+      });
+      cab.appendChild(quitarSec);
       grupo.appendChild(cab);
       if (sec.medica) {
         var estadoRev = document.createElement("p");
@@ -643,6 +658,21 @@
       });
       cont.appendChild(grupo);
     });
+    var anadir = document.createElement("button");
+    anadir.type = "button";
+    anadir.className = "boton-secundario";
+    anadir.textContent = "Añadir sección";
+    anadir.addEventListener("click", function () {
+      var nueva = { titulo: "", preguntas: [{ pregunta: "", respuesta: "" }] };
+      // Una sección de una administradora es médica solo si ella lo dice; la de la revisora, siempre
+      if (sesion.rol === "medica" || confirm("¿La sección es médica (la revisa la profesional)? Aceptar: sí. Cancelar: no, es una sección normal.")) nueva.medica = true;
+      contenido.secciones.push(nueva);
+      marcar();
+      pintarPreguntas(contenido);
+      var campos = cont.querySelectorAll(".grupo-titulo");
+      campos[campos.length - 1].focus();
+    });
+    cont.appendChild(anadir);
     actualizarRevisar();
   }
 
@@ -987,44 +1017,148 @@
 
   // ---------- páginas médicas ----------
   // Los textos de las páginas de «Hablando de cáncer». El servidor lee el
-  // HTML, da cada texto como un bloque y escribe de vuelta solo los que
-  // cambian (editor-servidor/paginas.js).
+  // HTML, da cada texto como un bloque y escribe de vuelta solo lo que
+  // cambia (editor-servidor/paginas.js). Debajo de cada bloque se pueden
+  // añadir textos nuevos (b.hijos) y los bloques se pueden quitar (b.quitado).
   var listaPaginas = null;
-  var pagina = null;   // { ruta, sha, revision, bloques: [{i, etiqueta, texto}] }
+  var pagina = null;   // { ruta, sha, revision, bloques: [{i, etiqueta, texto, nuevo, permite, quitable, quitado, hijos}] }
   var NOMBRE_BLOQUE = { h2: "Título", h3: "Subtítulo", h4: "Subtítulo", p: "Párrafo", li: "Elemento de lista",
     summary: "Pregunta", dd: "Definición", dt: "Término", figcaption: "Pie de foto", td: "Celda", th: "Celda" };
+  var NOMBRE_NUEVO = { p: "párrafo", li: "elemento de lista", h2: "título", h3: "subtítulo", pregunta: "pregunta desplegable" };
 
   function cambiosPagina() {
     if (!pagina) return 0;
-    return pagina.bloques.filter(function (b) { return b.nuevo !== b.texto; }).length;
+    return pagina.bloques.reduce(function (n, b) {
+      return n + (b.quitado ? 1 : b.nuevo !== b.texto ? 1 : 0) + b.hijos.length;
+    }, 0);
   }
 
-  function cargarListaPaginas() {
+  function textoOpcion(r) {
+    var o = document.createElement("option");
+    o.value = r.valor;
+    o.textContent = r.texto;
+    return o;
+  }
+
+  function cargarListaPaginas(elegir, aviso) {
     estado("paginas", '<p class="cargando">Cargando…</p>');
     pedir("GET", "/paginas").then(function (r) {
       listaPaginas = r.paginas;
       var sel = $("sel-pagina");
       sel.innerHTML = '<option value="">Elige una página…</option>';
       r.paginas.forEach(function (p) {
-        var o = document.createElement("option");
-        o.value = p.ruta;
-        o.textContent = p.titulo + (p.revision ? "  ·  revisada" : "  ·  sin revisar");
-        sel.appendChild(o);
+        sel.appendChild(textoOpcion({ valor: p.ruta, texto: p.titulo + (p.revision ? "  ·  revisada" : "  ·  sin revisar") }));
       });
-      estado("paginas", "");
+      estado("paginas", aviso ? '<p class="aviso-bien">' + aviso + "</p>" : "");
+      if (elegir) { sel.value = elegir; abrirPagina(elegir, aviso); }
     }).catch(function (e) { estado("paginas", '<p class="aviso-error">' + e.message + "</p>"); });
   }
 
   function actualizarGuardarPagina() {
     var n = cambiosPagina();
     $("texto-guardar-pagina").textContent = n
-      ? (n === 1 ? "Has cambiado 1 texto." : "Has cambiado " + n + " textos.")
+      ? (n === 1 ? "Hay 1 cambio sin guardar." : "Hay " + n + " cambios sin guardar.")
       : "Aún no has cambiado nada.";
     $("guardar-pagina").disabled = n === 0;
     $("revisar-pagina").hidden = sesion.rol !== "medica";
   }
 
-  function pintarPagina() {
+  // Opciones de «Añadir debajo» que dejan el orden válido: tras una pregunta
+  // desplegable solo caben más preguntas
+  function opcionesNuevo(b, posicion) {
+    return b.permite.filter(function (t) {
+      if (t === "pregunta") return true;
+      return !b.hijos.slice(0, posicion).some(function (h) { return h.tipo === "pregunta"; }) &&
+        !b.hijos.slice(posicion).some(function (h) { return h.tipo === "pregunta"; });
+    });
+  }
+
+  function menuAnadir(b, posicion) {
+    var opciones = opcionesNuevo(b, posicion);
+    if (!opciones.length) return null;
+    var sel = document.createElement("select");
+    sel.className = "anadir-debajo";
+    sel.setAttribute("aria-label", "Añadir debajo de este texto");
+    sel.appendChild(textoOpcion({ valor: "", texto: "Añadir debajo…" }));
+    opciones.forEach(function (t) { sel.appendChild(textoOpcion({ valor: t, texto: "Un " + NOMBRE_NUEVO[t] })); });
+    sel.addEventListener("change", function () {
+      if (!sel.value) return;
+      var h = { tipo: sel.value, texto: "", respuesta: "" };
+      b.hijos.splice(posicion, 0, h);
+      pintarPagina(h);
+    });
+    return sel;
+  }
+
+  function cajaBloque(b) {
+    var caja = document.createElement("div");
+    caja.className = "bloque bloque-" + b.etiqueta + (b.quitado ? " quitado" : "");
+    var id = "bloque-" + b.i;
+    var cab = document.createElement("div");
+    cab.className = "bloque-cabecera";
+    var et = document.createElement("label");
+    et.htmlFor = id;
+    et.textContent = (NOMBRE_BLOQUE[b.etiqueta] || "Texto") + (b.quitado ? " (se quitará al guardar)" : "");
+    cab.appendChild(et);
+    if (b.quitable) {
+      var q = document.createElement("button");
+      q.type = "button";
+      q.className = "boton-texto";
+      q.textContent = b.quitado ? "Deshacer" : "Quitar";
+      q.addEventListener("click", function () {
+        if (!b.quitado && b.etiqueta !== "li" && b.etiqueta !== "p" && !confirm("¿Quitar este texto de la página? Se quitará de la web al guardar.")) return;
+        b.quitado = !b.quitado;
+        pintarPagina();
+      });
+      cab.appendChild(q);
+    }
+    var area = document.createElement("textarea");
+    area.id = id;
+    area.value = b.nuevo;
+    area.disabled = !!b.quitado;
+    area.rows = Math.max(1, Math.ceil(b.texto.length / 90));
+    area.addEventListener("input", function () {
+      b.nuevo = area.value;
+      caja.classList.toggle("cambiado", b.nuevo !== b.texto);
+      mensaje("mensaje-pagina", "");
+      actualizarGuardarPagina();
+    });
+    caja.classList.toggle("cambiado", b.nuevo !== b.texto);
+    caja.append(cab, area);
+    return caja;
+  }
+
+  function cajaNuevo(b, h, posicion) {
+    var caja = document.createElement("div");
+    caja.className = "bloque bloque-nuevo bloque-" + (h.tipo === "pregunta" ? "h2" : h.tipo);
+    var cab = document.createElement("div");
+    cab.className = "bloque-cabecera";
+    var et = document.createElement("label");
+    et.textContent = "Nuevo: " + NOMBRE_NUEVO[h.tipo];
+    cab.appendChild(et);
+    var q = document.createElement("button");
+    q.type = "button";
+    q.className = "boton-texto";
+    q.textContent = "Quitar";
+    q.addEventListener("click", function () { b.hijos.splice(b.hijos.indexOf(h), 1); pintarPagina(); });
+    cab.appendChild(q);
+    caja.appendChild(cab);
+    h.campo = null;
+    var campos = h.tipo === "pregunta" ? [["texto", "Pregunta"], ["respuesta", "Respuesta"]] : [["texto", ""]];
+    campos.forEach(function (c) {
+      if (c[1]) { var l = document.createElement("span"); l.className = "nota"; l.textContent = c[1]; caja.appendChild(l); }
+      var area = document.createElement("textarea");
+      area.value = h[c[0]];
+      area.rows = c[0] === "respuesta" ? 3 : 2;
+      area.setAttribute("aria-label", "Nuevo " + NOMBRE_NUEVO[h.tipo] + (c[1] ? ": " + c[1].toLowerCase() : ""));
+      area.addEventListener("input", function () { h[c[0]] = area.value; mensaje("mensaje-pagina", ""); actualizarGuardarPagina(); });
+      caja.appendChild(area);
+      h.campo = h.campo || area;
+    });
+    return caja;
+  }
+
+  function pintarPagina(enfocar) {
     var cont = $("lista-bloques");
     cont.innerHTML = "";
     $("resumen-pagina").innerHTML = "";
@@ -1034,30 +1168,36 @@
     web.rel = "noopener";
     web.textContent = "Ver la página en la web";
     var estadoRev = pagina.revision
-      ? "Revisada por " + textoRevision(pagina.revision) + ". Si se cambia un texto, la revisión se borra hasta que se marque otra vez. "
+      ? "Revisada por " + textoRevision(pagina.revision) + ". Si se cambia algo, la revisión se borra hasta que se marque otra vez. "
       : "Nadie ha revisado todavía esta página. ";
     $("resumen-pagina").append(estadoRev, web, ".");
     pagina.bloques.forEach(function (b) {
-      var caja = document.createElement("div");
-      caja.className = "bloque bloque-" + b.etiqueta;
-      var id = "bloque-" + b.i;
-      var et = document.createElement("label");
-      et.htmlFor = id;
-      et.textContent = NOMBRE_BLOQUE[b.etiqueta] || "Texto";
-      var area = document.createElement("textarea");
-      area.id = id;
-      area.value = b.texto;
-      area.rows = Math.max(1, Math.ceil(b.texto.length / 90));
-      area.addEventListener("input", function () {
-        b.nuevo = area.value;
-        caja.classList.toggle("cambiado", b.nuevo !== b.texto);
-        mensaje("mensaje-pagina", "");
-        actualizarGuardarPagina();
+      cont.appendChild(cajaBloque(b));
+      var m = b.quitado ? null : menuAnadir(b, 0);
+      if (m) cont.appendChild(m);
+      b.hijos.forEach(function (h, k) {
+        cont.appendChild(cajaNuevo(b, h, k));
+        var mh = menuAnadir(b, k + 1);
+        if (mh) cont.appendChild(mh);
       });
-      caja.append(et, area);
-      cont.appendChild(caja);
     });
+    $("borrar-pagina").parentNode.hidden = !pagina.creada;
     actualizarGuardarPagina();
+    if (enfocar && enfocar.campo) enfocar.campo.focus();
+  }
+
+  function abrirPagina(ruta, aviso) {
+    pagina = null;
+    $("contenido-paginas").hidden = true;
+    if (!ruta) { estado("paginas", ""); return; }
+    estado("paginas", '<p class="cargando">Cargando la página…</p>');
+    pedir("GET", "/paginas/" + ruta).then(function (r) {
+      r.bloques.forEach(function (b) { b.nuevo = b.texto; b.quitado = false; b.hijos = []; });
+      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, creada: r.creada, bloques: r.bloques };
+      estado("paginas", aviso ? '<p class="aviso-bien">' + aviso + "</p>" : "");
+      $("contenido-paginas").hidden = false;
+      pintarPagina();
+    }).catch(function (e) { estado("paginas", '<p class="aviso-error">' + e.message + "</p>"); });
   }
 
   $("sel-pagina").addEventListener("change", function () {
@@ -1066,33 +1206,31 @@
       $("sel-pagina").value = pagina.ruta;
       return;
     }
-    pagina = null;
-    $("contenido-paginas").hidden = true;
-    if (!ruta) { estado("paginas", ""); return; }
-    estado("paginas", '<p class="cargando">Cargando la página…</p>');
-    pedir("GET", "/paginas/" + ruta).then(function (r) {
-      r.bloques.forEach(function (b) { b.nuevo = b.texto; });
-      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, bloques: r.bloques };
-      estado("paginas", "");
-      $("contenido-paginas").hidden = false;
-      pintarPagina();
-    }).catch(function (e) { estado("paginas", '<p class="aviso-error">' + e.message + "</p>"); });
+    abrirPagina(ruta);
   });
 
   function guardarPagina(revisada) {
     if (!pagina) return;
-    var cambios = pagina.bloques.filter(function (b) { return b.nuevo !== b.texto; })
-      .map(function (b) { return { i: b.i, antes: b.texto, despues: b.nuevo }; });
+    var cambios = [], quitar = [], nuevos = [], vacio = false;
+    pagina.bloques.forEach(function (b) {
+      if (b.quitado) quitar.push({ i: b.i, antes: b.texto });
+      else if (b.nuevo !== b.texto) cambios.push({ i: b.i, antes: b.texto, despues: b.nuevo });
+      b.hijos.forEach(function (h) {
+        if (!h.texto.trim() || (h.tipo === "pregunta" && !h.respuesta.trim())) vacio = true;
+        nuevos.push({ despues_de: b.i, tipo: h.tipo, texto: h.texto, respuesta: h.respuesta });
+      });
+    });
+    if (vacio) { mensaje("mensaje-pagina", "Hay un texto nuevo sin escribir. Escríbelo o quítalo."); return; }
     $("guardar-pagina").disabled = true;
     $("revisar-pagina").disabled = true;
     mensaje("mensaje-pagina", "Guardando… (tarda unos segundos)");
     var ruta = pagina.ruta;
-    pedir("PUT", "/paginas/" + ruta, { sha: pagina.sha, cambios: cambios, revisada: !!revisada }).then(function () {
-      // vuelve a leer la página para tener el sha y la revisión al día
+    pedir("PUT", "/paginas/" + ruta, { sha: pagina.sha, cambios: cambios, quitar: quitar, nuevos: nuevos, revisada: !!revisada }).then(function () {
+      // vuelve a leer la página para tener los números, el sha y la revisión al día
       return pedir("GET", "/paginas/" + ruta);
     }).then(function (r) {
-      r.bloques.forEach(function (b) { b.nuevo = b.texto; });
-      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, bloques: r.bloques };
+      r.bloques.forEach(function (b) { b.nuevo = b.texto; b.quitado = false; b.hijos = []; });
+      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, creada: r.creada, bloques: r.bloques };
       var op = Array.prototype.filter.call($("sel-pagina").options, function (o) { return o.value === ruta; })[0];
       if (op) op.textContent = op.textContent.replace(/·.*$/, "·  ") + (r.revision ? "revisada" : "sin revisar");
       pintarPagina();
@@ -1107,6 +1245,44 @@
   $("revisar-pagina").addEventListener("click", function () {
     if (!confirm("La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy. ¿Publicar la revisión?")) return;
     guardarPagina(true);
+  });
+
+  // Página nueva: sección, título, descripción corta y primer párrafo
+  $("nueva-pagina").addEventListener("click", function () {
+    var f = $("form-nueva-pagina");
+    f.hidden = !f.hidden;
+    if (!f.hidden) $("np-seccion").focus();
+  });
+  $("np-cancelar").addEventListener("click", function () { $("form-nueva-pagina").hidden = true; });
+  $("form-nueva-pagina").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var boton = $("np-crear");
+    boton.disabled = true;
+    mensaje("mensaje-nueva-pagina", "Creando la página… (tarda unos segundos)", true);
+    pedir("POST", "/paginas", {
+      seccion: $("np-seccion").value, titulo: $("np-titulo").value,
+      descripcion: $("np-descripcion").value, parrafo: $("np-parrafo").value
+    }).then(function (r) {
+      $("form-nueva-pagina").reset();
+      $("form-nueva-pagina").hidden = true;
+      mensaje("mensaje-nueva-pagina", "");
+      pagina = null;
+      cargarListaPaginas(r.ruta, "Página creada. Sale en el menú de su sección en un par de minutos. Añade más textos y márcala como revisada cuando esté lista.");
+    }).catch(function (e) { mensaje("mensaje-nueva-pagina", e.message); })
+      .then(function () { boton.disabled = false; });
+  });
+
+  $("borrar-pagina").addEventListener("click", function () {
+    if (!pagina) return;
+    var ruta = pagina.ruta;
+    if (!confirm("¿Borrar la página «" + ruta.split("/").pop() + "» de la web? También sale del menú y de la portada de su sección. Si otra página la enlaza, no se borra.")) return;
+    mensaje("mensaje-pagina", "Borrando… (tarda unos segundos)", true);
+    pedir("DELETE", "/paginas/" + ruta).then(function () {
+      pagina = null;
+      $("contenido-paginas").hidden = true;
+      mensaje("mensaje-pagina", "");
+      cargarListaPaginas(null, "Página borrada. La web se actualiza en un par de minutos.");
+    }).catch(function (e) { mensaje("mensaje-pagina", e.message); });
   });
 
   // ---------- mi contraseña ----------

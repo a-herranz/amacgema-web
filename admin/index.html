@@ -159,9 +159,33 @@
 
       <section class="panel" id="panel-paginas" hidden>
         <h1>Páginas médicas</h1>
-        <p class="ayuda">Elige una página de «Hablando de cáncer», cambia el texto que haga falta y pulsa «Guardar y publicar». Solo se cambian los textos: las imágenes, los botones y el orden los cambia una administradora. Para un enlace, escribe <code>[texto del enlace](pagina.html)</code>; para negrita, <code>**así**</code>.</p>
-        <label for="sel-pagina">Página</label>
-        <select id="sel-pagina"></select>
+        <p class="ayuda">Elige una página de «Hablando de cáncer», cambia el texto que haga falta y pulsa «Guardar y publicar». Se pueden cambiar textos, añadir un párrafo, un elemento de lista, un título, un subtítulo o una pregunta desplegable debajo de otro texto, quitarlos, y crear o borrar páginas. Las imágenes, los botones y las tarjetas los cambia una administradora. Para un enlace, escribe <code>[texto del enlace](pagina.html)</code>; para negrita, <code>**así**</code>.</p>
+        <div class="barra-paginas">
+          <div>
+            <label for="sel-pagina">Página</label>
+            <select id="sel-pagina"></select>
+          </div>
+          <button type="button" class="boton-secundario" id="nueva-pagina">Nueva página</button>
+        </div>
+        <form class="revisar" id="form-nueva-pagina" hidden>
+          <h2>Nueva página</h2>
+          <p class="ayuda">Sale en el menú y en la portada de la sección que elijas. Después puedes añadirle más textos.</p>
+          <label for="np-seccion">Sección</label>
+          <select id="np-seccion" required>
+            <option value="mama">Cáncer de mama</option>
+            <option value="gine">Cáncer ginecológico</option>
+            <option value="generales">Aspectos generales</option>
+          </select>
+          <label for="np-titulo">Título <span class="nota">(el nombre de la página sale de él)</span></label>
+          <input id="np-titulo" maxlength="90" required>
+          <label for="np-descripcion">Descripción corta <span class="nota">(una frase, entre 20 y 200 letras)</span></label>
+          <textarea id="np-descripcion" rows="2" maxlength="200" required></textarea>
+          <label for="np-parrafo">Primer párrafo</label>
+          <textarea id="np-parrafo" rows="4" maxlength="3000" required></textarea>
+          <p class="mensaje" id="mensaje-nueva-pagina" role="alert"></p>
+          <button type="submit" class="boton" id="np-crear">Crear la página</button>
+          <button type="button" class="boton-secundario" id="np-cancelar">Cancelar</button>
+        </form>
         <div class="estado" id="estado-paginas"></div>
         <div id="contenido-paginas" hidden>
           <p class="nota" id="resumen-pagina"></p>
@@ -173,6 +197,7 @@
             <button type="button" class="boton" id="guardar-pagina" disabled>Guardar y publicar</button>
             <button type="button" class="boton-secundario" id="revisar-pagina" hidden>Marcar como revisada y publicar</button>
           </div>
+          <p class="ayuda"><button type="button" class="boton-texto" id="borrar-pagina">Borrar esta página</button> Solo se pueden borrar las páginas creadas desde el editor, y solo si ninguna otra página las enlaza.</p>
         </div>
       </section>
 

@@ -15,7 +15,8 @@
 // Secretos (npx wrangler secret put ...): GITHUB_TOKEN, FIRMA, CLAVE_ADMIN.
 // Configuración: wrangler.toml. Guía: EDITOR.md.
 
-import { CARPETA_PAGINAS, esRutaDePagina, leerPagina, aplicar } from "./paginas.js";
+import { CARPETA_PAGINAS, SECCIONES, esRutaDePagina, leerPagina, aplicar, validarNueva, paginaNueva, anadirAlMenu,
+  anadirAPortada, quitarEnlaces } from "./paginas.js";
 
 const ARCHIVOS = {
   agenda: "datos/agenda.json", actualidad: "datos/actualidad.json", regalos: "datos/regalos.json",
@@ -164,8 +165,12 @@ function validar(nombre, datos) {
   if (nombre === "preguntas") {
     const secciones = datos.secciones;
     if (!Array.isArray(secciones) || !secciones.length || secciones.length > 20) return ["Las secciones no son válidas."];
+    const titulos = new Set();
     for (const sec of secciones) {
       if (!texto(sec.titulo)) errores.push("Hay una sección sin título.");
+      else if (titulos.has(texto(sec.titulo).toLowerCase())) errores.push(`Hay dos secciones llamadas «${texto(sec.titulo)}». Cámbiale el nombre a una.`);
+      titulos.add(texto(sec.titulo).toLowerCase());
+      if (Array.isArray(sec.preguntas) && !sec.preguntas.length) errores.push(`«${texto(sec.titulo)}»: añade al menos una pregunta o quita la sección.`);
       const preguntas = sec.preguntas;
       if (!Array.isArray(preguntas) || preguntas.length > 60) { errores.push(`«${texto(sec.titulo)}»: las preguntas no son válidas.`); continue; }
       for (const p of preguntas) {
@@ -293,18 +298,24 @@ function limpiar(nombre, datos) {
 //   navegador en «revision» se ignora.
 // - Si el texto de una sección médica cambia sin esa marca (lo toque quien lo
 //   toque), la revisión anterior se borra: ya no vale.
-// - La revisora médica solo cambia las preguntas de las secciones médicas; el
+// - La revisora médica solo cambia las secciones médicas (preguntas, y añadir,
+//   renombrar o quitar secciones); el
 //   resto del archivo es el que ya había.
 function fusionarPreguntas(guardado, nuevo, sesion, revisada, hoy) {
   const antes = guardado.secciones || [];
   const mismas = (a, b) => JSON.stringify(a.preguntas || []) === JSON.stringify(b.preguntas || []);
   let secciones;
   if (sesion.rol === "medica") {
+    // Puede añadir, cambiar de título y quitar secciones médicas; las demás
+    // tienen que seguir tal cual y en el mismo orden relativo
     const ns = nuevo.secciones || [];
-    if (ns.length !== antes.length || ns.some((s, i) => texto(s.titulo) !== antes[i].titulo || (s.medica === true) !== (antes[i].medica === true))) {
+    const fijas = antes.filter((a) => a.medica !== true);
+    const fijasNuevas = ns.filter((s) => s.medica !== true);
+    if (fijasNuevas.length !== fijas.length || fijasNuevas.some((s, i) => texto(s.titulo) !== fijas[i].titulo)) {
       return { error: "La página ha cambiado mientras editabas. Recarga y vuelve a hacer tu cambio." };
     }
-    secciones = antes.map((a, i) => (a.medica === true ? { ...a, preguntas: ns[i].preguntas } : a));
+    let k = 0;
+    secciones = ns.map((s) => (s.medica === true ? { ...s, medica: true } : fijas[k++]));
   } else {
     secciones = nuevo.secciones || [];
   }
@@ -345,6 +356,70 @@ async function commitArchivos(env, mensaje, entradas) {
     body: JSON.stringify({ sha: commit.cuerpo.sha, force: false }),
   });
   return mover.ok ? null : mover.status;
+}
+
+// Crea una página en una sección: el archivo, su enlace en el menú de la
+// sección y su fila en la portada, en un solo commit.
+async function crearPagina(env, sesion, d, responder, error) {
+  const v = validarNueva(d);
+  if (v.error) return error(v.error, 422);
+  const s = SECCIONES[v.seccion];
+  const arbol = await github(env, "/git/trees/" + env.RAMA + "?recursive=1");
+  if (!arbol.ok) return error("No se ha podido leer de GitHub (" + arbol.status + ").", 502);
+  // Los nombres de página no se repiten en toda la web (todas salen a la misma carpeta)
+  const existe = arbol.cuerpo.tree.some((e) => e.path.startsWith("pages/") && e.path.split("/").pop() === v.archivo);
+  if (existe) return error("Ya hay una página con ese nombre (" + v.archivo + "). Cambia un poco el título.", 409);
+  const rutaMenu = "templates/subnav/" + s.subnav + ".html", rutaPortada = CARPETA_PAGINAS + s.portada;
+  const [menu, portada] = await Promise.all([github(env, "/contents/" + rutaMenu + "?ref=" + env.RAMA), github(env, "/contents/" + rutaPortada + "?ref=" + env.RAMA)]);
+  if (!menu.ok || !portada.ok) return error("No se ha podido leer la sección de GitHub.", 502);
+  const nuevoMenu = anadirAlMenu(b64aUtf8(menu.cuerpo.content).replace(/\r\n/g, "\n"), v.archivo, v.titulo);
+  const nuevaPortada = anadirAPortada(b64aUtf8(portada.cuerpo.content).replace(/\r\n/g, "\n"), v.archivo, v.titulo, v.descripcion);
+  if (!nuevoMenu || !nuevaPortada) return error("No encuentro dónde poner la página en esa sección. Pídeselo a una administradora.", 500);
+  const fallo = await commitArchivos(env, `Editor (${sesion.usuario}): crea la página ${v.archivo}`, [
+    { path: CARPETA_PAGINAS + s.carpeta + v.archivo, mode: "100644", type: "blob", content: paginaNueva(v) },
+    { path: rutaMenu, mode: "100644", type: "blob", content: nuevoMenu },
+    { path: rutaPortada, mode: "100644", type: "blob", content: nuevaPortada },
+  ]);
+  if (fallo === 409 || fallo === 422) return error("Otra persona ha guardado cambios mientras tanto. Vuelve a intentarlo.", 409);
+  if (fallo) return error("GitHub no ha aceptado el cambio (" + fallo + ").", 502);
+  return responder({ ok: true, ruta: s.carpeta + v.archivo });
+}
+
+// Borra una página solo si la creó el editor (lleva «creada: editor» en la
+// cabecera) y ninguna otra página de «Hablando de cáncer» la enlaza: si no,
+// la web dejaría de publicarse por un enlace roto. Las páginas de siempre
+// las borra una administradora a mano, porque hay más sitios que las nombran.
+async function borrarPagina(env, sesion, rel, responder, error) {
+  const nombre = rel.split("/").pop();
+  const seccion = Object.values(SECCIONES).find((s) => rel.startsWith(s.carpeta));
+  const propia = CARPETA_PAGINAS + rel;
+  const actual = await github(env, "/contents/" + propia + "?ref=" + env.RAMA);
+  if (!actual.ok) return error("No se ha podido leer de GitHub (" + actual.status + ").", 502);
+  if (!seccion || !/^creada: editor$/m.test(b64aUtf8(actual.cuerpo.content))) {
+    return error("Esta página no se puede borrar desde el editor: solo las que se crean desde aquí. Si hay que borrarla, díselo a una administradora.", 403);
+  }
+  const rutaMenu = "templates/subnav/" + seccion.subnav + ".html", rutaPortada = CARPETA_PAGINAS + seccion.portada;
+  const arbol = await github(env, "/git/trees/" + env.RAMA + "?recursive=1");
+  if (!arbol.ok) return error("No se ha podido leer de GitHub (" + arbol.status + ").", 502);
+  const otras = arbol.cuerpo.tree.map((e) => e.path)
+    .filter((p) => p.startsWith(CARPETA_PAGINAS) && p.endsWith(".html") && p !== propia && p !== rutaPortada);
+  const leidas = await Promise.all(otras.map((p) => github(env, "/contents/" + p + "?ref=" + env.RAMA)));
+  if (leidas.some((r) => !r.ok)) return error("No he podido comprobar si otras páginas enlazan a esta. No se borra por seguridad.", 502);
+  const enlazan = otras.filter((p, i) => b64aUtf8(leidas[i].cuerpo.content).includes(nombre));
+  if (enlazan.length) {
+    return error("No se puede borrar: estas páginas la enlazan: " + enlazan.slice(0, 4).map((p) => p.split("/").pop()).join(", ") +
+      ". Quita primero esos enlaces.", 409);
+  }
+  const [menu, portada] = await Promise.all([github(env, "/contents/" + rutaMenu + "?ref=" + env.RAMA), github(env, "/contents/" + rutaPortada + "?ref=" + env.RAMA)]);
+  if (!menu.ok || !portada.ok) return error("No se ha podido leer la sección de GitHub.", 502);
+  const fallo = await commitArchivos(env, `Editor (${sesion.usuario}): borra la página ${nombre}`, [
+    { path: propia, mode: "100644", type: "blob", sha: null },
+    { path: rutaMenu, mode: "100644", type: "blob", content: quitarEnlaces(b64aUtf8(menu.cuerpo.content).replace(/\r\n/g, "\n"), nombre) },
+    { path: rutaPortada, mode: "100644", type: "blob", content: quitarEnlaces(b64aUtf8(portada.cuerpo.content).replace(/\r\n/g, "\n"), nombre) },
+  ]);
+  if (fallo === 409 || fallo === 422) return error("Otra persona ha guardado cambios mientras tanto. Vuelve a intentarlo.", 409);
+  if (fallo) return error("GitHub no ha aceptado el cambio (" + fallo + ").", 502);
+  return responder({ ok: true });
 }
 
 // ---------- GitHub ----------
@@ -867,6 +942,7 @@ export default {
           }));
           return responder({ paginas });
         }
+        if (ruta === "/paginas" && peticion.method === "POST") return await crearPagina(env, sesion, await cuerpo(), responder, error);
         const rel = decodeURIComponent(ruta.slice("/paginas/".length));
         if (!esRutaDePagina(rel)) return error("No encontrado", 404);
         const archivo = CARPETA_PAGINAS + rel;
@@ -878,6 +954,7 @@ export default {
           if (!pg) return error("La página no tiene el formato esperado.", 500);
           return responder({ ...pg, sha: actual.cuerpo.sha });
         }
+        if (peticion.method === "DELETE") return await borrarPagina(env, sesion, rel, responder, error);
         if (peticion.method === "PUT") {
           const d = await cuerpo();
           if (actual.cuerpo.sha !== d.sha)
@@ -892,9 +969,14 @@ export default {
           const hoy = fechaMadrid(new Date().toISOString());
           // La firma solo la pone el servidor; cualquier cambio sin marca la borra
           const nuevaRevision = revisada ? `${sesion.nombre}, ${sesion.cargo} · ${hoy}` : undefined;
-          let r = aplicar(fuente, cambios, nuevaRevision);
+          const lista = (v) => (Array.isArray(v) ? v : []).slice(0, 200);
+          const quitar = lista(d.quitar).map((q) => ({ i: Number(q.i), antes: texto(q.antes) }));
+          const nuevos = lista(d.nuevos).map((n) => ({ despues_de: Number(n.despues_de), tipo: texto(n.tipo), texto: texto(n.texto), respuesta: texto(n.respuesta) }));
+          if (quitar.some((q) => !Number.isInteger(q.i) || q.i < 0) || nuevos.some((n) => !Number.isInteger(n.despues_de) || n.despues_de < 0))
+            return error("Cambio no válido.", 422);
+          let r = aplicar(fuente, { cambios, quitar, nuevos }, nuevaRevision);
           if (r.error) return error(r.error, r.error.startsWith("La página ha cambiado") ? 409 : 422);
-          if (!revisada && r.hubo) r = aplicar(r.texto, [], "");
+          if (!revisada && r.hubo) r = aplicar(r.texto, {}, "");
           if (r.texto === fuente) return responder({ ok: true });
           const fallo = await commitArchivos(env, `Editor (${sesion.usuario}): ${revisada ? "marca como revisado" : "cambia"} ${archivo}`,
             [{ path: archivo, mode: "100644", type: "blob", content: r.texto }]);

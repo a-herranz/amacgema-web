@@ -135,7 +135,9 @@ cáncer» (mama, ginecológico y generales).
 
 1. Pestaña **«Textos médicos»**. Cada pregunta se abre para cambiar la
    pregunta y la respuesta. «Añadir pregunta» y «Quitar esta pregunta»
-   funcionan igual que en la Agenda.
+   funcionan igual que en la Agenda. El título de cada sección se cambia
+   en su cuadro, «Quitar sección» la quita con todas sus preguntas, y
+   «Añadir sección» (abajo) crea otra.
 2. Un enlace dentro de una respuesta se escribe `[texto](pagina.html)`
    (una página de la web) o `[texto](https://...)`. Si está mal escrito, el
    editor lo dice al guardar.
@@ -156,10 +158,32 @@ cáncer» (mama, ginecológico y generales).
    página. **«Marcar como revisada y publicar»** guarda y firma la página
    entera: sale «Revisado por *Nombre*, *cargo*», el aviso de IA deja de
    salir y los datos para Google (`MedicalWebPage`) llevan quién y cuándo.
-4. Solo se cambia texto. No se pueden añadir ni quitar párrafos, imágenes,
-   botones ni tarjetas, ni se ven los bloques con marcadores o formatos
-   especiales (algunos botones, la guía de enlaces, el correo de trabajo
-   social): los cambia una administradora en el código.
+4. **Añadir texto.** Debajo de cada cuadro hay un desplegable «Añadir
+   debajo…» con lo que cabe en ese sitio: un párrafo, un elemento de lista
+   (solo debajo de otro elemento), un título o subtítulo (en el cuerpo de
+   la página) o una pregunta desplegable con su respuesta. Lo nuevo sale con
+   borde discontinuo; «Quitar» lo descarta.
+5. **Quitar texto.** «Quitar» en un párrafo, elemento de lista, título o
+   pregunta desplegable (se va la pregunta entera). No deja quitar el único
+   elemento de una lista ni un título que otras páginas enlazan por dentro
+   (ve un aviso): eso lo hace una administradora.
+6. **Página nueva.** «Nueva página»: sección (mama, ginecológico o aspectos
+   generales), título, descripción corta y primer párrafo. El servidor crea
+   el archivo, la pone en el menú de la sección y en su portada, y la deja
+   abierta para seguir añadiendo texto. Su nombre sale del título y no puede
+   repetir el de otra página.
+7. **Borrar página.** Solo las creadas desde el editor (llevan `creada: editor`
+   en la cabecera), y solo si ninguna otra página de «Hablando de cáncer» las
+   enlaza. Se borra el archivo y su fila en el menú y en la portada. Las
+   páginas de siempre las borra una administradora, porque otros sitios
+   (la portada de Hablando de cáncer, `scripts/build.py`...) las nombran.
+
+Lo que no se puede hacer desde aquí: imágenes, botones, tarjetas, tablas y los
+textos con marcadores especiales (algunos botones, la guía de enlaces, el
+correo de trabajo social). Esos bloques no salen en la lista. Una página
+nueva no entra en los enlaces «Anterior / Siguiente» (`RECORRIDOS` en
+`scripts/build.py`) ni en la portada de Hablando de cáncer: si interesa, lo
+añade una administradora.
 
 La firma va en la cabecera de la página (`revision:`), como ya hacía el
 build; el editor la escribe en el archivo `pages/hablando-de-cancer/...`.
@@ -176,9 +200,13 @@ Reglas que aplica el servidor, no solo el formulario:
 - Si el texto de una sección médica cambia sin marcarla (lo cambie quien lo
   cambie, también una administradora), la revisión anterior se borra:
   ya no vale. La revisora la vuelve a marcar.
-- La revisora solo cambia las preguntas de las secciones médicas de
-  Preguntas frecuentes. Lo demás de la página (horario, servicios...) no lo
-  puede tocar.
+- En «Textos médicos» la revisora cambia las preguntas de las secciones
+  médicas de Preguntas frecuentes y puede añadir, renombrar y quitar
+  secciones médicas (las que crea siempre son médicas). Lo demás de la
+  página (horario, servicios...) no lo puede tocar. Una administradora
+  también puede crear secciones normales; al crear una, el editor le
+  pregunta si es médica. Las secciones no pueden repetir título ni quedar
+  sin preguntas.
 - En las páginas médicas, cada texto se comprueba contra lo que hay
   guardado: si alguien ha cambiado la página mientras tanto, el editor
   pide recargar.

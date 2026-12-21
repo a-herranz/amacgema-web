@@ -31,10 +31,16 @@ document.addEventListener('DOMContentLoaded', function () {
       datos.ruta = window.location.pathname;
       navigator.sendBeacon(meta.content, new Blob([JSON.stringify(datos)], { type: 'text/plain' }));
     };
+    // Solo en la primera página de la visita: de dónde llega (el navegador
+    // da la dirección anterior y el servidor guarda solo su dominio) y si es
+    // un móvil, una tablet o un ordenador (por el ancho de pantalla)
+    var ancho = Math.min(window.screen.width || 0, window.innerWidth || 0) || window.innerWidth || 0;
     avisar({
       titulo: document.title,
       seccion: document.body.getAttribute('data-seccion') || '',
-      entrada: entrada
+      entrada: entrada,
+      origen: entrada ? document.referrer : '',
+      dispositivo: entrada ? (ancho < 600 ? 'movil' : ancho < 1024 ? 'tablet' : 'escritorio') : ''
     });
 
     // Clics que interesa contar: llamar, escribir y descargar el tríptico.

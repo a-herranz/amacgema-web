@@ -472,6 +472,10 @@ const ROBOTS = /bot|crawl|spider|slurp|preview|lighthouse|headless|curl|wget|pyt
 // Clics que se cuentan (los manda js/script.js). Solo cuentan pulsaciones: no
 // se sabe si la llamada o el correo se llegó a hacer.
 const EVENTOS = ["llamar", "escribir-correo", "descargar-triptico"];
+const DISPOSITIVOS = ["movil", "tablet", "escritorio"];
+const MAX_ORIGENES_DIA = 40; // tope de orígenes distintos al día
+const BUSCADORES = /(^|\.)(google|bing|duckduckgo|ecosia|yahoo|qwant|startpage|yandex|baidu)\./i;
+const REDES = /(^|\.)(facebook|instagram|whatsapp|t|twitter|x|linkedin|youtube|pinterest|tiktok|telegram|threads)\.(com|me|co|org|net)$|^l\.(facebook|instagram)\.com$|^lm\.facebook\.com$/i;
 const MAX_PAGINAS_DIA = 400; // tope de páginas distintas al día, contra relleno de basura
 const DIAS_GUARDADOS = 400;
 
@@ -485,7 +489,23 @@ async function prepararEstadisticas(db) {
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS clics (dia TEXT NOT NULL, evento TEXT NOT NULL, ruta TEXT NOT NULL, " +
     "n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, evento, ruta))").run();
+  // Contexto de cada visita (de dónde llega, desde qué dispositivo, a qué hora):
+  // contadores sueltos, sin relación entre sí ni con la persona
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS contexto (dia TEXT NOT NULL, tipo TEXT NOT NULL, valor TEXT NOT NULL, " +
+    "n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, tipo, valor))").run();
   tablaLista = true;
+}
+
+// De dónde llega una visita, sin guardar la dirección completa: solo una
+// categoría o el dominio. «» = directo (o el navegador no lo dice).
+function origenDe(referrer, hostPropio) {
+  let host;
+  try { host = new URL(String(referrer || "")).hostname.toLowerCase().replace(/^www\./, ""); } catch (e) { return "Directo"; }
+  if (!host || host === hostPropio) return "Directo";
+  if (BUSCADORES.test(host)) return "Buscadores";
+  if (REDES.test(host)) return "Redes sociales";
+  return /^[a-z0-9.-]{3,60}$/.test(host) ? "Web: " + host : "Otras webs";
 }
 
 // Fecha de hoy en España (AAAA-MM-DD), para que el «día» cambie a medianoche de allí
@@ -526,12 +546,24 @@ async function contarVisita(env, peticion, d) {
     "ON CONFLICT (dia, ruta) DO UPDATE SET vistas = vistas + 1, entradas = entradas + ?5, " +
     "seccion = excluded.seccion, titulo = excluded.titulo")
     .bind(dia, ruta, seccion, titulo, entrada).run();
+  // De dónde llega, desde qué dispositivo y a qué hora: solo en la primera página de cada visita
+  if (entrada) {
+    const hora = new Intl.DateTimeFormat("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", hour12: false }).format(new Date()).slice(0, 2);
+    const pares = [["hora", hora], ["origen", origenDe(d.origen, new URL(origen).hostname.replace(/^www\./, ""))]];
+    if (DISPOSITIVOS.includes(d.dispositivo)) pares.push(["dispositivo", d.dispositivo]);
+    await env.ESTADISTICAS.batch(pares.map(([tipo, valor]) => env.ESTADISTICAS.prepare(
+      "INSERT INTO contexto (dia, tipo, valor, n) SELECT ?1, ?2, ?3, 1 " +
+      "WHERE ?2 <> 'origen' OR (SELECT COUNT(*) FROM contexto WHERE dia = ?1 AND tipo = 'origen') < " + MAX_ORIGENES_DIA +
+      " OR EXISTS (SELECT 1 FROM contexto WHERE dia = ?1 AND tipo = ?2 AND valor = ?3) " +
+      "ON CONFLICT (dia, tipo, valor) DO UPDATE SET n = n + 1").bind(dia, tipo, valor)));
+  }
   // De vez en cuando, se borra lo más antiguo
   if (Math.random() < 0.01) {
     const limite = diaDeHoy(new Date(Date.now() - DIAS_GUARDADOS * 864e5));
     await env.ESTADISTICAS.batch([
       env.ESTADISTICAS.prepare("DELETE FROM visitas WHERE dia < ?1").bind(limite),
       env.ESTADISTICAS.prepare("DELETE FROM clics WHERE dia < ?1").bind(limite),
+      env.ESTADISTICAS.prepare("DELETE FROM contexto WHERE dia < ?1").bind(limite),
     ]);
   }
 }
@@ -540,13 +572,29 @@ async function resumenEstadisticas(env, dias) {
   await prepararEstadisticas(env.ESTADISTICAS);
   const desde = diaDeHoy(new Date(Date.now() - (dias - 1) * 864e5));
   const db = env.ESTADISTICAS;
-  const [porDia, porPagina, porSeccion, porClic] = await db.batch([
+  const antes = diaDeHoy(new Date(Date.now() - (2 * dias - 1) * 864e5));
+  const [porDia, porPagina, porSeccion, porClic, previo, contexto, semana, pocas] = await db.batch([
     db.prepare("SELECT dia, SUM(vistas) AS vistas, SUM(entradas) AS visitas FROM visitas WHERE dia >= ?1 GROUP BY dia ORDER BY dia").bind(desde),
     db.prepare("SELECT ruta, MAX(titulo) AS titulo, MAX(seccion) AS seccion, SUM(vistas) AS vistas, SUM(entradas) AS entradas " +
       "FROM visitas WHERE dia >= ?1 GROUP BY ruta ORDER BY vistas DESC, ruta LIMIT 25").bind(desde),
     db.prepare("SELECT seccion, SUM(vistas) AS vistas FROM visitas WHERE dia >= ?1 GROUP BY seccion ORDER BY vistas DESC").bind(desde),
     db.prepare("SELECT evento, ruta, SUM(n) AS n FROM clics WHERE dia >= ?1 GROUP BY evento, ruta ORDER BY n DESC, ruta").bind(desde),
+    db.prepare("SELECT SUM(vistas) AS vistas, SUM(entradas) AS visitas FROM visitas WHERE dia >= ?1 AND dia < ?2").bind(antes, desde),
+    db.prepare("SELECT tipo, valor, SUM(n) AS n FROM contexto WHERE dia >= ?1 GROUP BY tipo, valor ORDER BY n DESC").bind(desde),
+    db.prepare("SELECT CAST(strftime('%w', dia) AS INTEGER) AS d, SUM(entradas) AS visitas, SUM(vistas) AS vistas, COUNT(DISTINCT dia) AS dias " +
+      "FROM visitas WHERE dia >= ?1 GROUP BY d").bind(desde),
+    db.prepare("SELECT ruta, MAX(titulo) AS titulo, SUM(vistas) AS vistas FROM visitas WHERE dia >= ?1 GROUP BY ruta ORDER BY vistas ASC, ruta LIMIT 10").bind(desde),
   ]);
+  const de = (tipo) => contexto.results.filter((f) => f.tipo === tipo).map((f) => ({ valor: f.valor, n: f.n }));
+  const horas = Array.from({ length: 24 }, (_, h) => {
+    const f = contexto.results.find((x) => x.tipo === "hora" && x.valor === String(h).padStart(2, "0"));
+    return { hora: h, n: f ? f.n : 0 };
+  });
+  // Lunes = 0 … domingo = 6; vistas por día (la media), para que un periodo con más lunes no engañe
+  const diasSemana = Array.from({ length: 7 }, (_, i) => {
+    const f = semana.results.find((x) => x.d === (i + 1) % 7);
+    return { dia: i, visitas: f ? f.visitas : 0, media: f && f.dias ? Math.round((f.visitas / f.dias) * 10) / 10 : 0 };
+  });
   // Por cada clic: el total y las 5 páginas desde las que más se pulsa
   const clics = EVENTOS.map((evento) => {
     const filas = porClic.results.filter((f) => f.evento === evento);
@@ -565,7 +613,58 @@ async function resumenEstadisticas(env, dias) {
     visitas: serie.reduce((t, f) => t + f.visitas, 0),
     vistas: serie.reduce((t, f) => t + f.vistas, 0),
     serie, paginas: porPagina.results, secciones: porSeccion.results, clics,
+    anterior: { visitas: (previo.results[0] || {}).visitas || 0, vistas: (previo.results[0] || {}).vistas || 0 },
+    horas, diasSemana, origenes: de("origen"), dispositivos: de("dispositivo"), pocas: pocas.results,
   };
+}
+
+// Cada comprobación termina siempre con ok, aviso o fallo y un texto claro:
+// quien lo lee no tiene por qué saber qué es D1 ni un token.
+async function estadoDelSistema(env) {
+  const pruebas = [];
+  const probar = async (nombre, fn) => {
+    try { pruebas.push({ nombre, ...(await fn()) }); }
+    catch (e) { pruebas.push({ nombre, estado: "fallo", detalle: String((e && e.message) || e).slice(0, 160) }); }
+  };
+  await probar("Usuarios del editor", async () => {
+    const l = await env.USUARIOS.list({ prefix: "u:" });
+    return { estado: "ok", detalle: l.keys.length + (l.keys.length === 1 ? " usuario" : " usuarios") };
+  });
+  await probar("Contador de visitas", async () => {
+    if (!env.ESTADISTICAS) return { estado: "aviso", detalle: "Sin activar: falta la base de datos (ver EDITOR.md)." };
+    await prepararEstadisticas(env.ESTADISTICAS);
+    const f = await env.ESTADISTICAS.prepare("SELECT MAX(dia) AS ultimo, COUNT(*) AS filas FROM visitas").first();
+    if (!f || !f.ultimo) return { estado: "aviso", detalle: "Activo, pero aún no ha recibido ninguna visita." };
+    const dias = Math.round((Date.parse(diaDeHoy()) - Date.parse(f.ultimo)) / 864e5);
+    return dias > 3
+      ? { estado: "aviso", detalle: "Última visita registrada hace " + dias + " días (" + f.ultimo + "). ¿Se ha roto el aviso de la web?" }
+      : { estado: "ok", detalle: "Última visita registrada el " + f.ultimo.split("-").reverse().join("/") + "." };
+  });
+  await probar("GitHub (guardar cambios)", async () => {
+    const r = await github(env, "/commits/" + env.RAMA);
+    if (r.status === 401 || r.status === 403) return { estado: "fallo", detalle: "GitHub no acepta la llave del editor (" + r.status + "): hay que renovarla." };
+    if (!r.ok) return { estado: "fallo", detalle: "GitHub responde " + r.status + "." };
+    const c = r.cuerpo.commit || {};
+    return { estado: "ok", detalle: "Último cambio: " + String((c.committer || {}).date || "").slice(0, 10).split("-").reverse().join("/") + "." };
+  });
+  await probar("Publicación de la web", async () => {
+    const r = await github(env, "/actions/runs?branch=" + encodeURIComponent(env.RAMA) + "&per_page=1");
+    if (!r.ok) return { estado: "aviso", detalle: "No se puede consultar (" + r.status + ")." };
+    const e = (r.cuerpo.workflow_runs || [])[0];
+    if (!e) return { estado: "aviso", detalle: "Aún no hay publicaciones." };
+    const cuando = String(e.updated_at || "").slice(0, 10).split("-").reverse().join("/");
+    if (e.status !== "completed") return { estado: "ok", detalle: "Publicándose ahora." };
+    return e.conclusion === "success"
+      ? { estado: "ok", detalle: "Última publicación correcta (" + cuando + ")." }
+      : { estado: "fallo", detalle: "La última publicación falló (" + cuando + "). La web sigue con la versión anterior." };
+  });
+  await probar("Instagram y Facebook", async () => {
+    const ig = await env.USUARIOS.get("redes:ig_token", "json");
+    const partes = [(ig || env.IG_TOKEN) && "Instagram", env.FB_TOKEN && "Facebook"].filter(Boolean);
+    return partes.length ? { estado: "ok", detalle: "Conectado: " + partes.join(" y ") + "." }
+      : { estado: "aviso", detalle: "Sin conectar (es opcional)." };
+  });
+  return { ahora: new Date().toISOString(), pruebas };
 }
 
 // ---------- respuestas ----------
@@ -723,6 +822,29 @@ export default {
         if (!env.ESTADISTICAS) return error("Las estadísticas aún no están activadas en el servidor (falta la base de datos: ver EDITOR.md).", 503);
         const dias = Math.min(365, Math.max(1, parseInt(url.searchParams.get("dias") || "30", 10) || 30));
         return responder(await resumenEstadisticas(env, dias));
+      }
+
+      // Lo mismo, en CSV para abrir en Excel o LibreOffice
+      if (ruta === "/estadisticas.csv" && peticion.method === "GET") {
+        if (sesion.rol !== "admin") return error("Solo una administradora puede ver las estadísticas.", 403);
+        if (!env.ESTADISTICAS) return error("Las estadísticas aún no están activadas en el servidor.", 503);
+        const dias = Math.min(365, Math.max(1, parseInt(url.searchParams.get("dias") || "30", 10) || 30));
+        const r = await resumenEstadisticas(env, dias);
+        const celda = (v) => { const t = String(v ?? ""); return /[",;\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+        const filas = [["dia", "visitas", "paginas_vistas"], ...r.serie.map((f) => [f.dia, f.visitas, f.vistas]),
+          [], ["pagina", "titulo", "paginas_vistas"], ...r.paginas.map((f) => [f.ruta, f.titulo, f.vistas]),
+          [], ["origen", "visitas"], ...r.origenes.map((f) => [f.valor, f.n]),
+          [], ["dispositivo", "visitas"], ...r.dispositivos.map((f) => [f.valor, f.n]),
+          [], ["clic", "total"], ...r.clics.map((f) => [f.evento, f.n])];
+        return new Response("\ufeff" + filas.map((f) => f.map(celda).join(";")).join("\n"), {
+          headers: { "Content-Type": "text/csv; charset=utf-8", ...cabecerasCors(env, peticion) },
+        });
+      }
+
+      // Estado del sistema: qué funciona y qué no. Solo administradoras.
+      if (ruta === "/estado" && peticion.method === "GET") {
+        if (sesion.rol !== "admin") return error("Solo una administradora puede ver el estado.", 403);
+        return responder(await estadoDelSistema(env));
       }
 
       // Páginas médicas de «Hablando de cáncer» (ver paginas.js)

@@ -830,7 +830,12 @@ export default {
         if (!env.ESTADISTICAS) return error("Las estadísticas aún no están activadas en el servidor.", 503);
         const dias = Math.min(365, Math.max(1, parseInt(url.searchParams.get("dias") || "30", 10) || 30));
         const r = await resumenEstadisticas(env, dias);
-        const celda = (v) => { const t = String(v ?? ""); return /[",;\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+        // Un texto que empieza por = + - @ lo ejecutaría Excel como fórmula: los títulos llegan del navegador y se pueden falsificar
+        const celda = (v) => {
+          let t = String(v ?? "");
+          if (typeof v === "string" && /^[=+\-@\t\r]/.test(t)) t = "'" + t;
+          return /[",;\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+        };
         const filas = [["dia", "visitas", "paginas_vistas"], ...r.serie.map((f) => [f.dia, f.visitas, f.vistas]),
           [], ["pagina", "titulo", "paginas_vistas"], ...r.paginas.map((f) => [f.ruta, f.titulo, f.vistas]),
           [], ["origen", "visitas"], ...r.origenes.map((f) => [f.valor, f.n]),

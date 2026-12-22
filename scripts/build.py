@@ -382,6 +382,13 @@ MESES_ULTIMAS_FECHAS = 6
 AGENDA_VISIBLE_MESES = 12
 
 
+def vista(nombre, contenido):
+    """Marca entre comentarios lo que pinta cada archivo de datos, para que la
+    vista previa del editor (/admin) lo sustituya por lo que se está
+    editando sin tocar el resto de la página."""
+    return "<!-- vista:%s -->\n%s\n<!-- /vista:%s -->" % (nombre, contenido, nombre)
+
+
 def leer_json(ruta):
     """Lee un archivo de datos JSON con un error claro si está mal escrito."""
     try:
@@ -888,7 +895,7 @@ def galeria_html(fotos, ajustes):
     if not fotos:
         return ""
     if ajustes.get("categorias"):
-        cuerpo = galeria_por_categorias(fotos, ajustes["fuente"], ajustes["id"])
+        cuerpo = vista("regalos", galeria_por_categorias(fotos, ajustes["fuente"], ajustes["id"])) + "\n"
     else:
         cuerpo = '    <ul class="galeria">\n%s\n    </ul>\n' % "\n".join(foto_galeria_html(f) for f in fotos)
     instagram = ""
@@ -1959,11 +1966,11 @@ def build():
         estado_preguntas = None
         if "{{PREGUNTAS_FRECUENTES}}" in content:
             preguntas_html, estado_preguntas = preguntas_frecuentes_html(leer_preguntas())
-            content = content.replace("{{PREGUNTAS_FRECUENTES}}", preguntas_html)
+            content = content.replace("{{PREGUNTAS_FRECUENTES}}", vista("preguntas", preguntas_html))
         content = (content
-                   .replace("{{AGENDA}}", agenda_html(citas_futuras, citas_pasadas, citas_repetidas))
+                   .replace("{{AGENDA}}", vista("agenda", agenda_html(citas_futuras, citas_pasadas, citas_repetidas)))
                    .replace("{{PROXIMAS_CITAS}}", proximas_citas_html(citas_futuras))
-                   .replace("{{ACTUALIDAD}}", actualidad_html(noticias))
+                   .replace("{{ACTUALIDAD}}", vista("actualidad", actualidad_html(noticias)))
                    .replace("{{ULTIMAS_NOTICIAS}}", ultimas_noticias_html(noticias, actualidad_visible))
                    .replace("{{ANIOS_ACOMPANANDO}}", str(anios_acompanando(hoy)))
                    .replace("{{URL_PRIMEROS_PASOS}}",

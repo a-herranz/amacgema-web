@@ -151,21 +151,21 @@
 
       <section class="panel" id="panel-preguntas" hidden>
         <h1>Textos médicos</h1>
-        <p class="ayuda">Preguntas y respuestas de la página <a href="/preguntas-frecuentes.html" target="_blank" rel="noopener">Preguntas frecuentes</a>. Cambia lo que haga falta y pulsa «Guardar y publicar». Para poner un enlace, escribe <code>[texto del enlace](pagina.html)</code> o <code>[texto](https://...)</code>.</p>
+        <p class="ayuda">Preguntas y respuestas de la página <a href="/preguntas-frecuentes.html" target="_blank" rel="noopener">Preguntas frecuentes</a>. Cambia lo que haga falta, pulsa «Vista previa» y, si está bien, «Publicar». Para poner un enlace, escribe <code>[texto del enlace](pagina.html)</code> o <code>[texto](https://...)</code>.</p>
         <div class="estado" id="estado-preguntas"></div>
         <div id="contenido-preguntas" hidden>
           <div id="lista-preguntas"></div>
           <div class="revisar" id="bloque-revisar" hidden>
             <h2>Revisión</h2>
             <p id="texto-revisar"></p>
-            <button type="button" class="boton-secundario" id="marcar-revisada">Marcar como revisada y publicar</button>
+            <button type="button" class="boton-secundario" id="marcar-revisada">Marcar como revisada…</button>
           </div>
         </div>
       </section>
 
       <section class="panel" id="panel-paginas" hidden>
         <h1>Páginas médicas</h1>
-        <p class="ayuda">Elige una página, cambia el texto que haga falta y pulsa «Guardar y publicar». Se pueden cambiar textos, añadir un párrafo, un elemento de lista, un título, un subtítulo o una pregunta desplegable debajo de otro texto, quitarlos, y crear o borrar páginas. Las imágenes, los botones y las tarjetas los cambia una administradora. Para un enlace, escribe <code>[texto del enlace](pagina.html)</code>; para negrita, <code>**así**</code>.</p>
+        <p class="ayuda">Elige una página, cambia el texto que haga falta, pulsa «Vista previa» y, si está bien, «Publicar». Se pueden cambiar textos, añadir un párrafo, un elemento de lista, un título, un subtítulo o una pregunta desplegable debajo de otro texto, quitarlos, y crear o borrar páginas. Las imágenes, los botones y las tarjetas los cambia una administradora. Para un enlace, escribe <code>[texto del enlace](pagina.html)</code>; para negrita, <code>**así**</code>.</p>
         <div class="barra-paginas">
           <div>
             <label for="sel-categoria">Categoría</label>
@@ -205,8 +205,8 @@
             <h2>Guardar</h2>
             <p id="texto-guardar-pagina">Aún no has cambiado nada.</p>
             <p class="mensaje" id="mensaje-pagina" role="alert"></p>
-            <button type="button" class="boton" id="guardar-pagina" disabled>Guardar y publicar</button>
-            <button type="button" class="boton-secundario" id="revisar-pagina" hidden>Marcar como revisada y publicar</button>
+            <button type="button" class="boton" id="guardar-pagina" disabled>Vista previa</button>
+            <button type="button" class="boton-secundario" id="revisar-pagina" hidden>Marcar como revisada…</button>
           </div>
           <p class="ayuda"><button type="button" class="boton-texto" id="borrar-pagina">Borrar esta página</button> Solo se pueden borrar las páginas creadas desde el editor, y solo si ninguna otra página las enlaza.</p>
         </div>
@@ -341,8 +341,26 @@
   <div class="barra-guardar" id="barra-guardar" hidden>
     <p id="texto-guardar" aria-live="polite">Hay cambios sin guardar.</p>
     <button type="button" class="boton-texto" id="descartar">Deshacer los cambios</button>
-    <button type="button" class="boton" id="guardar">Guardar y publicar</button>
+    <button type="button" class="boton" id="guardar">Vista previa</button>
   </div>
+
+  <dialog class="vista-previa" id="vista-previa" aria-labelledby="vp-titulo">
+    <div class="vp-barra">
+      <div class="vp-texto">
+        <h2 id="vp-titulo">Vista previa</h2>
+        <p id="vp-nota"></p>
+      </div>
+      <div class="vp-tamano" role="group" aria-label="Ver como">
+        <button type="button" class="boton-texto" data-vp-ancho="" aria-pressed="true">Ordenador</button>
+        <button type="button" class="boton-texto" data-vp-ancho="390" aria-pressed="false">Móvil</button>
+      </div>
+      <div class="vp-botones">
+        <button type="button" class="boton-secundario" id="vp-volver" autofocus>Seguir editando</button>
+        <button type="button" class="boton" id="vp-publicar">Publicar</button>
+      </div>
+    </div>
+    <div class="vp-fondo"><iframe id="vp-marco" title="Vista previa de la página de la web"></iframe></div>
+  </dialog>
 
   <template id="plantilla-cita">
     <details class="ficha">

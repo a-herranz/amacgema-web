@@ -402,3 +402,18 @@ code { font-size: .92em; background: var(--rosa-claro); border-radius: 4px; padd
 .insignia-ok { background: #E3F0EC; color: var(--verde-oscuro); }
 .insignia-pendiente { background: var(--rosa-claro); color: var(--rosa-texto); }
 #recuento-paginas { margin: .35rem 0 1rem; }
+
+/* Vista previa antes de publicar: la página de la web, con los cambios, a
+   pantalla completa */
+.vista-previa { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #f3eef1; }
+.vista-previa[open] { display: flex; flex-direction: column; }
+.vista-previa::backdrop { background: rgba(0, 0, 0, .4); }
+.vp-barra { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; padding: .75rem 1.25rem; background: #fff; border-bottom: 2px solid var(--rosa-claro); }
+.vp-texto { flex: 1 1 22rem; }
+.vp-texto h2 { margin: 0; font-size: 1.15rem; }
+.vp-texto p { margin: .2rem 0 0; font-size: .95rem; }
+.vp-tamano { display: flex; gap: .5rem; }
+.vp-tamano [aria-pressed="true"] { font-weight: 700; text-decoration: none; }
+.vp-botones { display: flex; gap: .5rem; flex-wrap: wrap; }
+.vp-fondo { flex: 1; display: flex; justify-content: center; overflow: hidden; padding: .75rem; }
+#vp-marco { width: 100%; height: 100%; border: 1px solid var(--rosa-claro); background: #fff; }

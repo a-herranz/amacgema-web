@@ -6,8 +6,11 @@ de GitHub ni saber nada técnico.
 
 **Dirección del editor:** <https://mujerycancer.org/admin/>
 
-Al pulsar «Guardar y publicar», la web se vuelve a publicar sola. Los
-cambios se ven en unos 2 minutos.
+Nada se publica sin verlo antes. Al terminar, pulsa **«Vista previa»**: se
+abre la página de la web tal como quedará con tus cambios (se puede ver
+como en el **ordenador** o en el **móvil**). Si está bien, **«Publicar»**;
+si no, **«Seguir editando»**. Después de publicar, los cambios se ven en
+la web en unos 2 minutos.
 
 ## Entrar
 
@@ -41,7 +44,7 @@ y la descripción de la cita.
      completa (`https://...`). Si no hay, déjalo vacío.
    - **Descripción**: una o dos frases.
 3. **Cartel o foto** (opcional): «Añadir foto». Se verá junto a la cita.
-4. Pulsa **«Guardar y publicar»** en la barra de abajo.
+4. Pulsa **«Vista previa»** en la barra de abajo y, si está bien, **«Publicar»**.
 
 Para cambiar una cita, pulsa en ella para abrirla, cambia lo que haga falta
 y guarda. Para quitarla, ábrela y pulsa «Quitar esta cita».
@@ -69,7 +72,7 @@ actividad.
    en el stand de la Marcha, en el Parque Grande»): lo leen las personas que
    no ven bien y Google. Sube solo fotos en las que todas las personas que
    salen hayan dado permiso.
-6. **«Guardar y publicar»**.
+6. **«Vista previa»** y **«Publicar»**.
 
 ### Crónicas de lo que ya ha pasado
 
@@ -130,7 +133,7 @@ orden en que salen en la página:
    ejemplo «Bolsitas de tela para una boda»). Las dos cosas son
    obligatorias: la descripción sale al ampliar la foto y es lo que oye
    quien no puede verla.
-3. **«Guardar y publicar».**
+3. **«Vista previa»** y **«Publicar»**.
 
 Para quitar una foto de la web: «Quitar» y guardar.
 
@@ -154,8 +157,10 @@ cáncer» (mama, ginecológico y generales).
 2. Un enlace dentro de una respuesta se escribe `[texto](pagina.html)`
    (una página de la web) o `[texto](https://...)`. Si está mal escrito, el
    editor lo dice al guardar.
-3. **«Guardar y publicar»** publica los cambios, sin firmar la revisión.
-4. **«Marcar como revisada y publicar»** (abajo del todo) guarda y firma: la
+3. **«Vista previa»** y **«Publicar»** publica los cambios, sin firmar la
+   revisión.
+4. **«Marcar como revisada…»** (abajo del todo) abre la vista previa y
+   **«Publicar y marcar como revisada»** guarda y firma: la
    página muestra «Respuestas revisadas por *Nombre*, *cargo* · Última
    revisión: *mes y año*», y el aviso de arriba dice que esa parte está
    revisada.
@@ -173,8 +178,10 @@ cáncer» (mama, ginecológico y generales).
 2. Cada párrafo, elemento de lista, título o pregunta es un cuadro de texto.
    Los que se cambian se marcan en rosa. Enlaces: `[texto](pagina.html)`;
    negrita: `**así**`; cursiva: `*así*`.
-3. **«Guardar y publicar»** publica los cambios y borra la revisión de esa
-   página. **«Marcar como revisada y publicar»** guarda y firma la página
+3. **«Vista previa»** enseña la página con los cambios marcados con una
+   línea de puntos; **«Publicar»** los publica y borra la revisión de esa
+   página. **«Marcar como revisada…»** y luego **«Publicar y marcar como
+   revisada»** guarda y firma la página
    entera: sale «Revisado por *Nombre*, *cargo*», el aviso de IA deja de
    salir y los datos para Google (`MedicalWebPage`) llevan quién y cuándo.
 4. **Añadir texto.** Debajo de cada cuadro hay un desplegable «Añadir

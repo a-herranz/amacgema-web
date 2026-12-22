@@ -382,6 +382,7 @@
         aviso.textContent = "Preparando la foto…";
         reducir(archivo).then(function (dataUrl) {
           fila.querySelector("img").src = dataUrl;
+          f._vista = dataUrl;  // para la vista previa, hasta que se publique
           aviso.textContent = "Subiendo…";
           return subirFoto(dataUrl);
         }).then(function (sha) {
@@ -720,10 +721,7 @@
         sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy.";
   }
 
-  $("marcar-revisada").addEventListener("click", function () {
-    if (!confirm("La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy. ¿Publicar la revisión?")) return;
-    guardarDatos("preguntas", true);
-  });
+  $("marcar-revisada").addEventListener("click", function () { vistaPreviaDatos("preguntas", true); });
 
   // ---------- manualidades ----------
   // Las fotos de los detalles de la página Regalos solidarios
@@ -1054,6 +1052,330 @@
     });
   }
 
+  // ---------- vista previa ----------
+  // Antes de publicar, la página de la web se abre en una ventana con los
+  // cambios puestos. Para Agenda, Actualidad, Manualidades y Textos médicos
+  // se pinta otra vez el trozo que sale del archivo de datos (marcado en la
+  // web con <!-- vista:nombre -->, ver vista() en scripts/build.py), con el
+  // mismo HTML que genera el build. En Páginas médicas se cambian, quitan o
+  // añaden los textos sobre la página publicada. Nada se guarda hasta pulsar
+  // «Publicar».
+  var VP_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+    "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  var VP_DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  var VP_URL = { agenda: "/agenda.html", actualidad: "/actualidad.html",
+    regalos: "/como-ayudar-regalos.html", preguntas: "/preguntas-frecuentes.html" };
+  var vpAccion = null;
+
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function vpFecha(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function vpFechaLarga(iso) {
+    var d = vpFecha(iso);
+    return VP_DIAS[d.getDay()] + " " + d.getDate() + " de " + VP_MESES[d.getMonth()] + " de " + d.getFullYear();
+  }
+  function vpFechaCorta(iso) {
+    var d = vpFecha(iso);
+    return d.getDate() + " de " + VP_MESES[d.getMonth()] + " de " + d.getFullYear();
+  }
+  function vpHaceMeses(meses) {
+    var d = new Date(), total = d.getFullYear() * 12 + d.getMonth() - meses;
+    var a = Math.floor(total / 12), m = total % 12;
+    var dia = Math.min(d.getDate(), new Date(a, m + 1, 0).getDate());
+    return a + "-" + String(m + 1).padStart(2, "0") + "-" + String(dia).padStart(2, "0");
+  }
+  function vpUrlFoto(f, tam) {
+    if (f._vista) return f._vista;
+    return "/img/galeria/" + String(f.archivo || "").replace(/\.[a-z]+$/i, "") + "-" + tam + ".webp";
+  }
+  function vpFotos(fotos) {
+    fotos = (fotos || []).filter(function (f) { return f.archivo || f._vista; });
+    if (!fotos.length) return "";
+    return '  <ul class="galeria fotos-cita">\n' + fotos.map(function (f) {
+      return '    <li><a class="galeria-foto" href="' + vpUrlFoto(f, "grande") + '" data-pie="' + esc(f.texto) +
+        '"><img src="' + vpUrlFoto(f, "mini") + '" alt="' + esc(f.texto) + '"></a></li>';
+    }).join("\n") + "\n  </ul>";
+  }
+  function vpTexto(t) { return (t || "").trim(); }
+
+  // Igual que cita_html() de scripts/build.py
+  function vpCita(c, conFecha, extra) {
+    var cuando = conFecha ? vpFechaLarga(c.fecha) : vpTexto(c.cuando);
+    if (vpTexto(c.hora)) cuando += " · " + vpTexto(c.hora);
+    var titulo = esc(vpTexto(c.titulo));
+    if (vpTexto(c.enlace)) titulo = '<a href="' + esc(vpTexto(c.enlace)) + '">' + titulo + "</a>";
+    var h = ['<li class="cita">', '  <p class="cita-cuando"><time>' + esc(cuando) + "</time></p>", "  <h3>" + titulo + "</h3>"];
+    if (vpTexto(c.lugar)) h.push('  <p class="cita-lugar">' + esc(vpTexto(c.lugar)) + "</p>");
+    if (vpTexto(c.texto)) h.push("  <p>" + esc(vpTexto(c.texto)) + "</p>");
+    h.push(vpFotos(c.fotos));
+    if (extra && extra.cronica) h.push('  <p class="cita-cronica"><a href="#">Lee cómo fue</a></p>');
+    if (extra && extra.ics) h.push('  <p class="cita-calendario"><a href="#">Añadir a mi calendario</a></p>');
+    h.push("</li>");
+    return h.join("\n");
+  }
+
+  // Igual que agenda_html()
+  function vpAgenda(d) {
+    var hoyIso = hoy(), desde = vpHaceMeses(6);
+    var noticias = archivos.actualidad ? archivos.actualidad.contenido.noticias || [] : [];
+    function cronica(c) { return noticias.some(function (n) { return n.cita === claveCita(c); }); }
+    var con = (d.citas || []).filter(function (c) { return c.fecha && vpTexto(c.titulo); })
+      .sort(function (a, b) { return a.fecha.localeCompare(b.fecha); });
+    var futuras = con.filter(function (c) { return c.fecha >= hoyIso; });
+    var pasadas = con.filter(function (c) { return c.fecha < hoyIso && c.fecha >= desde; }).reverse();
+    var repetidas = (d.repetidas || []).filter(function (c) { return vpTexto(c.titulo); });
+    var anual = new RegExp("^cada (año|" + VP_MESES.join("|") + ")", "i");
+    function lista(cs, conFecha, clase) {
+      return '<ul class="citas' + (clase ? " " + clase : "") + '">\n' + cs.map(function (c) {
+        return vpCita(c, conFecha, conFecha ? { ics: c.fecha >= hoyIso, cronica: cronica(c) } : null);
+      }).join("\n") + "\n</ul>";
+    }
+    var b = ['<h2 id="proximas-fechas">Próximas fechas</h2>', futuras.length ? lista(futuras, true) :
+      '<p class="citas-vacio">Todavía no hay fechas publicadas para los próximos meses. Llámanos al ' +
+      '<a href="tel:+34976297764">976 297 764</a> y te informamos.</p>'];
+    if (pasadas.length) b.push('<h2 id="ultimas-fechas">Últimas fechas</h2>', lista(pasadas, true, "citas-pasadas"));
+    var mensuales = repetidas.filter(function (c) { return !anual.test(vpTexto(c.cuando)); });
+    var anuales = repetidas.filter(function (c) { return anual.test(vpTexto(c.cuando)); });
+    if (mensuales.length) b.push('<h2 id="cada-mes">Durante el curso</h2>', lista(mensuales, false));
+    if (anuales.length) b.push('<h2 id="cada-anio">Cada año</h2>', lista(anuales, false));
+    return b.join("\n");
+  }
+
+  // Igual que actualidad_html()
+  function vpActualidad(d) {
+    var ns = (d.noticias || []).filter(function (n) { return n.fecha && vpTexto(n.titulo); })
+      .sort(function (a, b) { return b.fecha.localeCompare(a.fecha); });
+    if (!ns.length) return '<p class="citas-vacio">Todavía no hay noticias publicadas.</p>';
+    var b = [];
+    ns.map(function (n) { return n.fecha.slice(0, 4); }).filter(function (a, i, l) { return l.indexOf(a) === i; })
+      .forEach(function (anio) {
+        b.push('<h2 id="actualidad-' + anio + '">' + anio + "</h2>", '<ul class="citas">\n' + ns.filter(function (n) {
+          return n.fecha.slice(0, 4) === anio;
+        }).map(function (n) {
+          var titulo = esc(vpTexto(n.titulo));
+          if (vpTexto(n.enlace)) titulo = '<a href="' + esc(vpTexto(n.enlace)) + '">' + titulo + "</a>";
+          var h = ['<li class="cita noticia">', '  <p class="cita-cuando"><time>' + vpFechaCorta(n.fecha.slice(0, 10)) + "</time></p>",
+            "  <h3>" + titulo + "</h3>"];
+          if (vpTexto(n.texto)) h.push("  <p>" + esc(vpTexto(n.texto)) + "</p>");
+          h.push(vpFotos(n.fotos));
+          var fuentes = (n.fuentes || []).filter(function (f) { return vpTexto(f.url); });
+          if (fuentes.length) h.push('  <p class="noticia-fuente">' + (fuentes.length === 1 ? "Fuente" : "Fuentes") + ": " +
+            fuentes.map(function (f) { return '<a href="' + esc(f.url) + '">' + esc(f.medio) + "</a>"; }).join(", ") + "</p>");
+          h.push("</li>");
+          return h.join("\n");
+        }).join("\n") + "\n</ul>");
+      });
+    return b.join("\n");
+  }
+
+  // Igual que preguntas_frecuentes_html() y respuesta_html()
+  function vpRespuesta(t) {
+    return esc(vpTexto(t)).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+  }
+  function vpPreguntas(d) {
+    return (d.secciones || []).map(function (sec) {
+      var h = ["    <h2>" + esc(vpTexto(sec.titulo)) + "</h2>"];
+      if (vpTexto(sec.revision)) {
+        var partes = sec.revision.split("·"), quien = partes[0].trim(), cuando = (partes[1] || "").trim();
+        var coma = quien.indexOf(","), nombre = coma < 0 ? quien : quien.slice(0, coma).trim(), cargo = coma < 0 ? "" : quien.slice(coma + 1).trim();
+        var m = cuando.match(/^(\d{4})-(\d{2})(?:-\d{2})?$/);
+        if (m) cuando = VP_MESES[+m[2] - 1] + " de " + m[1];
+        h.push('    <p class="revision-seccion">Respuestas revisadas por <strong>' + esc(nombre) + "</strong>" +
+          (cargo ? ", " + esc(cargo) : "") + (cuando ? " · Última revisión: " + esc(cuando) : "") + ".</p>");
+      }
+      h.push('    <div class="preguntas">');
+      (sec.preguntas || []).forEach(function (p) {
+        h.push("      <details>\n        <summary>" + esc(vpTexto(p.pregunta)) + "</summary>\n        <p>" +
+          vpRespuesta(p.respuesta) + "</p>\n      </details>");
+      });
+      h.push("    </div>\n");
+      return h.join("\n");
+    }).join("\n");
+  }
+
+  // Igual que galeria_por_categorias()
+  function vpRegalos(d) {
+    var fotos = (d.fotos || []).filter(function (f) { return f.archivo || f._vista; });
+    fotos = fotos.filter(function (f) { return f.fecha; }).sort(function (a, b) { return b.fecha.localeCompare(a.fecha); })
+      .concat(fotos.filter(function (f) { return !f.fecha; }));
+    var tipos = (d.categorias || []).map(function (c) { return [c.clave, vpTexto(c.titulo), vpTexto(c.texto)]; });
+    var claves = tipos.map(function (t) { return t[0]; });
+    var grupos = tipos.map(function (t) {
+      return t.concat([fotos.filter(function (f) { return f.categoria === t[0]; })]);
+    }).concat([["otros", "Otros detalles", "", fotos.filter(function (f) { return claves.indexOf(f.categoria) < 0; })]])
+      .filter(function (g) { return g[3].length; });
+    function li(f) {
+      var pie = esc(f.texto) + (f.fecha ? " · " + vpFechaCorta(f.fecha) : "");
+      return '    <li>\n      <a class="galeria-foto" href="' + vpUrlFoto(f, "grande") + '" data-pie="' + pie + '"><img src="' +
+        vpUrlFoto(f, "mini") + '" alt="' + esc(f.texto) + '" loading="lazy"></a>\n    </li>';
+    }
+    return '    <nav class="indice-rapido" aria-label="Tipos de detalle">\n      <p class="indice-rapido-titulo">Tipos de detalle</p>\n      <ul>\n' +
+      grupos.map(function (g) {
+        return '        <li><a href="#detalles-' + g[0] + '">' + esc(g[1]) + ' <span class="indice-numero">(' + g[3].length + ")</span></a></li>";
+      }).join("\n") + "\n      </ul>\n    </nav>\n" + grupos.map(function (g) {
+        return '    <div class="galeria-categoria">\n      <h3 id="detalles-' + g[0] + '">' + esc(g[1]) + "</h3>\n" +
+          (g[2] ? "      <p>" + esc(g[2]) + "</p>\n" : "") + '      <ul class="galeria galeria-compacta">\n' +
+          g[3].map(li).join("\n") + "\n      </ul>\n    </div>";
+      }).join("\n");
+  }
+
+  var VP_PINTAR = { agenda: vpAgenda, actualidad: vpActualidad, regalos: vpRegalos, preguntas: vpPreguntas };
+
+  // Sustituye lo que hay entre <!-- vista:nombre --> y <!-- /vista:nombre -->
+  function vpSustituir(doc, nombre, contenido) {
+    var it = doc.createTreeWalker(doc.body, NodeFilter.SHOW_COMMENT), n, ini = null, fin = null;
+    while ((n = it.nextNode())) {
+      if (n.data.trim() === "vista:" + nombre) ini = n;
+      else if (n.data.trim() === "/vista:" + nombre) fin = n;
+    }
+    if (!ini || !fin) return null;
+    while (ini.nextSibling && ini.nextSibling !== fin) ini.nextSibling.remove();
+    var rango = doc.createRange();
+    rango.setStartAfter(ini);
+    fin.parentNode.insertBefore(rango.createContextualFragment(contenido), fin);
+    var primero = ini.nextSibling;
+    while (primero && primero.nodeType !== 1) primero = primero.nextSibling;
+    return primero;
+  }
+
+  function vistaPreviaDatos(nombre, revisada) {
+    abrirVistaPrevia({
+      url: VP_URL[nombre],
+      publicar: revisada ? "Publicar y marcar como revisada" : "Publicar",
+      nota: revisada ? "La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy." : "",
+      aplicar: function (doc) {
+        var primero = vpSustituir(doc, nombre, VP_PINTAR[nombre](archivos[nombre].contenido));
+        if (!primero) return { aviso: "No se ha encontrado en la página el sitio de estos datos: la web publicada aún no está al día. Puedes publicar igualmente." };
+        return { desde: primero };
+      },
+      accion: function () { guardarDatos(nombre, revisada); },
+    });
+  }
+
+  // Páginas médicas: texto con marcas → HTML, como aHtml() de paginas.js
+  function vpPlano(t) {
+    return String(t || "").replace(/\[([^\]]+)\]\([^)\s]*\)/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1")
+      .replace(/\*([^*]+)\*/g, "$1").replace(/\s+/g, " ").trim();
+  }
+  function vpMarcas(t) {
+    return esc(vpTexto(t)).replace(/\[([^\]]+)\]\(([^)\s]*)\)/g, '<a href="$2">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  }
+
+  // Busca cada texto en la página publicada, en orden, y aplica los cambios
+  function vpAplicarPagina(doc) {
+    var raiz = doc.querySelector("main") || doc.body;
+    var todos = Array.prototype.slice.call(raiz.querySelectorAll("*"));
+    var k = 0, perdidos = 0, primero = null;
+    function marcar(el) { el.classList.add("vp-cambio"); if (!primero) primero = el; }
+    pagina.bloques.forEach(function (b) {
+      var cambia = b.quitado || b.nuevo !== b.texto || b.hijos.length;
+      var plano = vpPlano(b.texto), el = null;
+      for (var j = k; j < todos.length; j++) {
+        if (todos[j].tagName.toLowerCase() === b.etiqueta && vpPlano(todos[j].textContent) === plano) { el = todos[j]; k = j + 1; break; }
+      }
+      if (!cambia) return;
+      if (!el) { perdidos++; return; }
+      var bloque = b.etiqueta === "summary" ? el.closest("details") || el : el;
+      if (b.quitado) {
+        bloque.remove();
+      } else if (b.nuevo !== b.texto) {
+        var destino = el.children.length === 1 && /^H[2-4]$/.test(el.children[0].tagName) ? el.children[0] : el;
+        destino.innerHTML = vpMarcas(b.nuevo);
+        marcar(bloque);
+      }
+      var tras = b.quitado ? null : bloque;
+      b.hijos.forEach(function (h) {
+        var nuevo;
+        if (h.tipo === "pregunta") {
+          nuevo = doc.createElement("details");
+          nuevo.className = "desplegable";
+          var conH2 = b.etiqueta === "summary" && el.querySelector("h2");
+          nuevo.innerHTML = "<summary>" + (conH2 ? "<h2>" + vpMarcas(h.texto) + "</h2>" : vpMarcas(h.texto)) + "</summary>" +
+            '<div class="desplegable-cuerpo"><p>' + vpMarcas(h.respuesta) + "</p></div>";
+          nuevo.open = true;
+        } else {
+          nuevo = doc.createElement(h.tipo);
+          nuevo.innerHTML = vpMarcas(h.texto);
+        }
+        if (!tras) { perdidos++; return; }
+        tras.after(nuevo);
+        tras = nuevo;
+        marcar(nuevo);
+      });
+    });
+    var r = { desde: primero };
+    if (perdidos) r.aviso = (perdidos === 1 ? "Un cambio no se ve" : perdidos + " cambios no se ven") +
+      " aquí porque la página publicada aún no está al día, pero se publicarán igual.";
+    return r;
+  }
+
+  function vistaPreviaPagina(revisada) {
+    if (!pagina) return;
+    var vacio = pagina.bloques.some(function (b) {
+      return b.hijos.some(function (h) { return !h.texto.trim() || (h.tipo === "pregunta" && !h.respuesta.trim()); });
+    });
+    if (vacio) { mensaje("mensaje-pagina", "Hay un texto nuevo sin escribir. Escríbelo o quítalo."); return; }
+    abrirVistaPrevia({
+      url: "/" + pagina.ruta.split("/").pop(),
+      publicar: revisada ? "Publicar y marcar como revisada" : "Publicar",
+      nota: revisada ? "La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy." : "",
+      aplicar: vpAplicarPagina,
+      marcados: true,
+      accion: function () { guardarPagina(revisada); },
+    });
+  }
+
+  function abrirVistaPrevia(o) {
+    vpAccion = o.accion;
+    var base = "Así se verá la página con tus cambios" + (o.marcados ? " (marcados con una línea de puntos)" : "") +
+      ". Todavía no se ha publicado nada.";
+    $("vp-nota").textContent = base + (o.nota ? " " + o.nota : "");
+    $("vp-publicar").textContent = o.publicar;
+    $("vp-publicar").disabled = true;
+    var marco = $("vp-marco");
+    marco.onload = function () {
+      var doc = marco.contentDocument;
+      try {
+        doc.documentElement.style.scrollBehavior = "auto";
+        var estilo = doc.createElement("style");
+        estilo.textContent = ".vp-cambio{outline:3px dashed #a0306a;outline-offset:6px;border-radius:2px}";
+        doc.head.appendChild(estilo);
+        // En la vista previa los enlaces no llevan a ningún sitio
+        doc.addEventListener("click", function (e) { if (e.target.closest("a")) e.preventDefault(); }, true);
+        var r = o.aplicar(doc) || {};
+        if (r.aviso) $("vp-nota").textContent += " " + r.aviso;
+        if (r.desde) {
+          r.desde.scrollIntoView({ block: "start" });
+          marco.contentWindow.scrollBy(0, -150);
+        }
+      } catch (e) {
+        $("vp-nota").textContent = "No se ha podido preparar la vista previa (" + e.message + "). Puedes publicar igualmente.";
+      }
+      $("vp-publicar").disabled = false;
+    };
+    marco.src = o.url + "?vista-previa=" + Date.now();
+    $("vista-previa").showModal();
+  }
+
+  $("vp-volver").addEventListener("click", function () { $("vista-previa").close(); });
+  $("vp-publicar").addEventListener("click", function () {
+    $("vista-previa").close();
+    if (vpAccion) vpAccion();
+  });
+  $("vista-previa").addEventListener("close", function () {
+    // Si se ha vuelto a abrir mientras tanto, no se toca
+    if (!$("vista-previa").open) { $("vp-marco").onload = null; $("vp-marco").src = "about:blank"; }
+  });
+  document.querySelectorAll("[data-vp-ancho]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $("vp-marco").style.width = b.dataset.vpAncho ? b.dataset.vpAncho + "px" : "";
+      document.querySelectorAll("[data-vp-ancho]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+
   // ---------- guardar ----------
 
   function hayPendientes() { return pendientes.agenda || pendientes.actualidad || pendientes.regalos || cambiosPagina() > 0; }
@@ -1072,7 +1394,7 @@
     if (texto) $("texto-guardar").textContent = texto;
   }
 
-  $("guardar").addEventListener("click", function () { guardarDatos(pestana, false); });
+  $("guardar").addEventListener("click", function () { vistaPreviaDatos(pestana, false); });
 
   // revisada: la revisora médica marca las secciones médicas como revisadas
   function guardarDatos(nombre, revisada) {
@@ -1452,11 +1774,8 @@
     }).then(function () { $("revisar-pagina").disabled = false; });
   }
 
-  $("guardar-pagina").addEventListener("click", function () { guardarPagina(false); });
-  $("revisar-pagina").addEventListener("click", function () {
-    if (!confirm("La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy. ¿Publicar la revisión?")) return;
-    guardarPagina(true);
-  });
+  $("guardar-pagina").addEventListener("click", function () { vistaPreviaPagina(false); });
+  $("revisar-pagina").addEventListener("click", function () { vistaPreviaPagina(true); });
 
   // Página nueva: sección, título, descripción corta y primer párrafo
   $("nueva-pagina").addEventListener("click", function () {

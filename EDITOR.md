@@ -109,19 +109,28 @@ que una al mes de relleno.
 Para las voluntarias de manualidades. Las fotos salen en la página
 [Regalos solidarios](https://mujerycancer.org/como-ayudar-regalos.html),
 en «Detalles que hemos preparado», agrupadas por tipo de detalle (Tres en
-raya, Bolsas de tela, Llaveros, Piedras pintadas, Animales de fieltro,
-Bodas y celebraciones, Navidad, Escayola y Nuestros stands). Dentro de
-cada tipo, de la más reciente a la más antigua.
+raya, Bolsas de tela, Llaveros…). Cada tipo sale con su título, un texto
+corto y sus fotos en pequeño; al pulsar una foto se ve en grande con su
+descripción.
 
-1. Pestaña **«Manualidades»** y **«Añadir fotos»**. Se pueden elegir
-   varias a la vez, también desde el móvil.
-2. En cada foto, elige el **tipo de detalle** (obligatorio: decide en qué
-   grupo de la página sale) y cuenta **qué es y para qué celebración** (por ejemplo
-   «Bolsitas de tela para una boda»). Es obligatorio: es también lo que
-   oye quien no puede ver la foto.
-3. La **fecha** viene puesta con la de hoy. Cámbiala si el detalle es de
-   otro día, o bórrala.
-4. **«Guardar y publicar».**
+**Tipos de detalle.** Arriba de la pestaña está la lista de tipos, en el
+orden en que salen en la página:
+
+- **«Añadir un tipo»**: escribe el título y, si quieres, un texto corto.
+- Cambia el título o el texto de cualquier tipo cuando quieras.
+- **«Subir» / «Bajar»** cambian el orden.
+- **«Quitar»** solo funciona si el tipo no tiene fotos: pásalas antes a
+  otro tipo o quítalas.
+
+**Fotos.**
+
+1. **«Añadir fotos»**. Se pueden elegir varias a la vez, también desde el
+   móvil. Las nuevas salen las primeras de su tipo.
+2. En cada foto, elige el **tipo de detalle** y cuenta **qué es** (por
+   ejemplo «Bolsitas de tela para una boda»). Las dos cosas son
+   obligatorias: la descripción sale al ampliar la foto y es lo que oye
+   quien no puede verla.
+3. **«Guardar y publicar».**
 
 Para quitar una foto de la web: «Quitar» y guardar.
 

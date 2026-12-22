@@ -758,38 +758,6 @@ GALERIAS = {
     },
 }
 
-# Tipos de detalle de Regalos solidarios, en el orden en que salen en la
-# página. Cada foto de datos/regalos.json lleva su «categoria» (la clave).
-# La misma lista está en editor-servidor/worker.js (CATEGORIAS_REGALOS) y en
-# admin/editor.js: si cambias una, cambia las tres.
-# El texto de cada tipo sale bajo su título; la descripción de cada foto,
-# al abrirla en el visor.
-CATEGORIAS_REGALOS = [
-    ("tres-en-raya", "Tres en raya",
-     "Bolsitas de tela con el tablero dibujado y las fichas en piedras pintadas a mano: "
-     "frutas, flores, animales, globos…"),
-    ("bolsas", "Bolsas de tela",
-     "Bolsas de tela decoradas a mano: perros y gatos, rostros dibujados en una sola línea, "
-     "frases y bolsillos de tela estampada."),
-    ("llaveros", "Llaveros",
-     "Llaveros pintados a mano con paisajes, árboles, búhos o una inicial. También "
-     "personalizados con un nombre y una fecha."),
-    ("piedras", "Piedras pintadas",
-     "Piedras pintadas a mano con paisajes, flores y el lazo rosa."),
-    ("fieltro", "Animales de fieltro",
-     "Jirafa, elefante, hipopótamo, panda, tigre, mono y cocodrilo, hechos en fieltro."),
-    ("celebraciones", "Bodas y celebraciones",
-     "Detalles para los invitados de una boda u otra celebración, presentados en cestas "
-     "y con tarjeta personalizada."),
-    ("navidad", "Navidad",
-     "Adornos para el árbol: árboles, estrellas, muñecos de nieve, corazones y casitas."),
-    ("escayola", "Escayola",
-     "Platitos y figuras de escayola: corazones, flores, hojas, lazos y ángeles."),
-    ("stands", "Nuestros stands",
-     "Así llevamos los detalles a las jornadas, ferias y mercadillos."),
-]
-
-
 def leer_galeria(fuente):
     if fuente.endswith(".json"):
         return leer_galeria_json(fuente)
@@ -887,12 +855,16 @@ def foto_galeria_html(foto, con_pie=True):
                          '      <p class="galeria-pie">%s</p>\n' % pie if con_pie else ""))
 
 
-def galeria_por_categorias(fotos, prefijo):
+def galeria_por_categorias(fotos, fuente, prefijo):
     """Regalos solidarios: un índice de saltos y un bloque por tipo de
-    detalle (CATEGORIAS_REGALOS). Los tipos sin fotos no salen; las fotos
-    sin tipo conocido van al final, en «Otros detalles»."""
-    claves = {c for c, _, _ in CATEGORIAS_REGALOS}
-    grupos = [(c, t, x, [f for f in fotos if f.get("categoria") == c]) for c, t, x in CATEGORIAS_REGALOS]
+    detalle. Los tipos (clave, título y texto) los editan las voluntarias
+    en el mismo archivo que las fotos (datos/regalos.json, «categorias»),
+    y salen en ese orden. Los tipos sin fotos no salen; las fotos sin tipo
+    conocido van al final, en «Otros detalles»."""
+    tipos = [(c["clave"], c["titulo"], c.get("texto", ""))
+             for c in leer_json(fuente).get("categorias") or []]
+    claves = {c for c, _, _ in tipos}
+    grupos = [(c, t, x, [f for f in fotos if f.get("categoria") == c]) for c, t, x in tipos]
     otras = [f for f in fotos if f.get("categoria") not in claves]
     grupos = [g for g in grupos + [("otros", "Otros detalles", "", otras)] if g[3]]
     indice = "\n".join('        <li><a href="#%s-%s">%s <span class="indice-numero">(%d)</span></a></li>'
@@ -916,7 +888,7 @@ def galeria_html(fotos, ajustes):
     if not fotos:
         return ""
     if ajustes.get("categorias"):
-        cuerpo = galeria_por_categorias(fotos, ajustes["id"])
+        cuerpo = galeria_por_categorias(fotos, ajustes["fuente"], ajustes["id"])
     else:
         cuerpo = '    <ul class="galeria">\n%s\n    </ul>\n' % "\n".join(foto_galeria_html(f) for f in fotos)
     instagram = ""

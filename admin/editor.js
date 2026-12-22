@@ -321,9 +321,9 @@
     var max = parseInt(caja.dataset.max, 10);
     var lista = caja.querySelector(".lista-fotos");
     var elegir = caja.querySelector(".elegir-fotos");
-    // Manualidades: cada foto es un detalle, con su texto y una fecha
-    // opcional, y las nuevas van arriba
-    var conFecha = caja.hasAttribute("data-con-fecha");
+    // Manualidades: cada foto es un detalle, con su texto y su tipo, y las
+    // nuevas van arriba (sin fecha)
+    var detalles = caja.hasAttribute("data-detalles");
     var conCategoria = caja.hasAttribute("data-con-categoria");
     datos.fotos = datos.fotos || [];
 
@@ -346,32 +346,23 @@
         var bloqueCat = fila.querySelector(".foto-categoria");
         bloqueCat.hidden = false;
         var sel = bloqueCat.querySelector("select");
-        sel.appendChild(new Option("Elige el tipo…", ""));
-        CATEGORIAS_REGALOS.forEach(function (c) { sel.appendChild(new Option(c[1], c[0])); });
-        sel.value = f.categoria || "";
+        sel._foto = f;
+        opcionesTipo(sel, datos.categorias || []);
         sel.addEventListener("change", function () {
           if (sel.value) f.categoria = sel.value; else delete f.categoria;
+          actualizarRecuentos(datos);
           marcar();
         });
       }
-      if (conFecha) {
-        fila.querySelector(".foto-texto-etiqueta").textContent = caja.dataset.etiqueta;
-        var bloque = fila.querySelector(".foto-fecha");
-        bloque.hidden = false;
-        var fecha = bloque.querySelector("input");
-        fecha.value = f.fecha || "";
-        fecha.addEventListener("input", function () {
-          if (fecha.value) f.fecha = fecha.value; else delete f.fecha;
-          marcar();
-        });
-      }
+      if (detalles) fila.querySelector(".foto-texto-etiqueta").textContent = caja.dataset.etiqueta;
       fila.querySelector(".quitar-foto").addEventListener("click", function () {
         datos.fotos.splice(datos.fotos.indexOf(f), 1);
         fila.remove();
         actualizarBoton();
+        if (conCategoria) actualizarRecuentos(datos);
         marcar();
       });
-      if (conFecha && nueva) lista.insertBefore(fila, lista.firstChild);
+      if (detalles && nueva) lista.insertBefore(fila, lista.firstChild);
       else lista.appendChild(fila);
       return fila;
     }
@@ -383,9 +374,8 @@
       var archivosElegidos = Array.prototype.slice.call(elegir.files, 0, max - datos.fotos.length);
       elegir.value = "";
       archivosElegidos.forEach(function (archivo) {
-        // En manualidades se propone la fecha de hoy; se puede cambiar o borrar
-        var f = conFecha ? { texto: "", fecha: hoy() } : { texto: "" };
-        if (conFecha) datos.fotos.unshift(f); else datos.fotos.push(f);
+        var f = { texto: "" };
+        if (detalles) datos.fotos.unshift(f); else datos.fotos.push(f);
         actualizarBoton();
         var fila = pintarFoto(f, "", true);
         var aviso = fila.querySelector(".foto-estado");
@@ -396,7 +386,7 @@
           return subirFoto(dataUrl);
         }).then(function (sha) {
           f.nueva = sha;
-          aviso.textContent = conCategoria ? "Subida. Elige el tipo, cuenta qué es y guarda." : conFecha ? "Subida. Cuenta qué es y guarda." : "Subida. Describe la foto y guarda.";
+          aviso.textContent = conCategoria ? "Subida. Elige el tipo, cuenta qué es y guarda." : "Subida. Describe la foto y guarda.";
           fila.querySelector("[data-foto=texto]").focus();
           marcar();
         }).catch(function (e) {
@@ -424,12 +414,6 @@
     });
     return fila;
   }
-
-  // Tipos de detalle de Regalos solidarios. La misma lista está en
-  // scripts/build.py (CATEGORIAS_REGALOS) y en editor-servidor/worker.js.
-  var CATEGORIAS_REGALOS = [["tres-en-raya", "Tres en raya"], ["bolsas", "Bolsas de tela"], ["llaveros", "Llaveros"],
-    ["piedras", "Piedras pintadas"], ["fieltro", "Animales de fieltro"], ["celebraciones", "Bodas y celebraciones"],
-    ["navidad", "Navidad"], ["escayola", "Escayola"], ["stands", "Nuestros stands"]];
 
   var LISTAS = {
     agenda: [["citas", "lista-citas", "cita", "Todavía no hay citas con fecha."],
@@ -749,8 +733,104 @@
     var caja = vieja.cloneNode(true);  // sin los eventos de la vez anterior
     caja.querySelector(".lista-fotos").innerHTML = "";
     vieja.replaceWith(caja);
+    contenido.categorias = contenido.categorias || [];
+    pintarTipos(contenido);
     prepararFotos($("contenido-regalos"), contenido);
   }
+
+  // Desplegable «Tipo de detalle» de una foto, con los tipos que haya ahora
+  function opcionesTipo(sel, categorias) {
+    var f = sel._foto;
+    sel.innerHTML = "";
+    sel.appendChild(new Option("Elige el tipo…", ""));
+    categorias.forEach(function (c) { sel.appendChild(new Option(c.titulo || "(tipo sin nombre)", c.clave)); });
+    sel.value = f.categoria || "";
+  }
+
+  function refrescarDesplegables(contenido) {
+    document.querySelectorAll("#fotos-regalos [data-foto=categoria]").forEach(function (sel) {
+      opcionesTipo(sel, contenido.categorias);
+    });
+  }
+
+  function claveNueva(titulo, categorias, propia) {
+    var base = (titulo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/, "") || "tipo";
+    var clave = base, n = 2;
+    while (categorias.some(function (c) { return c !== propia && c.clave === clave; })) clave = base + "-" + n++;
+    return clave;
+  }
+
+  // Tipos de detalle: título y texto que salen en la página, en este orden.
+  // Un tipo nuevo toma su clave del título hasta que se guarda; después la
+  // conserva aunque se cambie el título, para no descolgar sus fotos.
+  function pintarTipos(contenido) {
+    var lista = $("lista-tipos");
+    lista.innerHTML = "";
+    var cats = contenido.categorias;
+    cats.forEach(function (c, i) {
+      var fila = $("plantilla-tipo").content.firstElementChild.cloneNode(true);
+      enlazarEtiquetas(fila);
+      var titulo = fila.querySelector("[data-tipo=titulo]");
+      var texto = fila.querySelector("[data-tipo=texto]");
+      titulo.value = c.titulo || "";
+      texto.value = c.texto || "";
+      titulo.addEventListener("input", function () {
+        c.titulo = titulo.value;
+        if (c._nuevo) c.clave = claveNueva(c.titulo, cats, c);
+        refrescarDesplegables(contenido);
+        marcar();
+      });
+      texto.addEventListener("input", function () { c.texto = texto.value; marcar(); });
+      var subir = fila.querySelector(".subir-tipo"), bajar = fila.querySelector(".bajar-tipo");
+      subir.disabled = i === 0;
+      bajar.disabled = i === cats.length - 1;
+      function mover(d) {
+        cats.splice(i, 1);
+        cats.splice(i + d, 0, c);
+        pintarTipos(contenido);
+        refrescarDesplegables(contenido);
+        marcar();
+      }
+      subir.addEventListener("click", function () { mover(-1); });
+      bajar.addEventListener("click", function () { mover(1); });
+      fila.querySelector(".quitar-tipo").addEventListener("click", function () {
+        var usadas = (contenido.fotos || []).filter(function (f) { return f.categoria === c.clave; }).length;
+        if (usadas) {
+          alert("«" + (c.titulo || "Este tipo") + "» tiene " + usadas + (usadas === 1 ? " foto" : " fotos") +
+            ". Pásalas antes a otro tipo o quítalas.");
+          return;
+        }
+        if (!confirm("¿Quitar el tipo «" + (c.titulo || "sin nombre") + "»? Se quitará de la web al guardar.")) return;
+        cats.splice(cats.indexOf(c), 1);
+        pintarTipos(contenido);
+        refrescarDesplegables(contenido);
+        marcar();
+      });
+      lista.appendChild(fila);
+    });
+    actualizarRecuentos(contenido);
+  }
+
+  function actualizarRecuentos(contenido) {
+    var filas = $("lista-tipos").querySelectorAll(".tipo-fotos");
+    (contenido.categorias || []).forEach(function (c, i) {
+      var n = (contenido.fotos || []).filter(function (f) { return f.categoria === c.clave; }).length;
+      if (filas[i]) filas[i].textContent = n === 1 ? "1 foto" : n + " fotos";
+    });
+  }
+
+  $("anadir-tipo").addEventListener("click", function () {
+    var contenido = archivos.regalos && archivos.regalos.contenido;
+    if (!contenido) return;
+    var c = { clave: claveNueva("", contenido.categorias), titulo: "", texto: "", _nuevo: true };
+    contenido.categorias.push(c);
+    pintarTipos(contenido);
+    refrescarDesplegables(contenido);
+    marcar();
+    var campos = $("lista-tipos").querySelectorAll("[data-tipo=titulo]");
+    campos[campos.length - 1].focus();
+  });
 
   // ---------- crónicas de citas pasadas ----------
   // En Actualidad se sugieren las citas de la Agenda de los últimos 6 meses

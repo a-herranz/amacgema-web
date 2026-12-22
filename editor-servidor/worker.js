@@ -146,9 +146,10 @@ function cual(tipo, o) {
 
 const ENLACE_RESPUESTA = /^(https:\/\/[^\s)]+|[a-z0-9-]+\.html(#[a-z0-9-]+)?|tel:\+?[0-9]+|mailto:[^\s)@]+@[^\s)]+)$/i;
 const MAX_FOTOS = { agenda: 1, noticias: 8, regalos: 150 };
-// Tipos de detalle de Regalos solidarios. La misma lista (con sus títulos)
-// está en scripts/build.py (CATEGORIAS_REGALOS) y en admin/editor.js.
-const CATEGORIAS_REGALOS = ["tres-en-raya", "bolsas", "llaveros", "piedras", "fieltro", "celebraciones", "navidad", "escayola", "stands"];
+// Tipos de detalle de Regalos solidarios: los editan las voluntarias en
+// datos/regalos.json (categorias: [{clave, titulo, texto}])
+const CLAVE_TIPO = /^[a-z0-9][a-z0-9-]{0,49}$/;
+const MAX_TIPOS = 30;
 const ARCHIVO_FOTO = /^[a-z0-9][a-z0-9/_.-]*\.(jpe?g|png|webp)$/i;
 const SHA = /^[0-9a-f]{40}$/;
 
@@ -167,11 +168,25 @@ function validar(nombre, datos) {
   if (!datos || typeof datos !== "object") return ["El contenido no es válido."];
   if (nombre === "regalos") {
     const fotos = datos.fotos || [];
+    const tipos = datos.categorias;
+    if (!Array.isArray(tipos) || !tipos.length) return ["Tiene que haber al menos un tipo de detalle."];
+    if (tipos.length > MAX_TIPOS) errores.push(`Como mucho ${MAX_TIPOS} tipos de detalle.`);
+    const claves = new Set(), titulos = new Set();
+    tipos.forEach((c, i) => {
+      const titulo = texto(c.titulo);
+      if (!titulo) errores.push(`El tipo n.º ${i + 1} no tiene título.`);
+      else if (titulo.length > 60) errores.push(`«${titulo}»: el título es demasiado largo.`);
+      else if (titulos.has(titulo.toLowerCase())) errores.push(`Hay dos tipos llamados «${titulo}». Cámbiale el nombre a uno.`);
+      titulos.add(titulo.toLowerCase());
+      if (texto(c.texto).length > 400) errores.push(`«${titulo}»: el texto es demasiado largo (400 letras como mucho).`);
+      if (!CLAVE_TIPO.test(texto(c.clave)) || claves.has(texto(c.clave))) errores.push(`El tipo «${titulo}» no es válido. Recarga la página.`);
+      claves.add(texto(c.clave));
+    });
     if (fotos.length > MAX_FOTOS.regalos) errores.push(`Como mucho ${MAX_FOTOS.regalos} fotos.`);
     fotos.forEach((f, i) => {
-      if (!texto(f.texto)) errores.push(`Foto ${i + 1}: cuenta qué es y para qué celebración se hizo.`);
+      if (!texto(f.texto)) errores.push(`Foto ${i + 1}: cuenta qué es.`);
       if (texto(f.fecha) && !FECHA.test(texto(f.fecha))) errores.push(`Foto ${i + 1}: la fecha no es válida.`);
-      if (!CATEGORIAS_REGALOS.includes(texto(f.categoria))) errores.push(`Foto ${i + 1}: elige el tipo de detalle.`);
+      if (!claves.has(texto(f.categoria))) errores.push(`Foto ${i + 1}: elige el tipo de detalle.`);
       if (!ARCHIVO_FOTO.test(texto(f.archivo)) && !SHA.test(texto(f.nueva))) errores.push(`Foto ${i + 1}: no se ha subido bien. Quítala y vuelve a añadirla.`);
     });
     return errores;
@@ -281,6 +296,7 @@ function limpiar(nombre, datos) {
   }
   if (nombre === "regalos") {
     return {
+      categorias: (datos.categorias || []).map((c) => solo(c, ["clave", "titulo", "texto"])),
       fotos: (datos.fotos || []).map((f) => solo(f, ["archivo", "texto", "fecha", "enlace", "categoria"]))
         .filter((f) => ARCHIVO_FOTO.test(f.archivo || "")),
     };

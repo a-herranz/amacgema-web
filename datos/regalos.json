@@ -1,4 +1,51 @@
 {
+  "categorias": [
+    {
+      "clave": "tres-en-raya",
+      "titulo": "Tres en raya",
+      "texto": "Bolsitas de tela con el tablero dibujado y las fichas en piedras pintadas a mano: frutas, flores, animales, globos…"
+    },
+    {
+      "clave": "bolsas",
+      "titulo": "Bolsas de tela",
+      "texto": "Bolsas de tela decoradas a mano: perros y gatos, rostros dibujados en una sola línea, frases y bolsillos de tela estampada."
+    },
+    {
+      "clave": "llaveros",
+      "titulo": "Llaveros",
+      "texto": "Llaveros pintados a mano con paisajes, árboles, búhos o una inicial. También personalizados con un nombre y una fecha."
+    },
+    {
+      "clave": "piedras",
+      "titulo": "Piedras pintadas",
+      "texto": "Piedras pintadas a mano con paisajes, flores y el lazo rosa."
+    },
+    {
+      "clave": "fieltro",
+      "titulo": "Animales de fieltro",
+      "texto": "Jirafa, elefante, hipopótamo, panda, tigre, mono y cocodrilo, hechos en fieltro."
+    },
+    {
+      "clave": "celebraciones",
+      "titulo": "Bodas y celebraciones",
+      "texto": "Detalles para los invitados de una boda u otra celebración, presentados en cestas y con tarjeta personalizada."
+    },
+    {
+      "clave": "navidad",
+      "titulo": "Navidad",
+      "texto": "Adornos para el árbol: árboles, estrellas, muñecos de nieve, corazones y casitas."
+    },
+    {
+      "clave": "escayola",
+      "titulo": "Escayola",
+      "texto": "Platitos y figuras de escayola: corazones, flores, hojas, lazos y ángeles."
+    },
+    {
+      "clave": "stands",
+      "titulo": "Nuestros stands",
+      "texto": "Así llevamos los detalles a las jornadas, ferias y mercadillos."
+    }
+  ],
   "fotos": [
     {
       "archivo": "regalos/tres-en-raya-flores-y-pajaros.jpg",

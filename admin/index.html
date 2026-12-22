@@ -131,11 +131,17 @@
 
       <section class="panel" id="panel-regalos" hidden>
         <h1>Manualidades</h1>
-        <p class="ayuda">Fotos de los detalles que preparáis para bodas, bautizos, comuniones y otras celebraciones. Salen en la página <a href="/como-ayudar-regalos.html" target="_blank" rel="noopener">Regalos solidarios</a>, agrupadas por tipo de detalle y, dentro de cada tipo, de la más reciente a la más antigua.</p>
+        <p class="ayuda">Fotos de los detalles que hacéis en el taller. Salen en la página <a href="/como-ayudar-regalos.html" target="_blank" rel="noopener">Regalos solidarios</a>, agrupadas por tipo de detalle, en el orden de esta lista. Al pulsar una foto en la web se ve en grande con su descripción.</p>
         <p class="ayuda">Si en el detalle aparecen nombres o datos de una familia, pide permiso antes de publicar la foto.</p>
         <div class="estado" id="estado-regalos"></div>
         <div id="contenido-regalos" hidden>
-          <fieldset class="fotos grupo" id="fotos-regalos" data-max="150" data-con-fecha data-con-categoria data-etiqueta="Qué es y para qué celebración">
+          <fieldset class="grupo" id="tipos-regalos">
+            <legend>Tipos de detalle</legend>
+            <p class="ayuda">Cada tipo sale en la página con su título y su texto, en este orden. Para quitar un tipo, pasa antes sus fotos a otro.</p>
+            <div id="lista-tipos"></div>
+            <button type="button" class="boton-secundario" id="anadir-tipo">Añadir un tipo</button>
+          </fieldset>
+          <fieldset class="fotos grupo" id="fotos-regalos" data-max="150" data-detalles data-con-categoria data-etiqueta="Qué es (sale al ampliar la foto)">
             <legend>Detalles</legend>
             <label class="boton-secundario boton-archivo">Añadir fotos<input type="file" accept="image/*" multiple class="elegir-fotos"></label>
             <div class="lista-fotos"></div>
@@ -414,10 +420,26 @@
         <label><span class="foto-texto-etiqueta">Qué se ve en la foto <span class="nota">(para quien no puede verla)</span></span></label>
         <input data-foto="texto" required>
         <div class="foto-categoria" hidden><label>Tipo de detalle</label><select data-foto="categoria" required></select></div>
-        <div class="foto-fecha" hidden><label>Fecha <span class="nota">(opcional)</span></label><input type="date" data-foto="fecha"></div>
         <p class="foto-estado" aria-live="polite"></p>
       </div>
       <button type="button" class="boton-texto quitar-foto">Quitar</button>
+    </div>
+  </template>
+
+  <template id="plantilla-tipo">
+    <div class="tipo">
+      <div class="tipo-datos">
+        <label>Título</label>
+        <input data-tipo="titulo" maxlength="60" required>
+        <label>Texto <span class="nota">(sale bajo el título)</span></label>
+        <textarea data-tipo="texto" rows="2" maxlength="400"></textarea>
+        <p class="nota tipo-fotos"></p>
+      </div>
+      <div class="tipo-botones">
+        <button type="button" class="boton-texto subir-tipo">Subir</button>
+        <button type="button" class="boton-texto bajar-tipo">Bajar</button>
+        <button type="button" class="boton-texto quitar-tipo">Quitar</button>
+      </div>
     </div>
   </template>
 

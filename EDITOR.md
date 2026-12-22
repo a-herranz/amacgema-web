@@ -210,6 +210,11 @@ hacemos») y las páginas de salud que son sobre todo de su especialidad:
 | Psicooncología | Apoyo psicológico | Aspectos psicológicos, Familiares |
 | Fisioterapia | Fisioterapia y linfedema | Linfedema |
 | Ginecología | (no tiene) | Ovario, Endometrio, Cuello de útero, Vulva y vagina, Prevención ginecológica, Mujeres jóvenes, Sexualidad |
+| Nutrición | (no tiene) | Alimentación y ejercicio |
+| Oncología | (no tiene) | Las 5 de cáncer de mama (Síntomas, Diagnóstico, Tratamiento, Cáncer avanzado, Prevención), las 3 de Aspectos generales, Después del tratamiento y Me acaban de diagnosticar |
+
+Entre estos permisos se reparten las 22 páginas de salud sin repetir ninguna.
+«Revisión médica» edita todas, para una revisora general o para suplir a alguien.
 
 Criterio: solo páginas donde casi todo es de su área. Las páginas mezcladas
 las revisa quien lleva la parte médica (la revisora médica o una

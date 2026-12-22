@@ -61,6 +61,18 @@ export const PAGINAS_DE_ROL = {
     "prevencion-diagnostico-precoz-ginecologico",
   ].map((p) => HABLANDO + "cancer-ginecologico/" + p + ".html")
     .concat([HABLANDO + "mujeres-jovenes.html", HABLANDO + "sexualidad.html"]),
+  // Dietista-nutricionista: casi toda la página es nutrición
+  nutricion: [HABLANDO + "alimentacion-y-ejercicio.html"],
+  // Oncóloga médica: mama, aspectos generales y las páginas de seguimiento.
+  // Si algún día hay una especialista en mama, se le pasan de aquí las de
+  // Síntomas, Diagnóstico, Prevención y Cómo se diagnostica.
+  oncologia: [
+    "cancer-de-mama/sintomas", "cancer-de-mama/diagnostico", "cancer-de-mama/tratamiento",
+    "cancer-de-mama/cancer-de-mama-avanzado", "cancer-de-mama/prevencion-diagnostico-precoz",
+    "aspectos-generales/concepto", "aspectos-generales/itinerario-diagnostico",
+    "aspectos-generales/planteamiento-terapeutico",
+    "despues-del-tratamiento", "me-acaban-de-diagnosticar",
+  ].map((p) => HABLANDO + p + ".html"),
 };
 
 export function esFicha(ruta) {

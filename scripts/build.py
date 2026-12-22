@@ -1207,7 +1207,7 @@ def datos_estructurados():
         # Lo mismo que cuentan Historia (fundadoras, #reconocimientos) y
         # Equipo y organización (redes): si cambia allí, cambiar aquí
         "founder": [{"@type": "Person", "name": nombre} for nombre in (
-            "María José Aybar", "Soledad Bolea", "Pilar Muñoz", "Aurora Gracia")],
+            "María José Aybar", "Soledad Bolea", "Pilar Muñoz", "Aurora Marín")],
         "award": [
             "Hija Predilecta de Zaragoza (2018)",
             "Premio Solidario de Responsabilidad Social Empresarial, Ayuntamiento de Pedrola (2025)",

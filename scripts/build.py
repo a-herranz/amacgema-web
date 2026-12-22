@@ -751,7 +751,7 @@ GALERIAS = {
         "intro": ("Algunos de los detalles hechos a mano en la asociación, para la "
                   "venta en la sede y en stands o personalizados para celebraciones. "
                   "Con lo recaudado seguimos acompañando a mujeres con cáncer de "
-                  "mama y ginecológico."),
+                  "mama y ginecológico. Pulsa una foto para verla en grande y leer qué es."),
         "clase": "seccion",
         "instagram": False,
         "categorias": True,
@@ -762,16 +762,31 @@ GALERIAS = {
 # página. Cada foto de datos/regalos.json lleva su «categoria» (la clave).
 # La misma lista está en editor-servidor/worker.js (CATEGORIAS_REGALOS) y en
 # admin/editor.js: si cambias una, cambia las tres.
+# El texto de cada tipo sale bajo su título; la descripción de cada foto,
+# al abrirla en el visor.
 CATEGORIAS_REGALOS = [
-    ("tres-en-raya", "Tres en raya"),
-    ("bolsas", "Bolsas de tela"),
-    ("llaveros", "Llaveros"),
-    ("piedras", "Piedras pintadas"),
-    ("fieltro", "Animales de fieltro"),
-    ("celebraciones", "Bodas y celebraciones"),
-    ("navidad", "Navidad"),
-    ("escayola", "Escayola"),
-    ("stands", "Nuestros stands"),
+    ("tres-en-raya", "Tres en raya",
+     "Bolsitas de tela con el tablero dibujado y las fichas en piedras pintadas a mano: "
+     "frutas, flores, animales, globos…"),
+    ("bolsas", "Bolsas de tela",
+     "Bolsas de tela decoradas a mano: perros y gatos, rostros dibujados en una sola línea, "
+     "frases y bolsillos de tela estampada."),
+    ("llaveros", "Llaveros",
+     "Llaveros pintados a mano con paisajes, árboles, búhos o una inicial. También "
+     "personalizados con un nombre y una fecha."),
+    ("piedras", "Piedras pintadas",
+     "Piedras pintadas a mano con paisajes, flores y el lazo rosa."),
+    ("fieltro", "Animales de fieltro",
+     "Jirafa, elefante, hipopótamo, panda, tigre, mono y cocodrilo, hechos en fieltro."),
+    ("celebraciones", "Bodas y celebraciones",
+     "Detalles para los invitados de una boda u otra celebración, presentados en cestas "
+     "y con tarjeta personalizada."),
+    ("navidad", "Navidad",
+     "Adornos para el árbol: árboles, estrellas, muñecos de nieve, corazones y casitas."),
+    ("escayola", "Escayola",
+     "Platitos y figuras de escayola: corazones, flores, hojas, lazos y ángeles."),
+    ("stands", "Nuestros stands",
+     "Así llevamos los detalles a las jornadas, ferias y mercadillos."),
 ]
 
 
@@ -856,7 +871,7 @@ def preparar_fotos(fotos):
             foto[sufijo] = (ruta, copia.size)
 
 
-def foto_galeria_html(foto):
+def foto_galeria_html(foto, con_pie=True):
     esc = html.escape
     (mini, (ancho, alto)), (grande, _) = foto["mini"], foto["grande"]
     pie = esc(foto["texto"])
@@ -867,26 +882,30 @@ def foto_galeria_html(foto):
     return ('    <li>\n'
             '      <a class="galeria-foto" href="%s" data-pie="%s"%s>'
             '<img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"></a>\n'
-            '      <p class="galeria-pie">%s</p>\n'
-            '    </li>' % (grande, pie, enlace, mini, ancho, alto, esc(foto["texto"]), pie))
+            '%s'
+            '    </li>' % (grande, pie, enlace, mini, ancho, alto, esc(foto["texto"]),
+                         '      <p class="galeria-pie">%s</p>\n' % pie if con_pie else ""))
 
 
 def galeria_por_categorias(fotos, prefijo):
     """Regalos solidarios: un índice de saltos y un bloque por tipo de
     detalle (CATEGORIAS_REGALOS). Los tipos sin fotos no salen; las fotos
     sin tipo conocido van al final, en «Otros detalles»."""
-    titulos = dict(CATEGORIAS_REGALOS)
-    grupos = [(c, t, [f for f in fotos if f.get("categoria") == c]) for c, t in CATEGORIAS_REGALOS]
-    otras = [f for f in fotos if f.get("categoria") not in titulos]
-    grupos = [g for g in grupos + [("otros", "Otros detalles", otras)] if g[2]]
+    claves = {c for c, _, _ in CATEGORIAS_REGALOS}
+    grupos = [(c, t, x, [f for f in fotos if f.get("categoria") == c]) for c, t, x in CATEGORIAS_REGALOS]
+    otras = [f for f in fotos if f.get("categoria") not in claves]
+    grupos = [g for g in grupos + [("otros", "Otros detalles", "", otras)] if g[3]]
     indice = "\n".join('        <li><a href="#%s-%s">%s <span class="indice-numero">(%d)</span></a></li>'
-                       % (prefijo, c, t, len(fs)) for c, t, fs in grupos)
+                       % (prefijo, c, t, len(fs)) for c, t, _, fs in grupos)
+    # Sin pie bajo cada foto: la descripción sale al ampliarla
     bloques = "\n".join(
         '    <div class="galeria-categoria">\n'
         '      <h3 id="%s-%s">%s</h3>\n'
-        '      <ul class="galeria">\n%s\n      </ul>\n'
-        '    </div>' % (prefijo, c, t, "\n".join(foto_galeria_html(f) for f in fs))
-        for c, t, fs in grupos)
+        '%s'
+        '      <ul class="galeria galeria-compacta">\n%s\n      </ul>\n'
+        '    </div>' % (prefijo, c, t, '      <p>%s</p>\n' % html.escape(x) if x else "",
+                       "\n".join(foto_galeria_html(f, con_pie=False) for f in fs))
+        for c, t, x, fs in grupos)
     return ('    <nav class="indice-rapido" aria-label="Tipos de detalle">\n'
             '      <p class="indice-rapido-titulo">Tipos de detalle</p>\n'
             '      <ul>\n%s\n      </ul>\n'

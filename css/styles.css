@@ -1749,17 +1749,29 @@ html[data-letra] .boton-letra {
   margin-top: 2.5rem;
 }
 
-/* En el móvil, dos fotos por fila: con una sola, la página se hace eterna */
+/* Fotos sin pie (la descripción sale en el visor): más pequeñas, cinco
+   por fila en escritorio y tres en el móvil */
+.galeria-compacta {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.8rem;
+}
+
 @media (max-width: 600px) {
-  .galeria-categoria .galeria {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.8rem;
+  .galeria-compacta {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
   }
 }
 
 .galeria-categoria h3 {
   scroll-margin-top: 7rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.galeria-categoria h3 + p {
+  color: var(--color-texto-suave);
+  max-width: 48rem;
+  margin: 0 0 1rem;
 }
 
 .indice-numero {

@@ -1363,7 +1363,12 @@
   $("nueva-pagina").addEventListener("click", function () {
     var f = $("form-nueva-pagina");
     f.hidden = !f.hidden;
-    if (!f.hidden) $("np-seccion").focus();
+    if (!f.hidden) {
+      // La sección de la página nueva es la categoría que se está mirando, si se puede crear ahí
+      var cat = $("sel-categoria").value;
+      if (cat === "mama" || cat === "gine" || cat === "generales") $("np-seccion").value = cat;
+      $("np-seccion").focus();
+    }
   });
   $("np-cancelar").addEventListener("click", function () { $("form-nueva-pagina").hidden = true; });
   $("form-nueva-pagina").addEventListener("submit", function (ev) {

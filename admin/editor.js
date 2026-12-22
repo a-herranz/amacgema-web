@@ -1330,9 +1330,9 @@
 
   function abrirVistaPrevia(o) {
     vpAccion = o.accion;
-    var base = "Así se verá la página con tus cambios" + (o.marcados ? " (marcados con una línea de puntos)" : "") +
-      ". Todavía no se ha publicado nada.";
-    $("vp-nota").textContent = base + (o.nota ? " " + o.nota : "");
+    var base = o.sinBase ? "" : "Así se verá la página con tus cambios" +
+      (o.marcados ? " (marcados con una línea de puntos)" : "") + ". Todavía no se ha publicado nada.";
+    $("vp-nota").textContent = [base, o.nota].filter(Boolean).join(" ");
     $("vp-publicar").textContent = o.publicar;
     $("vp-publicar").disabled = true;
     var marco = $("vp-marco");
@@ -1347,7 +1347,8 @@
         doc.addEventListener("click", function (e) { if (e.target.closest("a")) e.preventDefault(); }, true);
         var r = o.aplicar(doc) || {};
         if (r.aviso) $("vp-nota").textContent += " " + r.aviso;
-        if (r.desde) {
+        if (r.desde === doc.body) marco.contentWindow.scrollTo(0, 0);
+        else if (r.desde) {
           r.desde.scrollIntoView({ block: "start" });
           marco.contentWindow.scrollBy(0, -150);
         }
@@ -1789,8 +1790,56 @@
     }
   });
   $("np-cancelar").addEventListener("click", function () { $("form-nueva-pagina").hidden = true; });
+  // Página de cada sección que sirve de molde para la vista previa de una
+  // página nueva: misma cabecera, menú de sección y cierre
+  var VP_MOLDE = { mama: "/sintomas.html", gine: "/cancer-de-ovario.html", generales: "/concepto.html" };
+
   $("form-nueva-pagina").addEventListener("submit", function (ev) {
     ev.preventDefault();
+    var d = { seccion: $("np-seccion").value, titulo: $("np-titulo").value.trim(),
+      descripcion: $("np-descripcion").value.trim(), parrafo: $("np-parrafo").value.trim() };
+    // Las mismas reglas que comprueba el servidor (validarNueva en paginas.js)
+    var error = !VP_MOLDE[d.seccion] ? "Elige la sección de la página." :
+      d.titulo.length < 4 || d.titulo.length > 90 ? "El título debe tener entre 4 y 90 letras." :
+      d.descripcion.length < 20 || d.descripcion.length > 200 ? "La descripción corta debe tener entre 20 y 200 letras." :
+      /[<>{}|]/.test(d.titulo + d.descripcion) ? "El título y la descripción no pueden llevar < > { } ni |." :
+      !d.parrafo ? "Escribe el primer párrafo de la página." : "";
+    if (error) { mensaje("mensaje-nueva-pagina", error); return; }
+    mensaje("mensaje-nueva-pagina", "");
+    abrirVistaPrevia({
+      url: VP_MOLDE[d.seccion],
+      publicar: "Crear la página",
+      nota: "Así se verá la página nueva. Saldrá en el menú de su sección y al final de su recorrido de «Seguir leyendo». Todavía no se ha creado.",
+      sinBase: true,
+      aplicar: function (doc) {
+        doc.title = d.titulo + " | Hablando de cáncer | AMAC-GEMA";
+        var hero = doc.querySelector(".hero-interior");
+        hero.querySelector("h1").textContent = d.titulo;
+        hero.querySelector("p").textContent = d.descripcion;
+        // Fuera lo propio de la página molde: aviso de IA, textos y «Seguir leyendo»
+        doc.querySelectorAll(".aviso-ia, .anterior-siguiente").forEach(function (e) { e.remove(); });
+        var tras = hero;
+        while (tras.nextElementSibling && !tras.nextElementSibling.classList.contains("cierre-apoyo")) tras.nextElementSibling.remove();
+        var seccion = doc.createElement("section");
+        seccion.className = "seccion";
+        seccion.innerHTML = '<div class="contenedor contenido-lectura"><p>' + vpMarcas(d.parrafo) + "</p></div>";
+        hero.after(seccion);
+        // En el menú de la sección, la página nueva antes del glosario
+        var aparte = doc.querySelector(".subnav li.subnav-aparte");
+        if (aparte) {
+          doc.querySelectorAll(".subnav [aria-current]").forEach(function (a) { a.removeAttribute("aria-current"); });
+          var li = doc.createElement("li");
+          li.innerHTML = '<a href="#" aria-current="page"></a>';
+          li.firstChild.textContent = d.titulo;
+          aparte.before(li);
+        }
+        return { desde: doc.body };
+      },
+      accion: crearPagina,
+    });
+  });
+
+  function crearPagina() {
     var boton = $("np-crear");
     boton.disabled = true;
     mensaje("mensaje-nueva-pagina", "Creando la página… (tarda unos segundos)", true);
@@ -1805,7 +1854,7 @@
       cargarListaPaginas(r.ruta, "Página creada. Sale en el menú de su sección en un par de minutos. Añade más textos y márcala como revisada cuando esté lista.");
     }).catch(function (e) { mensaje("mensaje-nueva-pagina", e.message); })
       .then(function () { boton.disabled = false; });
-  });
+  }
 
   $("borrar-pagina").addEventListener("click", function () {
     if (!pagina) return;

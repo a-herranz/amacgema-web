@@ -194,7 +194,9 @@ cáncer» (mama, ginecológico y generales).
    elemento de una lista ni un título que otras páginas enlazan por dentro
    (ve un aviso): eso lo hace una administradora.
 6. **Página nueva.** «Nueva página»: sección (mama, ginecológico o aspectos
-   generales), título, descripción corta y primer párrafo. El servidor crea
+   generales), título, descripción corta y primer párrafo. **«Vista previa»**
+   enseña cómo quedará, con la cabecera y el menú de su sección, y
+   **«Crear la página»** la crea. El servidor crea
    el archivo, la pone en el menú de la sección y en su portada, y la deja
    abierta para seguir añadiendo texto. Su nombre sale del título y no puede
    repetir el de otra página.

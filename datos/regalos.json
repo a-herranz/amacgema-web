@@ -1,9 +1,284 @@
 {
   "fotos": [
     {
+      "archivo": "regalos/tres-en-raya-flores-y-pajaros.jpg",
+      "texto": "Tres en raya en bolsa de tela con piedras pintadas de flores y pájaros",
+      "categoria": "tres-en-raya"
+    },
+    {
+      "archivo": "regalos/tres-en-raya-sandias-y-fresas.jpg",
+      "texto": "Tres en raya en bolsa de tela con piedras pintadas de sandías y fresas",
+      "categoria": "tres-en-raya"
+    },
+    {
+      "archivo": "regalos/tres-en-raya-limones-y-naranjas.jpg",
+      "texto": "Tres en raya en bolsa de tela con piedras pintadas de limones y naranjas",
+      "categoria": "tres-en-raya"
+    },
+    {
+      "archivo": "regalos/tres-en-raya-hamburguesas-y-pizzas.jpg",
+      "texto": "Tres en raya en bolsa de tela con piedras pintadas de hamburguesas y pizzas",
+      "categoria": "tres-en-raya"
+    },
+    {
+      "archivo": "regalos/tres-en-raya-mariquitas-y-margaritas.jpg",
+      "texto": "Tres en raya en bolsa de tela con piedras pintadas de mariquitas y margaritas",
+      "categoria": "tres-en-raya"
+    },
+    {
+      "archivo": "regalos/tres-en-raya-cometas-y-globos.jpg",
+      "texto": "Tres en raya con piedras pintadas de cometas y globos",
+      "categoria": "tres-en-raya"
+    },
+    {
+      "archivo": "regalos/tres-en-raya-mariposas-y-tortugas.jpg",
+      "texto": "Tres en raya con piedras pintadas de mariposas y tortugas",
+      "categoria": "tres-en-raya"
+    },
+    {
+      "archivo": "regalos/tres-en-raya-gatos-y-ratones.jpg",
+      "texto": "Tres en raya con piedras pintadas de gatos y ratones",
+      "categoria": "tres-en-raya"
+    },
+    {
+      "archivo": "regalos/bolsa-gatos.jpg",
+      "texto": "Bolsa de tela con siluetas de gatos y bolsillo de flores",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-perro-love.jpg",
+      "texto": "Bolsa de tela con un perro, una huella y la palabra «love»",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-perritos-love.jpg",
+      "texto": "Bolsa de tela con cuatro perritos asomados y la palabra «love»",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-perritos-love-bolsillo.jpg",
+      "texto": "Bolsa de tela con bolsillo, perritos asomados y la palabra «love»",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-perro-corazon.jpg",
+      "texto": "Bolsa de tela con un perro y un corazón con huella",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-perritos-bolsillo-flores.jpg",
+      "texto": "Bolsa de tela con perritos asomados y bolsillo de flores",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-all-you-need-dog.jpg",
+      "texto": "Bolsa de tela con un perro y el lema «All you need is love and a dog»",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-love-amapolas.jpg",
+      "texto": "Bolsa de tela con huellas, la palabra «love» y bolsillo de amapolas",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-estrellas-de-mar.jpg",
+      "texto": "Bolsa de tela con estrellas de mar y solapa estampada de conchas",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-si-puedes-sonarlo.jpg",
+      "texto": "Bolsa de tela con un mandala y el lema «Si puedes soñarlo, puedes hacerlo»",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-rostro-flor.jpg",
+      "texto": "Bolsa de tela con un rostro de mujer y una flor dibujados en una sola línea",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-rostro-mariposas.jpg",
+      "texto": "Bolsa de tela con un rostro de mujer y mariposas dibujados en una sola línea",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-rostro-lirio.jpg",
+      "texto": "Bolsa de tela con un rostro de mujer y un lirio dibujados en una sola línea",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-rostro-lirio-bolsillo.jpg",
+      "texto": "Bolsa de tela con bolsillo, un rostro de mujer y un lirio en una sola línea",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/bolsa-rostro-rosa.jpg",
+      "texto": "Bolsa de tela con un rostro de mujer y una rosa dibujados en una sola línea",
+      "categoria": "bolsas"
+    },
+    {
+      "archivo": "regalos/llavero-paisaje.jpg",
+      "texto": "Llavero pintado con un paisaje, borla y cuentas de colores",
+      "categoria": "llaveros"
+    },
+    {
+      "archivo": "regalos/llavero-arbol.jpg",
+      "texto": "Llavero pintado con un árbol, borla y cuentas de colores",
+      "categoria": "llaveros"
+    },
+    {
+      "archivo": "regalos/llavero-inicial-m.jpg",
+      "texto": "Llavero con la inicial M pintada, borla y cuentas",
+      "categoria": "llaveros"
+    },
+    {
+      "archivo": "regalos/llavero-inicial-t.jpg",
+      "texto": "Llavero con la inicial T pintada, borla y cuentas",
+      "categoria": "llaveros"
+    },
+    {
+      "archivo": "regalos/llaveros-buhos.jpg",
+      "texto": "Llaveros pintados con búhos",
+      "categoria": "llaveros"
+    },
+    {
+      "archivo": "regalos/llaveros-noelia.jpg",
+      "texto": "Llaveros personalizados con el nombre Noelia y la fecha 31.05.25",
+      "categoria": "llaveros"
+    },
+    {
+      "archivo": "regalos/piedra-lazo-rosa.jpg",
+      "texto": "Piedra pintada de rosa con el lazo del cáncer de mama y flores",
+      "categoria": "piedras"
+    },
+    {
+      "archivo": "regalos/piedra-mujer-vestido.jpg",
+      "texto": "Piedra pintada con una mujer de vestido de colores",
+      "categoria": "piedras"
+    },
+    {
+      "archivo": "regalos/piedra-amapolas.jpg",
+      "texto": "Piedra pintada con un campo de amapolas",
+      "categoria": "piedras"
+    },
+    {
+      "archivo": "regalos/piedras-uncastillo.jpg",
+      "texto": "Piedras pintadas con paisajes y monumentos de Uncastillo",
+      "categoria": "piedras"
+    },
+    {
+      "archivo": "regalos/piedra-uncastillo-atardecer.jpg",
+      "texto": "Piedra pintada con Uncastillo al atardecer",
+      "categoria": "piedras"
+    },
+    {
+      "archivo": "regalos/fieltro-jirafa.jpg",
+      "texto": "Jirafa de fieltro",
+      "categoria": "fieltro"
+    },
+    {
+      "archivo": "regalos/fieltro-elefante.jpg",
+      "texto": "Elefante de fieltro",
+      "categoria": "fieltro"
+    },
+    {
+      "archivo": "regalos/fieltro-hipopotamo.jpg",
+      "texto": "Hipopótamo de fieltro",
+      "categoria": "fieltro"
+    },
+    {
+      "archivo": "regalos/fieltro-panda.jpg",
+      "texto": "Panda de fieltro con un corazón",
+      "categoria": "fieltro"
+    },
+    {
+      "archivo": "regalos/fieltro-tigre.jpg",
+      "texto": "Tigre de fieltro con pajarita",
+      "categoria": "fieltro"
+    },
+    {
+      "archivo": "regalos/fieltro-mono.jpg",
+      "texto": "Mono de fieltro",
+      "categoria": "fieltro"
+    },
+    {
+      "archivo": "regalos/fieltro-cocodrilo.jpg",
+      "texto": "Cocodrilo de fieltro",
+      "categoria": "fieltro"
+    },
+    {
+      "archivo": "regalos/boda-tres-cestas.jpg",
+      "texto": "Tres cestas con detalles envueltos en tul para los invitados de una boda",
+      "categoria": "celebraciones"
+    },
+    {
+      "archivo": "regalos/boda-cesta-y-figura.jpg",
+      "texto": "Cesta de detalles de boda con una figura de pareja y un platito",
+      "categoria": "celebraciones"
+    },
+    {
+      "archivo": "regalos/boda-cesta-y-platitos.jpg",
+      "texto": "Cesta de detalles de boda y platitos de escayola con forma de flor, estrella y concha",
+      "categoria": "celebraciones"
+    },
+    {
+      "archivo": "regalos/boda-llavero-arbol-de-la-vida.jpg",
+      "texto": "Llavero con árbol de la vida y tarjeta personalizada para invitados de boda",
+      "categoria": "celebraciones"
+    },
+    {
+      "archivo": "regalos/boda-figura-pareja.jpg",
+      "texto": "Figura de pareja y tarjeta personalizada para invitados de boda",
+      "categoria": "celebraciones"
+    },
+    {
+      "archivo": "regalos/navidad-arboles.jpg",
+      "texto": "Adornos navideños con forma de árbol, con cordón y cuentas",
+      "categoria": "navidad"
+    },
+    {
+      "archivo": "regalos/navidad-estrellas.jpg",
+      "texto": "Adornos navideños con forma de estrella, con cordón y cuentas",
+      "categoria": "navidad"
+    },
+    {
+      "archivo": "regalos/navidad-muneco-corazon-baston-casita.jpg",
+      "texto": "Adornos navideños: muñeco de nieve, corazón, bastón y casita",
+      "categoria": "navidad"
+    },
+    {
+      "archivo": "regalos/escayola-corazon-y-flor.jpg",
+      "texto": "Platitos de escayola con forma de corazón y de flor",
+      "categoria": "escayola"
+    },
+    {
+      "archivo": "regalos/escayola-conjunto.jpg",
+      "texto": "Piezas de escayola: platitos, hojas, lazos y un ángel",
+      "categoria": "escayola"
+    },
+    {
+      "archivo": "regalos/stand-mesa-detalles.jpg",
+      "texto": "Mesa de un stand con llaveros, flores de tela y lazos rosas, «pintado y cosido a mano por afectadas»",
+      "categoria": "stands"
+    },
+    {
+      "archivo": "regalos/stand-piedras-en-bolsas.jpg",
+      "texto": "Piedras pintadas en bolsitas en un stand",
+      "categoria": "stands"
+    },
+    {
+      "archivo": "regalos/stand-tres-en-raya.jpg",
+      "texto": "Tres en raya en un stand",
+      "categoria": "stands"
+    },
+    {
+      "archivo": "regalos/stand-piedras-ovejas-y-caritas.jpg",
+      "texto": "Piedras pintadas con ovejas, búhos y caritas en un stand",
+      "categoria": "stands"
+    },
+    {
       "archivo": "regalos/2026-12-21-marcha-del-parque-de-amag-gema-be6e99f.jpg",
-      "texto": "Marcha del parque de Amag Gema",
-      "fecha": "2026-12-21"
+      "texto": "Mesa de un stand con piedras pintadas y tres en raya ante el cartel de AMAC-GEMA",
+      "categoria": "stands"
     }
   ]
 }

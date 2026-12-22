@@ -754,8 +754,25 @@ GALERIAS = {
                   "mama y ginecológico."),
         "clase": "seccion",
         "instagram": False,
+        "categorias": True,
     },
 }
+
+# Tipos de detalle de Regalos solidarios, en el orden en que salen en la
+# página. Cada foto de datos/regalos.json lleva su «categoria» (la clave).
+# La misma lista está en editor-servidor/worker.js (CATEGORIAS_REGALOS) y en
+# admin/editor.js: si cambias una, cambia las tres.
+CATEGORIAS_REGALOS = [
+    ("tres-en-raya", "Tres en raya"),
+    ("bolsas", "Bolsas de tela"),
+    ("llaveros", "Llaveros"),
+    ("piedras", "Piedras pintadas"),
+    ("fieltro", "Animales de fieltro"),
+    ("celebraciones", "Bodas y celebraciones"),
+    ("navidad", "Navidad"),
+    ("escayola", "Escayola"),
+    ("stands", "Nuestros stands"),
+]
 
 
 def leer_galeria(fuente):
@@ -802,6 +819,8 @@ def leer_galeria_json(fuente):
             raise ValueError("%s: no existe %s/%s" % (donde, GALERIA_ORIGENES, foto["archivo"]))
         if (d.get("enlace") or "").strip():
             foto["enlace"] = d["enlace"].strip()
+        if (d.get("categoria") or "").strip():
+            foto["categoria"] = d["categoria"].strip()
         if (d.get("fecha") or "").strip():
             try:
                 foto["fecha"] = datetime.date.fromisoformat(d["fecha"].strip()[:10])
@@ -837,24 +856,50 @@ def preparar_fotos(fotos):
             foto[sufijo] = (ruta, copia.size)
 
 
-def galeria_html(fotos, ajustes):
-    if not fotos:
-        return ""
+def foto_galeria_html(foto):
     esc = html.escape
-    elementos = []
-    for foto in fotos:
-        (mini, (ancho, alto)), (grande, _) = foto["mini"], foto["grande"]
-        pie = esc(foto["texto"])
-        if foto.get("fecha"):
-            pie += " · %d de %s de %d" % (foto["fecha"].day, MESES[foto["fecha"].month - 1],
-                                         foto["fecha"].year)
-        enlace = ' data-enlace="%s"' % esc(foto["enlace"]) if foto.get("enlace") else ""
-        elementos.append(
-            '    <li>\n'
+    (mini, (ancho, alto)), (grande, _) = foto["mini"], foto["grande"]
+    pie = esc(foto["texto"])
+    if foto.get("fecha"):
+        pie += " · %d de %s de %d" % (foto["fecha"].day, MESES[foto["fecha"].month - 1],
+                                     foto["fecha"].year)
+    enlace = ' data-enlace="%s"' % esc(foto["enlace"]) if foto.get("enlace") else ""
+    return ('    <li>\n'
             '      <a class="galeria-foto" href="%s" data-pie="%s"%s>'
             '<img src="%s" width="%d" height="%d" alt="%s" loading="lazy" decoding="async"></a>\n'
             '      <p class="galeria-pie">%s</p>\n'
             '    </li>' % (grande, pie, enlace, mini, ancho, alto, esc(foto["texto"]), pie))
+
+
+def galeria_por_categorias(fotos, prefijo):
+    """Regalos solidarios: un índice de saltos y un bloque por tipo de
+    detalle (CATEGORIAS_REGALOS). Los tipos sin fotos no salen; las fotos
+    sin tipo conocido van al final, en «Otros detalles»."""
+    titulos = dict(CATEGORIAS_REGALOS)
+    grupos = [(c, t, [f for f in fotos if f.get("categoria") == c]) for c, t in CATEGORIAS_REGALOS]
+    otras = [f for f in fotos if f.get("categoria") not in titulos]
+    grupos = [g for g in grupos + [("otros", "Otros detalles", otras)] if g[2]]
+    indice = "\n".join('        <li><a href="#%s-%s">%s <span class="indice-numero">(%d)</span></a></li>'
+                       % (prefijo, c, t, len(fs)) for c, t, fs in grupos)
+    bloques = "\n".join(
+        '    <div class="galeria-categoria">\n'
+        '      <h3 id="%s-%s">%s</h3>\n'
+        '      <ul class="galeria">\n%s\n      </ul>\n'
+        '    </div>' % (prefijo, c, t, "\n".join(foto_galeria_html(f) for f in fs))
+        for c, t, fs in grupos)
+    return ('    <nav class="indice-rapido" aria-label="Tipos de detalle">\n'
+            '      <p class="indice-rapido-titulo">Tipos de detalle</p>\n'
+            '      <ul>\n%s\n      </ul>\n'
+            '    </nav>\n%s\n' % (indice, bloques))
+
+
+def galeria_html(fotos, ajustes):
+    if not fotos:
+        return ""
+    if ajustes.get("categorias"):
+        cuerpo = galeria_por_categorias(fotos, ajustes["id"])
+    else:
+        cuerpo = '    <ul class="galeria">\n%s\n    </ul>\n' % "\n".join(foto_galeria_html(f) for f in fotos)
     instagram = ""
     if ajustes["instagram"]:
         instagram = ('    <p class="ver-mas"><a href="%s" class="enlace-flecha" target="_blank" '
@@ -865,11 +910,11 @@ def galeria_html(fotos, ajustes):
             '      <h2 id="%s-titulo">%s</h2>\n'
             '      <p>%s</p>\n'
             '    </div>\n'
-            '    <ul class="galeria">\n%s\n    </ul>\n'
+            '%s'
             '%s'
             '  </div>\n'
             '</section>' % (ajustes["clase"], ajustes["id"], ajustes["id"], ajustes["titulo"],
-                            ajustes["intro"], "\n".join(elementos), instagram))
+                            ajustes["intro"], cuerpo, instagram))
 
 
 # ---------- Índice de página ----------

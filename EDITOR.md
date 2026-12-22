@@ -108,11 +108,15 @@ que una al mes de relleno.
 
 Para las voluntarias de manualidades. Las fotos salen en la página
 [Regalos solidarios](https://mujerycancer.org/como-ayudar-regalos.html),
-en «Detalles que hemos preparado», de la más reciente a la más antigua.
+en «Detalles que hemos preparado», agrupadas por tipo de detalle (Tres en
+raya, Bolsas de tela, Llaveros, Piedras pintadas, Animales de fieltro,
+Bodas y celebraciones, Navidad, Escayola y Nuestros stands). Dentro de
+cada tipo, de la más reciente a la más antigua.
 
 1. Pestaña **«Manualidades»** y **«Añadir fotos»**. Se pueden elegir
    varias a la vez, también desde el móvil.
-2. En cada foto, cuenta **qué es y para qué celebración** (por ejemplo
+2. En cada foto, elige el **tipo de detalle** (obligatorio: decide en qué
+   grupo de la página sale) y cuenta **qué es y para qué celebración** (por ejemplo
    «Bolsitas de tela para una boda»). Es obligatorio: es también lo que
    oye quien no puede ver la foto.
 3. La **fecha** viene puesta con la de hoy. Cámbiala si el detalle es de

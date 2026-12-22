@@ -324,6 +324,7 @@
     // Manualidades: cada foto es un detalle, con su texto y una fecha
     // opcional, y las nuevas van arriba
     var conFecha = caja.hasAttribute("data-con-fecha");
+    var conCategoria = caja.hasAttribute("data-con-categoria");
     datos.fotos = datos.fotos || [];
 
     function actualizarBoton() {
@@ -341,6 +342,18 @@
       var campo = fila.querySelector("[data-foto=texto]");
       campo.value = f.texto || "";
       campo.addEventListener("input", function () { f.texto = campo.value; marcar(); });
+      if (conCategoria) {
+        var bloqueCat = fila.querySelector(".foto-categoria");
+        bloqueCat.hidden = false;
+        var sel = bloqueCat.querySelector("select");
+        sel.appendChild(new Option("Elige el tipo…", ""));
+        CATEGORIAS_REGALOS.forEach(function (c) { sel.appendChild(new Option(c[1], c[0])); });
+        sel.value = f.categoria || "";
+        sel.addEventListener("change", function () {
+          if (sel.value) f.categoria = sel.value; else delete f.categoria;
+          marcar();
+        });
+      }
       if (conFecha) {
         fila.querySelector(".foto-texto-etiqueta").textContent = caja.dataset.etiqueta;
         var bloque = fila.querySelector(".foto-fecha");
@@ -383,7 +396,7 @@
           return subirFoto(dataUrl);
         }).then(function (sha) {
           f.nueva = sha;
-          aviso.textContent = conFecha ? "Subida. Cuenta qué es y guarda." : "Subida. Describe la foto y guarda.";
+          aviso.textContent = conCategoria ? "Subida. Elige el tipo, cuenta qué es y guarda." : conFecha ? "Subida. Cuenta qué es y guarda." : "Subida. Describe la foto y guarda.";
           fila.querySelector("[data-foto=texto]").focus();
           marcar();
         }).catch(function (e) {
@@ -411,6 +424,12 @@
     });
     return fila;
   }
+
+  // Tipos de detalle de Regalos solidarios. La misma lista está en
+  // scripts/build.py (CATEGORIAS_REGALOS) y en editor-servidor/worker.js.
+  var CATEGORIAS_REGALOS = [["tres-en-raya", "Tres en raya"], ["bolsas", "Bolsas de tela"], ["llaveros", "Llaveros"],
+    ["piedras", "Piedras pintadas"], ["fieltro", "Animales de fieltro"], ["celebraciones", "Bodas y celebraciones"],
+    ["navidad", "Navidad"], ["escayola", "Escayola"], ["stands", "Nuestros stands"]];
 
   var LISTAS = {
     agenda: [["citas", "lista-citas", "cita", "Todavía no hay citas con fecha."],

@@ -145,7 +145,10 @@ function cual(tipo, o) {
 }
 
 const ENLACE_RESPUESTA = /^(https:\/\/[^\s)]+|[a-z0-9-]+\.html(#[a-z0-9-]+)?|tel:\+?[0-9]+|mailto:[^\s)@]+@[^\s)]+)$/i;
-const MAX_FOTOS = { agenda: 1, noticias: 8, regalos: 80 };
+const MAX_FOTOS = { agenda: 1, noticias: 8, regalos: 150 };
+// Tipos de detalle de Regalos solidarios. La misma lista (con sus títulos)
+// está en scripts/build.py (CATEGORIAS_REGALOS) y en admin/editor.js.
+const CATEGORIAS_REGALOS = ["tres-en-raya", "bolsas", "llaveros", "piedras", "fieltro", "celebraciones", "navidad", "escayola", "stands"];
 const ARCHIVO_FOTO = /^[a-z0-9][a-z0-9/_.-]*\.(jpe?g|png|webp)$/i;
 const SHA = /^[0-9a-f]{40}$/;
 
@@ -168,6 +171,7 @@ function validar(nombre, datos) {
     fotos.forEach((f, i) => {
       if (!texto(f.texto)) errores.push(`Foto ${i + 1}: cuenta qué es y para qué celebración se hizo.`);
       if (texto(f.fecha) && !FECHA.test(texto(f.fecha))) errores.push(`Foto ${i + 1}: la fecha no es válida.`);
+      if (!CATEGORIAS_REGALOS.includes(texto(f.categoria))) errores.push(`Foto ${i + 1}: elige el tipo de detalle.`);
       if (!ARCHIVO_FOTO.test(texto(f.archivo)) && !SHA.test(texto(f.nueva))) errores.push(`Foto ${i + 1}: no se ha subido bien. Quítala y vuelve a añadirla.`);
     });
     return errores;
@@ -277,7 +281,7 @@ function limpiar(nombre, datos) {
   }
   if (nombre === "regalos") {
     return {
-      fotos: (datos.fotos || []).map((f) => solo(f, ["archivo", "texto", "fecha", "enlace"]))
+      fotos: (datos.fotos || []).map((f) => solo(f, ["archivo", "texto", "fecha", "enlace", "categoria"]))
         .filter((f) => ARCHIVO_FOTO.test(f.archivo || "")),
     };
   }

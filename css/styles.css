@@ -1743,6 +1743,30 @@ html[data-letra] .boton-letra {
   max-width: 40rem;
 }
 
+/* Regalos solidarios: un bloque por tipo de detalle, con su título como
+   destino del índice «Tipos de detalle» */
+.galeria-categoria + .galeria-categoria {
+  margin-top: 2.5rem;
+}
+
+/* En el móvil, dos fotos por fila: con una sola, la página se hace eterna */
+@media (max-width: 600px) {
+  .galeria-categoria .galeria {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+  }
+}
+
+.galeria-categoria h3 {
+  scroll-margin-top: 7rem;
+  margin-bottom: 1rem;
+}
+
+.indice-numero {
+  color: var(--color-texto-suave);
+  font-weight: 400;
+}
+
 .galeria-pie {
   color: var(--color-texto-suave);
   font-size: 0.9rem;

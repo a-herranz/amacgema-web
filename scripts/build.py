@@ -13,6 +13,7 @@ carpeta publicar/. En local sirve para ver la web antes de subirla:
 import datetime
 import html
 import json
+import hashlib
 import os
 import re
 import shutil
@@ -1796,6 +1797,27 @@ def parse_page(text):
     return meta, body.strip("\n")
 
 
+def versionar_editor():
+    """Pone ?v=<huella> a editor.js y editor.css en /admin/index.html. GitHub
+    Pages deja los archivos 10 minutos en la caché del navegador: sin esto, tras
+    un cambio, el navegador podía mezclar un index.html nuevo con un editor.js
+    viejo y el editor salía a medias (listas vacías)."""
+    carpeta = os.path.join(SALIDA, "admin")
+    ruta = os.path.join(carpeta, "index.html")
+    if not os.path.exists(ruta):
+        return
+    huella = hashlib.sha1()
+    for nombre in ("editor.js", "editor.css"):
+        with open(os.path.join(carpeta, nombre), "rb") as fh:
+            huella.update(fh.read())
+    v = huella.hexdigest()[:10]
+    texto = read(ruta)
+    for nombre in ("editor.js", "editor.css"):
+        texto = texto.replace('"%s"' % nombre, '"%s?v=%s"' % (nombre, v))
+    with open(ruta, "w", encoding="utf-8", newline="") as fh:
+        fh.write(texto)
+
+
 def build():
     layout = read("templates/layout.html")
     navbar_tpl = read("templates/navbar.html")
@@ -1869,6 +1891,7 @@ def build():
     os.makedirs(SALIDA)
     for carpeta in ESTATICOS:
         shutil.copytree(carpeta, os.path.join(SALIDA, carpeta))
+    versionar_editor()
     preparar_calendarios(citas_futuras)
     # Fotos subidas desde el editor: miniatura y versión grande, como las galerías
     preparar_fotos([f for c in citas_con_fecha + citas_repetidas for f in c["fotos"]]

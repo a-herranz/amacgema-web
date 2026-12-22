@@ -53,6 +53,14 @@ export const PAGINAS_DE_ROL = {
   "trabajo-social": [FICHA_DE["trabajo-social"], HABLANDO + "aspectos-sociales.html"],
   psicooncologia: [FICHA_DE.psicooncologia, HABLANDO + "aspectos-psicologicos.html", HABLANDO + "familiares.html"],
   fisioterapia: [FICHA_DE.fisioterapia, HABLANDO + "linfedema.html"],
+  // Ginecóloga: sin ficha (no es un servicio de la asociación). Las páginas
+  // de cáncer ginecológico y las de fertilidad, anticoncepción y sexualidad.
+  // No Me acaban de diagnosticar: es general y la lleva quien revise lo oncológico.
+  ginecologia: [
+    "cancer-de-ovario", "cancer-de-endometrio", "cancer-de-cervix", "cancer-de-vulva-y-vagina",
+    "prevencion-diagnostico-precoz-ginecologico",
+  ].map((p) => HABLANDO + "cancer-ginecologico/" + p + ".html")
+    .concat([HABLANDO + "mujeres-jovenes.html", HABLANDO + "sexualidad.html"]),
 };
 
 export function esFicha(ruta) {

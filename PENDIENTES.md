@@ -70,8 +70,8 @@ No hay ninguna forma de donar: todo pasa por «contacta».
       de «Revisión médica» (ver [EDITOR.md](EDITOR.md)); la firma la pone el
       servidor. Falta crear el usuario de la primera profesional que acepte
       aparecer. Folleto «Primeros pasos» y Lectura fácil no están en el editor.
-      Las tres profesionales (trabajo social, psicooncología, fisioterapia)
-      tienen su propio permiso: su ficha y sus páginas de salud (ver
+      Las profesionales (trabajo social, psicooncología, fisioterapia) y la ginecóloga
+      tienen su propio permiso: su ficha (la ginecóloga no tiene) y sus páginas de salud (ver
       [EDITOR.md](EDITOR.md)). Falta crear sus usuarios cuando acepten
       aparecer con nombre y cargo.
 

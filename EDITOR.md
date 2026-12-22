@@ -192,9 +192,9 @@ Las cinco páginas sin contenido médico propio (portada de Hablando de
 cáncer, Aspectos generales, Cáncer de mama, Cáncer ginecológico y Glosario)
 no aparecen.
 
-## Profesionales de la asociación: su ficha y sus páginas de salud
+## Profesionales: su ficha y sus páginas de salud
 
-Tres usuarios, uno por profesional, que solo ven **«Páginas médicas»** y «Mi
+Usuarios con alcance limitado a unas páginas, que solo ven **«Páginas médicas»** y «Mi
 contraseña». Cada uno edita su ficha de servicio (la página de «Qué
 hacemos») y las páginas de salud que son sobre todo de su especialidad:
 
@@ -203,15 +203,21 @@ hacemos») y las páginas de salud que son sobre todo de su especialidad:
 | Trabajo social | Trabajo social | Aspectos sociales |
 | Psicooncología | Apoyo psicológico | Aspectos psicológicos, Familiares |
 | Fisioterapia | Fisioterapia y linfedema | Linfedema |
+| Ginecología | (no tiene) | Ovario, Endometrio, Cuello de útero, Vulva y vagina, Prevención ginecológica, Mujeres jóvenes, Sexualidad |
 
 Criterio: solo páginas donde casi todo es de su área. Las páginas mezcladas
 las revisa quien lleva la parte médica (la revisora médica o una
 administradora), porque firmar «Revisado por» una fisioterapeuta en una
 página que habla también de fármacos o de fertilidad sería engañar. Por eso
-no están, por ejemplo, Sexualidad (incluye fertilidad y anticoncepción),
-Después del tratamiento (revisiones médicas y vuelta al trabajo),
+no están, por ejemplo, Después del tratamiento (revisiones médicas y vuelta al trabajo),
 Alimentación y ejercicio (casi todo es nutrición) ni Me acaban de
-diagnosticar. Para cambiar la lista, `PAGINAS_DE_ROL` en
+diagnosticar (esta la lleva quien revise lo oncológico, es decir, la revisora
+médica). **Ginecología** es el permiso para una ginecóloga: sin ficha (no es
+un servicio de la asociación) y solo con lo ginecológico; una oncóloga o una
+revisora médica general usa «Revisión médica», que edita todo. Cada página
+guarda una sola firma, la de la última revisora: conviene no repartir la
+misma página entre dos. Una página nueva creada en la sección ginecológica
+no entra sola en la lista de Ginecología. Para cambiar la lista, `PAGINAS_DE_ROL` en
 `editor-servidor/paginas.js`.
 
 - Editan igual que la revisora médica (cambiar, añadir y quitar textos), pero

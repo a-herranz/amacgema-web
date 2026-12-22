@@ -35,9 +35,10 @@ const PERMISOS = {
   "trabajo-social": ["paginas"],
   psicooncologia: ["paginas"],
   fisioterapia: ["paginas"],
+  ginecologia: ["paginas"],
 };
 // Quienes pueden firmar «Revisado por…»: necesitan nombre y cargo
-const REVISORAS = ["medica", "trabajo-social", "psicooncologia", "fisioterapia"];
+const REVISORAS = ["medica", "trabajo-social", "psicooncologia", "fisioterapia", "ginecologia"];
 const ROLES = Object.keys(PERMISOS);
 const DIAS_SESION = 30;
 const ITERACIONES = 100000; // el máximo que permite Cloudflare para PBKDF2

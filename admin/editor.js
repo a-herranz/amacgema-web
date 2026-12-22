@@ -11,9 +11,9 @@
 
   // Datos cargados de cada archivo: {contenido, sha}. "original" para deshacer.
   // Profesionales de la asociación: su ficha y las páginas de salud de su especialidad
-  var PROFESIONALES = ["trabajo-social", "psicooncologia", "fisioterapia"];
+  var PROFESIONALES = ["trabajo-social", "psicooncologia", "fisioterapia", "ginecologia"];
   var NOMBRE_ROL = { admin: "administradora", manualidades: "manualidades", medica: "revisión médica",
-    "trabajo-social": "trabajo social", psicooncologia: "psicooncología", fisioterapia: "fisioterapia" };
+    "trabajo-social": "trabajo social", psicooncologia: "psicooncología", fisioterapia: "fisioterapia", ginecologia: "ginecología" };
   var DATOS = ["agenda", "actualidad", "regalos", "preguntas"];
   var archivos = { agenda: null, actualidad: null, regalos: null, preguntas: null };
   var originales = { agenda: null, actualidad: null, regalos: null, preguntas: null };
@@ -1531,7 +1531,7 @@
           // Permisos: se cambian al momento, sin tocar la contraseña
           var rol = document.createElement("select");
           rol.setAttribute("aria-label", "Permisos de " + u.usuario);
-          [["editora", "Editora"], ["manualidades", "Manualidades"], ["medica", "Revisión médica"], ["trabajo-social", "Trabajo social"], ["psicooncologia", "Psicooncología"], ["fisioterapia", "Fisioterapia"], ["admin", "Administradora"]].forEach(function (o) {
+          [["editora", "Editora"], ["manualidades", "Manualidades"], ["medica", "Revisión médica"], ["trabajo-social", "Trabajo social"], ["psicooncologia", "Psicooncología"], ["fisioterapia", "Fisioterapia"], ["ginecologia", "Ginecología"], ["admin", "Administradora"]].forEach(function (o) {
             rol.add(new Option(o[1], o[0], false, o[0] === (u.rol || "editora")));
           });
           rol.addEventListener("change", function () {

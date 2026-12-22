@@ -192,6 +192,42 @@ Las cinco páginas sin contenido médico propio (portada de Hablando de
 cáncer, Aspectos generales, Cáncer de mama, Cáncer ginecológico y Glosario)
 no aparecen.
 
+## Profesionales de la asociación: su ficha y sus páginas de salud
+
+Tres usuarios, uno por profesional, que solo ven **«Páginas médicas»** y «Mi
+contraseña». Cada uno edita su ficha de servicio (la página de «Qué
+hacemos») y las páginas de salud que son sobre todo de su especialidad:
+
+| Permiso | Ficha | Páginas de salud |
+|---|---|---|
+| Trabajo social | Trabajo social | Aspectos sociales |
+| Psicooncología | Apoyo psicológico | Aspectos psicológicos, Familiares |
+| Fisioterapia | Fisioterapia y linfedema | Linfedema |
+
+Criterio: solo páginas donde casi todo es de su área. Las páginas mezcladas
+las revisa quien lleva la parte médica (la revisora médica o una
+administradora), porque firmar «Revisado por» una fisioterapeuta en una
+página que habla también de fármacos o de fertilidad sería engañar. Por eso
+no están, por ejemplo, Sexualidad (incluye fertilidad y anticoncepción),
+Después del tratamiento (revisiones médicas y vuelta al trabajo),
+Alimentación y ejercicio (casi todo es nutrición) ni Me acaban de
+diagnosticar. Para cambiar la lista, `PAGINAS_DE_ROL` en
+`editor-servidor/paginas.js`.
+
+- Editan igual que la revisora médica (cambiar, añadir y quitar textos), pero
+  **no** crean ni borran páginas.
+- En una página de salud pueden **«Marcar como revisada y publicar»**: sale
+  «Revisado por *nombre*, *cargo*» con su cargo, y cualquier cambio sin marca
+  borra la firma.
+- En su **ficha** no firman: la web no muestra revisión en esas páginas.
+- El servidor lo comprueba: si intentan abrir otra página, crear o borrar, o
+  entrar en Agenda, Actualidad, Textos médicos, usuarios o visitas, recibe un
+  403.
+
+La administradora los crea en «Editoras» con el permiso que corresponda y
+pone **nombre** (como debe salir, por ejemplo «Lucía Gómez») y **cargo**
+(«fisioterapeuta de AMAC-GEMA»). Sin los dos datos no se crea.
+
 ### Reglas del servidor (en ambas)
 
 Reglas que aplica el servidor, no solo el formulario:

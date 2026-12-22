@@ -15,7 +15,7 @@
 // Secretos (npx wrangler secret put ...): GITHUB_TOKEN, FIRMA, CLAVE_ADMIN.
 // Configuración: wrangler.toml. Guía: EDITOR.md.
 
-import { CARPETA_PAGINAS, SECCIONES, esRutaDePagina, leerPagina, aplicar, validarNueva, paginaNueva, anadirAlMenu,
+import { CARPETA_PAGINAS, SECCIONES, esRutaDePagina, esFicha, puedeEditarPagina, leerPagina, aplicar, validarNueva, paginaNueva, anadirAlMenu,
   anadirAPortada, quitarEnlaces } from "./paginas.js";
 
 const ARCHIVOS = {
@@ -30,7 +30,14 @@ const PERMISOS = {
   editora: ["agenda", "actualidad", "regalos"],
   manualidades: ["regalos"],
   medica: ["preguntas", "paginas"],
+  // Profesionales de la asociación: su ficha y las páginas de salud de su
+  // especialidad (ver PAGINAS_DE_ROL en paginas.js)
+  "trabajo-social": ["paginas"],
+  psicooncologia: ["paginas"],
+  fisioterapia: ["paginas"],
 };
+// Quienes pueden firmar «Revisado por…»: necesitan nombre y cargo
+const REVISORAS = ["medica", "trabajo-social", "psicooncologia", "fisioterapia"];
 const ROLES = Object.keys(PERMISOS);
 const DIAS_SESION = 30;
 const ITERACIONES = 100000; // el máximo que permite Cloudflare para PBKDF2
@@ -402,7 +409,7 @@ async function borrarPagina(env, sesion, rel, responder, error) {
   const arbol = await github(env, "/git/trees/" + env.RAMA + "?recursive=1");
   if (!arbol.ok) return error("No se ha podido leer de GitHub (" + arbol.status + ").", 502);
   const otras = arbol.cuerpo.tree.map((e) => e.path)
-    .filter((p) => p.startsWith(CARPETA_PAGINAS) && p.endsWith(".html") && p !== propia && p !== rutaPortada);
+    .filter((p) => p.startsWith(CARPETA_PAGINAS + "hablando-de-cancer/") && p.endsWith(".html") && p !== propia && p !== rutaPortada);
   const leidas = await Promise.all(otras.map((p) => github(env, "/contents/" + p + "?ref=" + env.RAMA)));
   if (leidas.some((r) => !r.ok)) return error("No he podido comprobar si otras páginas enlazan a esta. No se borra por seguridad.", 502);
   const enlazan = otras.filter((p, i) => b64aUtf8(leidas[i].cuerpo.content).includes(nombre));
@@ -934,17 +941,23 @@ export default {
           const arbol = await github(env, "/git/trees/" + env.RAMA + "?recursive=1");
           if (!arbol.ok) return error("No se ha podido leer de GitHub (" + arbol.status + ").", 502);
           const rutas = arbol.cuerpo.tree.map((e) => e.path)
-            .filter((p) => p.startsWith(CARPETA_PAGINAS) && esRutaDePagina(p.slice(CARPETA_PAGINAS.length))).sort();
+            .filter((p) => p.startsWith(CARPETA_PAGINAS) && puedeEditarPagina(sesion.rol, p.slice(CARPETA_PAGINAS.length))).sort();
           const paginas = await Promise.all(rutas.map(async (p) => {
             const r = await github(env, "/contents/" + p + "?ref=" + env.RAMA);
             const pg = r.ok ? leerPagina(b64aUtf8(r.cuerpo.content)) : null;
-            return { ruta: p.slice(CARPETA_PAGINAS.length), titulo: pg ? pg.titulo : p, revision: pg ? pg.revision : "" };
+            const rel = p.slice(CARPETA_PAGINAS.length);
+          return { ruta: rel, titulo: pg ? pg.titulo : p, revision: pg ? pg.revision : "", ficha: esFicha(rel) };
           }));
           return responder({ paginas });
         }
-        if (ruta === "/paginas" && peticion.method === "POST") return await crearPagina(env, sesion, await cuerpo(), responder, error);
+        const entera = sesion.rol === "admin" || sesion.rol === "medica"; // crear y borrar páginas
+        if (ruta === "/paginas" && peticion.method === "POST") {
+          if (!entera) return error("Tu usuario no puede crear páginas.", 403);
+          return await crearPagina(env, sesion, await cuerpo(), responder, error);
+        }
         const rel = decodeURIComponent(ruta.slice("/paginas/".length));
         if (!esRutaDePagina(rel)) return error("No encontrado", 404);
+        if (!puedeEditarPagina(sesion.rol, rel)) return error("Tu usuario no puede editar esta página.", 403);
         const archivo = CARPETA_PAGINAS + rel;
         const actual = await github(env, "/contents/" + archivo + "?ref=" + env.RAMA);
         if (!actual.ok) return error("No se ha podido leer de GitHub (" + actual.status + ").", 502);
@@ -952,16 +965,21 @@ export default {
         if (peticion.method === "GET") {
           const pg = leerPagina(fuente);
           if (!pg) return error("La página no tiene el formato esperado.", 500);
-          return responder({ ...pg, sha: actual.cuerpo.sha });
+          return responder({ ...pg, sha: actual.cuerpo.sha, ficha: esFicha(rel) });
         }
-        if (peticion.method === "DELETE") return await borrarPagina(env, sesion, rel, responder, error);
+        if (peticion.method === "DELETE") {
+          if (!entera) return error("Tu usuario no puede borrar páginas.", 403);
+          return await borrarPagina(env, sesion, rel, responder, error);
+        }
         if (peticion.method === "PUT") {
           const d = await cuerpo();
           if (actual.cuerpo.sha !== d.sha)
             return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
           const revisada = d.revisada === true;
-          if (revisada && (sesion.rol !== "medica" || !sesion.nombre || !sesion.cargo))
-            return error("Solo una revisora médica con nombre y cargo puede marcar la revisión.", 403);
+          if (revisada && (!REVISORAS.includes(sesion.rol) || !sesion.nombre || !sesion.cargo))
+            return error("Solo una revisora con nombre y cargo puede marcar la revisión.", 403);
+          // En la ficha de una profesional la web no muestra revisión: no se firma
+          if (revisada && esFicha(rel)) return error("Las fichas de los servicios no llevan firma de revisión. Guarda sin marcarla.", 422);
           const cambios = (Array.isArray(d.cambios) ? d.cambios : []).slice(0, 2000).map((c) => ({
             i: Number(c.i), antes: texto(c.antes), despues: texto(c.despues),
           }));
@@ -1051,7 +1069,7 @@ export default {
           const rol = ROLES.includes(d.rol) ? d.rol : "editora";
           const perfil = perfilDe(d);
           if (!perfil) return error("El nombre no puede llevar comas ni «·», y el cargo, solo texto corto.");
-          if (rol === "medica" && (!perfil.nombre || !perfil.cargo)) return error("Una revisora médica necesita nombre y cargo: es lo que saldrá en la web como «Revisado por».");
+          if (REVISORAS.includes(rol) && (!perfil.nombre || !perfil.cargo)) return error("Una revisora necesita nombre y cargo: es lo que saldrá en la web como «Revisado por».");
           await guardarUsuario(env, usuario, d.contrasena, rol, perfil);
           return responder({ ok: true, usuario });
         }
@@ -1067,7 +1085,7 @@ export default {
           if (!perfil) return error("El nombre no puede llevar comas ni «·», y el cargo, solo texto corto.");
           if (perfil.nombre) guardado.nombre = perfil.nombre;
           if (perfil.cargo) guardado.cargo = perfil.cargo;
-          if (d.rol === "medica" && (!guardado.nombre || !guardado.cargo)) return error("Una revisora médica necesita nombre y cargo: es lo que saldrá en la web como «Revisado por».");
+          if (REVISORAS.includes(d.rol) && (!guardado.nombre || !guardado.cargo)) return error("Una revisora necesita nombre y cargo: es lo que saldrá en la web como «Revisado por».");
           guardado.rol = d.rol;
           await env.USUARIOS.put("u:" + mBorrar[1], JSON.stringify(guardado));
           return responder({ ok: true });

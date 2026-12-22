@@ -16,7 +16,11 @@
 // cargo · AAAA-MM-DD), que ya lee scripts/build.py para el aviso y los datos
 // estructurados. Solo la escribe el servidor.
 
-export const CARPETA_PAGINAS = "pages/hablando-de-cancer/";
+// Las rutas son relativas a pages/. Se editan las páginas de «Hablando de
+// cáncer» (menos las portadas y el glosario) y las fichas de las
+// profesionales de «Qué hacemos».
+export const CARPETA_PAGINAS = "pages/";
+const HABLANDO = "hablando-de-cancer/";
 // Las portadas y el glosario no tienen contenido médico propio (igual que
 // SIN_PAGINA_MEDICA en scripts/build.py).
 const SIN_REVISION = new Set([
@@ -27,14 +31,47 @@ const SIN_REVISION = new Set([
 // Secciones donde se pueden crear páginas: carpeta, menú (templates/subnav)
 // y portada, que lista sus páginas.
 export const SECCIONES = {
-  mama: { nombre: "Cáncer de mama", carpeta: "cancer-de-mama/", subnav: "cancer-mama", portada: "cancer-de-mama/cancer-de-mama.html" },
-  gine: { nombre: "Cáncer ginecológico", carpeta: "cancer-ginecologico/", subnav: "cancer-ginecologico", portada: "cancer-ginecologico/cancer-ginecologico.html" },
-  generales: { nombre: "Aspectos generales", carpeta: "aspectos-generales/", subnav: "aspectos-generales", portada: "aspectos-generales/aspectos-generales.html" },
+  mama: { nombre: "Cáncer de mama", carpeta: HABLANDO + "cancer-de-mama/", subnav: "cancer-mama", portada: HABLANDO + "cancer-de-mama/cancer-de-mama.html" },
+  gine: { nombre: "Cáncer ginecológico", carpeta: HABLANDO + "cancer-ginecologico/", subnav: "cancer-ginecologico", portada: HABLANDO + "cancer-ginecologico/cancer-ginecologico.html" },
+  generales: { nombre: "Aspectos generales", carpeta: HABLANDO + "aspectos-generales/", subnav: "aspectos-generales", portada: HABLANDO + "aspectos-generales/aspectos-generales.html" },
 };
 
+// Fichas de las profesionales (sus servicios en «Qué hacemos»)
+const FICHAS = "que-hacemos/ayuda-profesional/ayuda-profesional-";
+export const FICHA_DE = {
+  "trabajo-social": FICHAS + "trabajadorasocial.html",
+  psicooncologia: FICHAS + "psicooncologa.html",
+  fisioterapia: FICHAS + "fisioterapeuta.html",
+};
+
+// Qué páginas puede editar cada profesional: su ficha y las páginas de salud
+// que son sobre todo de su especialidad. Una página mezclada (por ejemplo
+// Después del tratamiento, con revisiones médicas y vuelta al trabajo) la
+// revisa quien lleva la parte médica, no quien solo sabe de una de ellas.
+// admin y medica editan todas.
+export const PAGINAS_DE_ROL = {
+  "trabajo-social": [FICHA_DE["trabajo-social"], HABLANDO + "aspectos-sociales.html"],
+  psicooncologia: [FICHA_DE.psicooncologia, HABLANDO + "aspectos-psicologicos.html", HABLANDO + "familiares.html"],
+  fisioterapia: [FICHA_DE.fisioterapia, HABLANDO + "linfedema.html"],
+};
+
+export function esFicha(ruta) {
+  return Object.values(FICHA_DE).includes(ruta);
+}
+
 export function esRutaDePagina(ruta) {
-  if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?\.html$/.test(ruta)) return false;
-  return !SIN_REVISION.has(ruta.split("/").pop());
+  if (esFicha(ruta)) return true;
+  if (!ruta.startsWith(HABLANDO)) return false;
+  const resto = ruta.slice(HABLANDO.length);
+  if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?\.html$/.test(resto)) return false;
+  return !SIN_REVISION.has(resto.split("/").pop());
+}
+
+// Rutas que puede abrir este rol (todas para admin y medica)
+export function puedeEditarPagina(rol, ruta) {
+  if (!esRutaDePagina(ruta)) return false;
+  if (rol === "admin" || rol === "medica") return true;
+  return (PAGINAS_DE_ROL[rol] || []).includes(ruta);
 }
 
 const ENLACE = /^(https:\/\/[^\s)]+|[a-z0-9-]+\.html(#[a-z0-9-]+)?|tel:\+?[0-9]+|mailto:[^\s)@]+@[^\s)]+)$/i;

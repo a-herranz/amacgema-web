@@ -10,6 +10,10 @@
   try { sesion = JSON.parse(localStorage.getItem(CLAVE_SESION)); } catch (e) { sesion = null; }
 
   // Datos cargados de cada archivo: {contenido, sha}. "original" para deshacer.
+  // Profesionales de la asociación: su ficha y las páginas de salud de su especialidad
+  var PROFESIONALES = ["trabajo-social", "psicooncologia", "fisioterapia"];
+  var NOMBRE_ROL = { admin: "administradora", manualidades: "manualidades", medica: "revisión médica",
+    "trabajo-social": "trabajo social", psicooncologia: "psicooncología", fisioterapia: "fisioterapia" };
   var DATOS = ["agenda", "actualidad", "regalos", "preguntas"];
   var archivos = { agenda: null, actualidad: null, regalos: null, preguntas: null };
   var originales = { agenda: null, actualidad: null, regalos: null, preguntas: null };
@@ -23,6 +27,7 @@
   function pestanasDelRol() {
     if (sesion.rol === "manualidades") return ["regalos", "contrasena"];
     if (sesion.rol === "medica") return ["preguntas", "paginas", "contrasena"];
+    if (PROFESIONALES.indexOf(sesion.rol) >= 0) return ["paginas", "contrasena"];
     var p = ["agenda", "actualidad", "regalos"];
     if (sesion.rol === "admin") p.push("preguntas", "paginas");
     p.push("contrasena");
@@ -1044,10 +1049,12 @@
     estado("paginas", '<p class="cargando">Cargando…</p>');
     pedir("GET", "/paginas").then(function (r) {
       listaPaginas = r.paginas;
+      // Solo admin y la revisora médica crean páginas nuevas
+      $("nueva-pagina").hidden = PROFESIONALES.indexOf(sesion.rol) >= 0;
       var sel = $("sel-pagina");
       sel.innerHTML = '<option value="">Elige una página…</option>';
       r.paginas.forEach(function (p) {
-        sel.appendChild(textoOpcion({ valor: p.ruta, texto: p.titulo + (p.revision ? "  ·  revisada" : "  ·  sin revisar") }));
+        sel.appendChild(textoOpcion({ valor: p.ruta, texto: p.titulo + (p.ficha ? "  ·  ficha del servicio" : p.revision ? "  ·  revisada" : "  ·  sin revisar") }));
       });
       estado("paginas", aviso ? '<p class="aviso-bien">' + aviso + "</p>" : "");
       if (elegir) { sel.value = elegir; abrirPagina(elegir, aviso); }
@@ -1060,7 +1067,8 @@
       ? (n === 1 ? "Hay 1 cambio sin guardar." : "Hay " + n + " cambios sin guardar.")
       : "Aún no has cambiado nada.";
     $("guardar-pagina").disabled = n === 0;
-    $("revisar-pagina").hidden = sesion.rol !== "medica";
+    // Firman medica y las profesionales, pero no en las fichas de servicio (la web no muestra revisión ahí)
+    $("revisar-pagina").hidden = !(sesion.rol === "medica" || PROFESIONALES.indexOf(sesion.rol) >= 0) || !!(pagina && pagina.ficha);
   }
 
   // Opciones de «Añadir debajo» que dejan el orden válido: tras una pregunta
@@ -1167,7 +1175,8 @@
     web.target = "_blank";
     web.rel = "noopener";
     web.textContent = "Ver la página en la web";
-    var estadoRev = pagina.revision
+    var estadoRev = pagina.ficha ? "Ficha de un servicio de la asociación: no lleva firma de revisión. "
+      : pagina.revision
       ? "Revisada por " + textoRevision(pagina.revision) + ". Si se cambia algo, la revisión se borra hasta que se marque otra vez. "
       : "Nadie ha revisado todavía esta página. ";
     $("resumen-pagina").append(estadoRev, web, ".");
@@ -1193,7 +1202,7 @@
     estado("paginas", '<p class="cargando">Cargando la página…</p>');
     pedir("GET", "/paginas/" + ruta).then(function (r) {
       r.bloques.forEach(function (b) { b.nuevo = b.texto; b.quitado = false; b.hijos = []; });
-      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, creada: r.creada, bloques: r.bloques };
+      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, creada: r.creada, ficha: r.ficha, bloques: r.bloques };
       estado("paginas", aviso ? '<p class="aviso-bien">' + aviso + "</p>" : "");
       $("contenido-paginas").hidden = false;
       pintarPagina();
@@ -1230,9 +1239,9 @@
       return pedir("GET", "/paginas/" + ruta);
     }).then(function (r) {
       r.bloques.forEach(function (b) { b.nuevo = b.texto; b.quitado = false; b.hijos = []; });
-      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, creada: r.creada, bloques: r.bloques };
+      pagina = { ruta: ruta, sha: r.sha, revision: r.revision, creada: r.creada, ficha: r.ficha, bloques: r.bloques };
       var op = Array.prototype.filter.call($("sel-pagina").options, function (o) { return o.value === ruta; })[0];
-      if (op) op.textContent = op.textContent.replace(/·.*$/, "·  ") + (r.revision ? "revisada" : "sin revisar");
+      if (op && !r.ficha) op.textContent = op.textContent.replace(/·.*$/, "·  ") + (r.revision ? "revisada" : "sin revisar");
       pintarPagina();
       mensaje("mensaje-pagina", "Guardado. La web se actualiza en un par de minutos.", true);
     }).catch(function (e) {
@@ -1515,19 +1524,19 @@
         var nombre = document.createElement("span");
         nombre.innerHTML = "<strong></strong> <span class=\"nota\"></span>";
         nombre.querySelector("strong").textContent = u.usuario;
-        nombre.querySelector(".nota").textContent = ({ admin: "administradora", manualidades: "manualidades", medica: "revisión médica" }[u.rol] || "editora") +
+        nombre.querySelector(".nota").textContent = (NOMBRE_ROL[u.rol] || "editora") +
           (u.nombre ? " · " + u.nombre + (u.cargo ? ", " + u.cargo : "") : "");
         li.appendChild(nombre);
         if (u.usuario !== sesion.usuario) {
           // Permisos: se cambian al momento, sin tocar la contraseña
           var rol = document.createElement("select");
           rol.setAttribute("aria-label", "Permisos de " + u.usuario);
-          [["editora", "Editora"], ["manualidades", "Manualidades"], ["medica", "Revisión médica"], ["admin", "Administradora"]].forEach(function (o) {
+          [["editora", "Editora"], ["manualidades", "Manualidades"], ["medica", "Revisión médica"], ["trabajo-social", "Trabajo social"], ["psicooncologia", "Psicooncología"], ["fisioterapia", "Fisioterapia"], ["admin", "Administradora"]].forEach(function (o) {
             rol.add(new Option(o[1], o[0], false, o[0] === (u.rol || "editora")));
           });
           rol.addEventListener("change", function () {
             var cambio = { rol: rol.value };
-            if (rol.value === "medica" && !(u.nombre && u.cargo)) {
+            if ((rol.value === "medica" || PROFESIONALES.indexOf(rol.value) >= 0) && !(u.nombre && u.cargo)) {
               // La revisora firma «Revisado por …» en la web: hace falta su nombre y cargo
               var nom = prompt("Nombre con el que firmará «Revisado por» (por ejemplo: Dra. Ana López):");
               var car = nom && prompt("Cargo (por ejemplo: oncóloga del Hospital Miguel Servet):");
@@ -1570,7 +1579,7 @@
 
   // El nombre y el cargo solo se piden para la revisión médica
   $("nuevo-rol").addEventListener("change", function () {
-    $("perfil-medica").hidden = $("nuevo-rol").value !== "medica";
+    $("perfil-medica").hidden = !($("nuevo-rol").value === "medica" || PROFESIONALES.indexOf($("nuevo-rol").value) >= 0);
     $("nuevo-nombre").required = $("nuevo-cargo").required = !$("perfil-medica").hidden;
   });
 

@@ -645,9 +645,9 @@
       if (sec.medica) {
         var estadoRev = document.createElement("p");
         estadoRev.className = "ayuda revision-estado";
-        estadoRev.textContent = sec.revision
-          ? "Sección médica. Revisada por " + textoRevision(sec.revision) + "."
-          : "Sección médica. Todavía sin revisar.";
+        estadoRev.append(insignia(!!sec.revision), sec.revision
+          ? " Sección médica, por " + textoRevision(sec.revision) + "."
+          : " Sección médica: nadie la ha revisado todavía.");
         grupo.appendChild(estadoRev);
       }
       var lista = document.createElement("div");
@@ -1045,17 +1045,51 @@
     return o;
   }
 
+  // «Revisada» o «Pendiente de revisar», como etiqueta de color
+  function insignia(revisada) {
+    var s = document.createElement("span");
+    s.className = "insignia " + (revisada ? "insignia-ok" : "insignia-pendiente");
+    s.textContent = revisada ? "Revisada" : "Pendiente de revisar";
+    return s;
+  }
+
+  // El selector separa las páginas pendientes de las revisadas, y cuenta cuántas hay de cada
+  function pintarSelectorPaginas() {
+    var sel = $("sel-pagina");
+    var actual = sel.value;
+    sel.innerHTML = '<option value="">Elige una página…</option>';
+    var grupos = [
+      ["Pendientes de revisar", function (p) { return !p.ficha && !p.revision; }, function (p) { return p.titulo; }],
+      ["Revisadas", function (p) { return !p.ficha && p.revision; }, function (p) {
+        return p.titulo + "  ·  " + p.revision.split("·")[0].split(",")[0].trim();
+      }],
+      ["Fichas de servicios (no se firman)", function (p) { return p.ficha; }, function (p) { return p.titulo; }]
+    ];
+    var cuentas = [];
+    grupos.forEach(function (g) {
+      var delGrupo = listaPaginas.filter(g[1]);
+      cuentas.push(delGrupo.length);
+      if (!delGrupo.length) return;
+      var og = document.createElement("optgroup");
+      og.label = g[0] + " (" + delGrupo.length + ")";
+      delGrupo.forEach(function (p) { og.appendChild(textoOpcion({ valor: p.ruta, texto: g[2](p) })); });
+      sel.appendChild(og);
+    });
+    var partes = [];
+    if (cuentas[0]) partes.push(cuentas[0] + (cuentas[0] === 1 ? " pendiente de revisar" : " pendientes de revisar"));
+    if (cuentas[1]) partes.push(cuentas[1] + (cuentas[1] === 1 ? " revisada" : " revisadas"));
+    $("recuento-paginas").textContent = partes.join(" · ");
+    sel.value = actual;
+  }
+
   function cargarListaPaginas(elegir, aviso) {
     estado("paginas", '<p class="cargando">Cargando…</p>');
     pedir("GET", "/paginas").then(function (r) {
       listaPaginas = r.paginas;
       // Solo admin y la revisora médica crean páginas nuevas
       $("nueva-pagina").hidden = PROFESIONALES.indexOf(sesion.rol) >= 0;
+      pintarSelectorPaginas();
       var sel = $("sel-pagina");
-      sel.innerHTML = '<option value="">Elige una página…</option>';
-      r.paginas.forEach(function (p) {
-        sel.appendChild(textoOpcion({ valor: p.ruta, texto: p.titulo + (p.ficha ? "  ·  ficha del servicio" : p.revision ? "  ·  revisada" : "  ·  sin revisar") }));
-      });
       estado("paginas", aviso ? '<p class="aviso-bien">' + aviso + "</p>" : "");
       if (elegir) { sel.value = elegir; abrirPagina(elegir, aviso); }
     }).catch(function (e) { estado("paginas", '<p class="aviso-error">' + e.message + "</p>"); });
@@ -1177,8 +1211,9 @@
     web.textContent = "Ver la página en la web";
     var estadoRev = pagina.ficha ? "Ficha de un servicio de la asociación: no lleva firma de revisión. "
       : pagina.revision
-      ? "Revisada por " + textoRevision(pagina.revision) + ". Si se cambia algo, la revisión se borra hasta que se marque otra vez. "
-      : "Nadie ha revisado todavía esta página. ";
+      ? " por " + textoRevision(pagina.revision) + ". Si se cambia algo, la revisión se borra hasta que se marque otra vez. "
+      : ". Nadie ha revisado todavía esta página. ";
+    if (!pagina.ficha) $("resumen-pagina").append(insignia(!!pagina.revision));
     $("resumen-pagina").append(estadoRev, web, ".");
     pagina.bloques.forEach(function (b) {
       cont.appendChild(cajaBloque(b));
@@ -1240,8 +1275,8 @@
     }).then(function (r) {
       r.bloques.forEach(function (b) { b.nuevo = b.texto; b.quitado = false; b.hijos = []; });
       pagina = { ruta: ruta, sha: r.sha, revision: r.revision, creada: r.creada, ficha: r.ficha, bloques: r.bloques };
-      var op = Array.prototype.filter.call($("sel-pagina").options, function (o) { return o.value === ruta; })[0];
-      if (op && !r.ficha) op.textContent = op.textContent.replace(/·.*$/, "·  ") + (r.revision ? "revisada" : "sin revisar");
+      listaPaginas.forEach(function (p) { if (p.ruta === ruta) p.revision = r.revision; });
+      pintarSelectorPaginas();
       pintarPagina();
       mensaje("mensaje-pagina", "Guardado. La web se actualiza en un par de minutos.", true);
     }).catch(function (e) {

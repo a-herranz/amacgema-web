@@ -392,3 +392,9 @@ code { font-size: .92em; background: var(--rosa-claro); border-radius: 4px; padd
 .barra-paginas { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
 .barra-paginas > div { flex: 1 1 18rem; }
 .grupo-titulo { font-family: var(--titulos); font-weight: 600; font-size: 1.15rem; color: var(--rosa-texto); flex: 1 1 14rem; }
+
+/* Etiqueta de estado de revisión */
+.insignia { display: inline-block; font-family: var(--titulos); font-weight: 500; font-size: .8rem; line-height: 1; padding: .3rem .65rem; border-radius: 999px; }
+.insignia-ok { background: #E3F0EC; color: var(--verde-oscuro); }
+.insignia-pendiente { background: var(--rosa-claro); color: var(--rosa-texto); }
+#recuento-paginas { margin: .35rem 0 1rem; }

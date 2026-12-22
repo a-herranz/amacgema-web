@@ -162,8 +162,12 @@
         <p class="ayuda">Elige una página, cambia el texto que haga falta y pulsa «Guardar y publicar». Se pueden cambiar textos, añadir un párrafo, un elemento de lista, un título, un subtítulo o una pregunta desplegable debajo de otro texto, quitarlos, y crear o borrar páginas. Las imágenes, los botones y las tarjetas los cambia una administradora. Para un enlace, escribe <code>[texto del enlace](pagina.html)</code>; para negrita, <code>**así**</code>.</p>
         <div class="barra-paginas">
           <div>
+            <label for="sel-categoria">Categoría</label>
+            <select id="sel-categoria"></select>
+          </div>
+          <div>
             <label for="sel-pagina">Página</label>
-            <select id="sel-pagina"></select>
+            <select id="sel-pagina" disabled></select>
           </div>
           <button type="button" class="boton-secundario" id="nueva-pagina">Nueva página</button>
         </div>

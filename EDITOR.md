@@ -149,11 +149,14 @@ cáncer» (mama, ginecológico y generales).
 
 ### Páginas médicas
 
-1. Pestaña **«Páginas médicas»** y se elige la página en la lista, que las
-   separa en **«Pendientes de revisar»** y **«Revisadas»** (con el nombre de
-   quien las firmó) y cuenta cuántas hay de cada. Ya dentro de la página, una
-   etiqueta de color repite el estado. Las fichas de servicios van aparte,
-   porque no se firman.
+1. Pestaña **«Páginas médicas»**. Primero se elige la **categoría** (Cáncer
+   de mama, Cáncer ginecológico, Aspectos generales, Vivir con el cáncer o
+   Servicios de la asociación) y luego la **página**. Cada categoría dice
+   cuántas páginas tiene pendientes de revisar y cuántas revisadas, y la lista
+   de páginas las separa en **«Pendientes de revisar»** y **«Revisadas»** (con
+   el nombre de quien las firmó). Una etiqueta de color repite el estado
+   dentro de la página. Las fichas de servicios van aparte, porque no se
+   firman. Quien solo tiene una categoría la ve ya elegida.
 2. Cada párrafo, elemento de lista, título o pregunta es un cuadro de texto.
    Los que se cambian se marcan en rosa. Enlaces: `[texto](pagina.html)`;
    negrita: `**así**`; cursiva: `*así*`.

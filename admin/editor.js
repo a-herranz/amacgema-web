@@ -1053,33 +1053,88 @@
     return s;
   }
 
-  // El selector separa las páginas pendientes de las revisadas, y cuenta cuántas hay de cada
+  // Primero se elige la categoría y luego la página. Las categorías salen de
+  // la carpeta de cada página.
+  var CATEGORIAS = [
+    ["mama", "Cáncer de mama"],
+    ["gine", "Cáncer ginecológico"],
+    ["generales", "Aspectos generales"],
+    ["vivir", "Vivir con el cáncer"],
+    ["servicios", "Servicios de la asociación (fichas)"]
+  ];
+
+  function categoriaDe(ruta) {
+    if (ruta.indexOf("que-hacemos/") === 0) return "servicios";
+    if (ruta.indexOf("hablando-de-cancer/cancer-de-mama/") === 0) return "mama";
+    if (ruta.indexOf("hablando-de-cancer/cancer-ginecologico/") === 0) return "gine";
+    if (ruta.indexOf("hablando-de-cancer/aspectos-generales/") === 0) return "generales";
+    return "vivir";
+  }
+
+  function textoCuentas(paginas) {
+    var pend = paginas.filter(function (p) { return !p.ficha && !p.revision; }).length;
+    var rev = paginas.filter(function (p) { return !p.ficha && p.revision; }).length;
+    var partes = [];
+    if (pend) partes.push(pend + (pend === 1 ? " pendiente de revisar" : " pendientes de revisar"));
+    if (rev) partes.push(rev + (rev === 1 ? " revisada" : " revisadas"));
+    return partes.join(" · ");
+  }
+
+  // Segundo desplegable: las páginas de la categoría, separadas en pendientes y revisadas
   function pintarSelectorPaginas() {
+    var cat = $("sel-categoria");
+    var elegida = cat.value;
+    cat.innerHTML = '<option value="">Elige una categoría…</option>';
+    CATEGORIAS.forEach(function (c) {
+      var delaCat = listaPaginas.filter(function (p) { return categoriaDe(p.ruta) === c[0]; });
+      if (!delaCat.length) return;
+      var cuentas = c[0] === "servicios" ? delaCat.length + (delaCat.length === 1 ? " página" : " páginas") : textoCuentas(delaCat);
+      cat.appendChild(textoOpcion({ valor: c[0], texto: c[1] + "  ·  " + cuentas }));
+    });
+    // Si solo hay una categoría, ya viene elegida
+    if (cat.options.length === 2) elegida = cat.options[1].value;
+    cat.value = elegida;
+    pintarSubselector();
+    $("recuento-paginas").textContent = textoCuentas(listaPaginas) ? "En total: " + textoCuentas(listaPaginas) : "";
+  }
+
+  function pintarSubselector() {
     var sel = $("sel-pagina");
     var actual = sel.value;
-    sel.innerHTML = '<option value="">Elige una página…</option>';
+    var cat = $("sel-categoria").value;
+    sel.innerHTML = "";
+    sel.disabled = !cat;
+    sel.appendChild(textoOpcion({ valor: "", texto: cat ? "Elige una página…" : "Primero elige una categoría" }));
+    if (!cat) return;
+    var delaCat = listaPaginas.filter(function (p) { return categoriaDe(p.ruta) === cat; });
     var grupos = [
       ["Pendientes de revisar", function (p) { return !p.ficha && !p.revision; }, function (p) { return p.titulo; }],
       ["Revisadas", function (p) { return !p.ficha && p.revision; }, function (p) {
         return p.titulo + "  ·  " + p.revision.split("·")[0].split(",")[0].trim();
       }],
-      ["Fichas de servicios (no se firman)", function (p) { return p.ficha; }, function (p) { return p.titulo; }]
+      ["Fichas (no se firman)", function (p) { return p.ficha; }, function (p) { return p.titulo; }]
     ];
-    var cuentas = [];
+    var hayGrupos = grupos.filter(function (g) { return delaCat.some(g[1]); }).length;
     grupos.forEach(function (g) {
-      var delGrupo = listaPaginas.filter(g[1]);
-      cuentas.push(delGrupo.length);
-      if (!delGrupo.length) return;
-      var og = document.createElement("optgroup");
-      og.label = g[0] + " (" + delGrupo.length + ")";
-      delGrupo.forEach(function (p) { og.appendChild(textoOpcion({ valor: p.ruta, texto: g[2](p) })); });
-      sel.appendChild(og);
+      var items = delaCat.filter(g[1]);
+      if (!items.length) return;
+      var padre = sel;
+      if (hayGrupos > 1) {
+        padre = document.createElement("optgroup");
+        padre.label = g[0] + " (" + items.length + ")";
+        sel.appendChild(padre);
+      }
+      items.forEach(function (p) { padre.appendChild(textoOpcion({ valor: p.ruta, texto: g[2](p) })); });
     });
-    var partes = [];
-    if (cuentas[0]) partes.push(cuentas[0] + (cuentas[0] === 1 ? " pendiente de revisar" : " pendientes de revisar"));
-    if (cuentas[1]) partes.push(cuentas[1] + (cuentas[1] === 1 ? " revisada" : " revisadas"));
-    $("recuento-paginas").textContent = partes.join(" · ");
     sel.value = actual;
+  }
+
+  // Abre una página colocando antes su categoría
+  function elegirPagina(ruta) {
+    $("sel-categoria").value = categoriaDe(ruta);
+    pintarSubselector();
+    $("sel-pagina").value = ruta;
+    abrirPagina(ruta);
   }
 
   function cargarListaPaginas(elegir, aviso) {
@@ -1089,9 +1144,8 @@
       // Solo admin y la revisora médica crean páginas nuevas
       $("nueva-pagina").hidden = PROFESIONALES.indexOf(sesion.rol) >= 0;
       pintarSelectorPaginas();
-      var sel = $("sel-pagina");
       estado("paginas", aviso ? '<p class="aviso-bien">' + aviso + "</p>" : "");
-      if (elegir) { sel.value = elegir; abrirPagina(elegir, aviso); }
+      if (elegir) { elegirPagina(elegir); }
     }).catch(function (e) { estado("paginas", '<p class="aviso-error">' + e.message + "</p>"); });
   }
 
@@ -1251,6 +1305,20 @@
       return;
     }
     abrirPagina(ruta);
+  });
+
+  $("sel-categoria").addEventListener("change", function () {
+    // Cambiar de categoría cierra la página abierta, salvo que sea de la nueva
+    if (pagina && categoriaDe(pagina.ruta) !== $("sel-categoria").value) {
+      if (cambiosPagina() > 0 && !confirm("Hay cambios sin guardar en esta página. ¿Dejarlos?")) {
+        $("sel-categoria").value = categoriaDe(pagina.ruta);
+        return;
+      }
+      abrirPagina("");
+    }
+    $("sel-pagina").value = "";
+    pintarSubselector();
+    if (pagina) $("sel-pagina").value = pagina.ruta;
   });
 
   function guardarPagina(revisada) {

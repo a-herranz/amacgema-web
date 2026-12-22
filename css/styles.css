@@ -3787,6 +3787,28 @@ a.via-contacto-dato:focus-visible {
   color: var(--color-acento);
 }
 
+/* Horario plegable (Regalos solidarios): el resumen dice el de hoy */
+.horario-plegable {
+  margin: 0.4rem 0 0.8rem;
+}
+
+.horario-plegable summary {
+  cursor: pointer;
+  color: var(--color-acento);
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  padding: 0.3rem 0;
+}
+
+.horario-plegable summary:focus-visible {
+  outline: 3px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.horario-plegable p {
+  margin: 0.3rem 0 0;
+}
+
 /* --- «Ahora estamos abiertas / cerradas» (portada y Contacto) --- */
 .estado-horario {
   display: inline-flex;

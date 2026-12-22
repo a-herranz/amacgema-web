@@ -884,7 +884,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // horario de data-horario («1-4 09:00-14:00 16:00-20:00; 5 09:00-14:00»,
   // días 1 = lunes … 7 = domingo). Es el horario habitual: no sabe de
   // festivos ni de vacaciones, y así lo dice.
-  var estadosHorario = document.querySelectorAll('.estado-horario[data-horario]');
+  var estadosHorario = document.querySelectorAll('.estado-horario[data-horario], [data-horario-hoy]');
   if (estadosHorario.length && window.Intl) {
     var NOMBRES_DIAS = ['', 'el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado', 'el domingo'];
     var leerHorario = function (texto) {
@@ -939,7 +939,19 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       return null;
     };
+    // Horario plegable: el resumen dice el de hoy y, al abrirlo, sale el de
+    // toda la semana
+    var NOMBRE_DIA = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+    document.querySelectorAll('[data-horario-hoy]').forEach(function (d) {
+      var resumen = d.querySelector('summary');
+      var ahora = ahoraEnEspana();
+      var tramos = leerHorario(d.getAttribute('data-horario-hoy'))[ahora.dia] || [];
+      resumen.textContent = 'Hoy, ' + NOMBRE_DIA[ahora.dia] + ': ' + (tramos.length
+        ? tramos.map(function (t) { return hora(t[0]) + ' a ' + hora(t[1]); }).join(' y ')
+        : 'cerrado');
+    });
     estadosHorario.forEach(function (p) {
+      if (!p.hasAttribute('data-horario')) return;
       var estado = estadoHorario(leerHorario(p.getAttribute('data-horario')));
       if (!estado) return;
       p.textContent = estado.texto;

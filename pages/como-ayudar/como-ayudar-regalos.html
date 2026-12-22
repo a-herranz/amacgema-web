@@ -35,7 +35,14 @@ subnav: como-ayudar
                     <div class="rejilla-tarjetas">
                         <article class="tarjeta tarjeta--primario">
                             <h3>En la sede</h3>
-                            <p>Tenemos siempre algunas unidades a la venta en la Plaza del Pilar, 14, 1º izq. Pásate en horario de atención: de lunes a jueves, de 9:00 a 14:00 y de 16:00 a 20:00, y los viernes, de 9:00 a 14:00.</p>
+                            <p>Tenemos siempre algunas unidades a la venta en la Plaza del Pilar, 14, 1º izq. Pásate en horario de atención.</p>
+                            <!-- El resumen dice el horario de hoy (js/script.js, a partir de
+                                 data-horario-hoy); sin JavaScript, dice «Horario de atención».
+                                 Si cambia el horario, cámbialo aquí y en contacto.html, index.html y el pie. -->
+                            <details class="horario-plegable" data-horario-hoy="1-4 09:00-14:00 16:00-20:00; 5 09:00-14:00">
+                                <summary>Horario de atención</summary>
+                                <p>Lunes a jueves: 9:00 a 14:00 y de 16:00 a 20:00.<br>Viernes: 9:00 a 14:00.</p>
+                            </details>
                             <p><a href="contacto.html#como-llegar">Cómo llegar</a></p>
                         </article>
                         <article class="tarjeta tarjeta--secundario">

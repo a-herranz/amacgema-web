@@ -432,8 +432,7 @@ def solo_si(texto, marca, mostrar):
 # (talleres, grupos) desde el editor, cada una en su archivo:
 # datos/actividades-<rol>.json, con el mismo formato que agenda.json.
 # Salen en la agenda junto a las demás fechas, con el nombre del servicio.
-ACTIVIDADES_DE = {"trabajo-social": "trabajo social", "psicooncologia": "psicooncología",
-                  "fisioterapia": "fisioterapia"}
+ACTIVIDADES_DE = {"psicooncologia": "psicooncología", "fisioterapia": "fisioterapia"}
 
 
 def leer_agenda():
@@ -626,6 +625,60 @@ def materiales_html(rol):
     return vista("materiales", '<section class="seccion seccion-alt">\n  <div class="contenedor contenido-lectura">\n'
                  '    <h2>Para descargar</h2>\n    <ul class="lista-apoyo lista-descargas">\n%s\n    </ul>\n'
                  '  </div>\n</section>' % "\n".join(items))
+
+
+# AMAC-GEMA en los medios: datos/prensa.json lo escribe el editor (/admin,
+# pestaña Prensa) o se edita a mano: {"medios": [{"fecha": "2026-10" o "2019",
+# "medio", "titulo", "url"}]}. La página Prensa los pinta agrupados por años
+# ({{PRENSA_MEDIOS}}) y Sensibilización muestra los más recientes
+# ({{PRENSA_RECIENTES}}).
+PRENSA_FUENTE = os.path.join("datos", "prensa.json")
+PRENSA_EN_SENSIBILIZACION = 5
+
+
+def leer_prensa():
+    medios = []
+    for n, m in enumerate(leer_json(PRENSA_FUENTE).get("medios") or [], 1):
+        fecha = str(m.get("fecha") or "").strip()
+        if not re.fullmatch(r"\d{4}(-(0[1-9]|1[0-2]))?", fecha):
+            raise ValueError("%s: el medio n.º %d no tiene una fecha válida (AAAA o AAAA-MM)" % (PRENSA_FUENTE, n))
+        medio = {"fecha": fecha, "medio": (m.get("medio") or "").strip(),
+                 "titulo": (m.get("titulo") or "").strip(), "url": (m.get("url") or "").strip()}
+        if not (medio["medio"] and medio["titulo"] and medio["url"].startswith("https://")):
+            raise ValueError("%s: el medio n.º %d necesita medio, título y una dirección https://" % (PRENSA_FUENTE, n))
+        medios.append(medio)
+    return sorted(medios, key=lambda m: m["fecha"], reverse=True)
+
+
+def prensa_etiqueta(m):
+    anio, _, mes = m["fecha"].partition("-")
+    return "%s · %s" % (m["medio"], ("%s de %s" % (MESES[int(mes) - 1], anio)) if mes else anio)
+
+
+def prensa_li(m, sangria):
+    i = " " * sangria
+    return ('%s<li>\n%s  <p class="etiqueta">%s</p>\n%s  <a href="%s" target="_blank" rel="noopener noreferrer">%s</a>\n%s</li>'
+            % (i, i, html.escape(prensa_etiqueta(m)), i, html.escape(m["url"]), html.escape(m["titulo"]), i))
+
+
+def prensa_html(medios):
+    if not medios:
+        return '    <p class="citas-vacio">Todavía no hay apariciones en medios publicadas.</p>'
+    corte = int(medios[0]["fecha"][:4]) - 2   # los años anteriores van juntos
+    grupos = []
+    for m in medios:
+        anio = int(m["fecha"][:4])
+        titulo = str(anio) if anio >= corte else "%d y anteriores" % (corte - 1)
+        if not grupos or grupos[-1][0] != titulo:
+            grupos.append((titulo, []))
+        grupos[-1][1].append(m)
+    return "\n".join('    <h3>%s</h3>\n    <ul class="lista-medios">\n%s\n    </ul>'
+                     % (t, "\n".join(prensa_li(m, 6) for m in ms)) for t, ms in grupos)
+
+
+def prensa_recientes_html(medios):
+    return ('                <ul class="lista-medios">\n%s\n                </ul>'
+            % "\n".join(prensa_li(m, 20) for m in medios[:PRENSA_EN_SENSIBILIZACION]))
 
 
 def lista_citas(citas):
@@ -1916,6 +1969,7 @@ def build():
     definiciones_glosario = leer_definiciones_glosario()
     correos = leer_correos()
     citas_con_fecha, citas_repetidas = leer_agenda()
+    medios_prensa = leer_prensa()
     hoy = datetime.date.today()
     citas_futuras = [c for c in citas_con_fecha if c["fecha"] >= hoy]
     desde = hace_meses(hoy, MESES_ULTIMAS_FECHAS)
@@ -2018,6 +2072,9 @@ def build():
                    .replace("{{ANIOS_ACOMPANANDO}}", str(anios_acompanando(hoy)))
                    .replace("{{URL_PRIMEROS_PASOS}}",
                             url_publica("me-acaban-de-diagnosticar.html").split("://", 1)[1]))
+        if "{{PRENSA_MEDIOS}}" in content:
+            content = content.replace("{{PRENSA_MEDIOS}}", vista("prensa", prensa_html(medios_prensa)))
+        content = content.replace("{{PRENSA_RECIENTES}}", prensa_recientes_html(medios_prensa))
         content = re.sub(r"\{\{MATERIALES:([a-z-]+)\}\}", lambda m: materiales_html(m.group(1)), content)
         for marcador, pintada in galerias.items():
             content = content.replace("{{%s}}" % marcador, pintada)

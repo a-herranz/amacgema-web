@@ -14,28 +14,30 @@
   var PROFESIONALES = ["trabajo-social", "psicooncologia", "fisioterapia", "ginecologia", "nutricion", "oncologia"];
   var NOMBRE_ROL = { admin: "administradora", manualidades: "manualidades", medica: "revisión médica",
     "trabajo-social": "trabajo social", psicooncologia: "psicooncología", fisioterapia: "fisioterapia", ginecologia: "ginecología", nutricion: "nutrición", oncologia: "oncología" };
-  var DATOS = ["agenda", "actualidad", "regalos", "preguntas", "materiales"];
-  // Las tres profesionales del servicio apuntan sus actividades en la Agenda
-  // (su propio archivo) y suben materiales a su ficha
-  var DEL_SERVICIO = ["trabajo-social", "psicooncologia", "fisioterapia"];
+  var DATOS = ["agenda", "actualidad", "prensa", "regalos", "preguntas", "materiales"];
+  // Psicooncología y fisioterapia apuntan sus actividades en la Agenda (su
+  // propio archivo). Trabajo social lleva las redes: edita la Agenda y
+  // Actualidad de la asociación y Prensa. Las tres suben materiales a su ficha.
+  var DEL_SERVICIO = ["psicooncologia", "fisioterapia"];
   var VP_FICHA = { "trabajo-social": "/ayuda-profesional-trabajadorasocial.html",
     psicooncologia: "/ayuda-profesional-psicooncologa.html", fisioterapia: "/ayuda-profesional-fisioterapeuta.html" };
   function delServicio() { return DEL_SERVICIO.indexOf(sesion.rol) >= 0; }
-  var archivos = { agenda: null, actualidad: null, regalos: null, preguntas: null };
-  var originales = { agenda: null, actualidad: null, regalos: null, preguntas: null };
-  var pendientes = { agenda: false, actualidad: false, regalos: false, preguntas: false };
+  var archivos = { agenda: null, actualidad: null, prensa: null, regalos: null, preguntas: null, materiales: null };
+  var originales = { agenda: null, actualidad: null, prensa: null, regalos: null, preguntas: null, materiales: null };
+  var pendientes = { agenda: false, actualidad: false, prensa: false, regalos: false, preguntas: false, materiales: false };
   var pestana = "agenda";
   var contador = 0;
-  var recienGuardado = { agenda: false, actualidad: false, regalos: false, preguntas: false };
+  var recienGuardado = { agenda: false, actualidad: false, prensa: false, regalos: false, preguntas: false, materiales: false };
 
   // Pestañas que ve cada rol. Las voluntarias de manualidades solo suben
   // las fotos de los detalles (Regalos solidarios).
   function pestanasDelRol() {
     if (sesion.rol === "manualidades") return ["regalos", "contrasena"];
     if (sesion.rol === "medica") return ["preguntas", "paginas", "contrasena"];
+    if (sesion.rol === "trabajo-social") return ["agenda", "actualidad", "prensa", "materiales", "paginas", "contrasena"];
     if (delServicio()) return ["agenda", "materiales", "paginas", "contrasena"];
     if (PROFESIONALES.indexOf(sesion.rol) >= 0) return ["paginas", "contrasena"];
-    var p = ["agenda", "actualidad", "regalos"];
+    var p = ["agenda", "actualidad", "prensa", "regalos"];
     if (sesion.rol === "admin") p.push("preguntas", "paginas");
     p.push("contrasena");
     if (sesion.rol === "admin") p.push("visitas", "editoras");
@@ -104,8 +106,8 @@
   function cerrarSesion(aviso) {
     sesion = null;
     localStorage.removeItem(CLAVE_SESION);
-    archivos = { agenda: null, actualidad: null, regalos: null, preguntas: null };
-    pendientes = { agenda: false, actualidad: false, regalos: false, preguntas: false };
+    archivos = { agenda: null, actualidad: null, prensa: null, regalos: null, preguntas: null, materiales: null };
+    pendientes = { agenda: false, actualidad: false, prensa: false, regalos: false, preguntas: false, materiales: false };
     pestana = "agenda";
     listaPaginas = null;
     pagina = null;
@@ -171,7 +173,7 @@
       if (b.dataset.pestana === nombre) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    ["agenda", "actualidad", "regalos", "preguntas", "materiales", "paginas", "contrasena", "visitas", "editoras"].forEach(function (p) {
+    ["agenda", "actualidad", "prensa", "regalos", "preguntas", "materiales", "paginas", "contrasena", "visitas", "editoras"].forEach(function (p) {
       $("panel-" + p).hidden = p !== nombre;
     });
     if (DATOS.indexOf(nombre) >= 0 && !archivos[nombre]) cargar(nombre);
@@ -249,7 +251,8 @@
   }
 
   function resumen(nodo, datos, tipo) {
-    nodo.querySelector(".ficha-fecha").textContent = tipo === "repetida" ? (datos.cuando || "Sin fecha") : fechaLegible(datos.fecha);
+    nodo.querySelector(".ficha-fecha").textContent = tipo === "repetida" ? (datos.cuando || "Sin fecha") :
+      tipo === "medio" ? (datos.fecha || "Sin fecha") + (datos.medio ? " · " + datos.medio : "") : fechaLegible(datos.fecha);
     nodo.querySelector(".ficha-titulo").textContent = datos.titulo || "Sin título";
   }
 
@@ -434,6 +437,7 @@
     agenda: [["citas", "lista-citas", "cita", "Todavía no hay citas con fecha."],
              ["repetidas", "lista-repetidas", "repetida", "No hay citas que se repitan."]],
     actualidad: [["noticias", "lista-noticias", "noticia", "Todavía no hay noticias."]],
+    prensa: [["medios", "lista-medios", "medio", "Todavía no hay apariciones en medios."]],
   };
 
   function pintar(nombre) {
@@ -455,7 +459,7 @@
   }
 
   function pintarVacios() {
-    ["agenda", "actualidad"].forEach(function (nombre) {
+    ["agenda", "actualidad", "prensa"].forEach(function (nombre) {
       if (!archivos[nombre]) return;
       LISTAS[nombre].forEach(function (def) {
         var cont = $(def[1]);
@@ -492,6 +496,7 @@
 
   $("nueva-cita").addEventListener("click", function () { anadir("agenda", "citas", "lista-citas", "cita", {}); });
   $("nueva-repetida").addEventListener("click", function () { anadir("agenda", "repetidas", "lista-repetidas", "repetida", {}); });
+  $("nuevo-medio").addEventListener("click", function () { anadir("prensa", "medios", "lista-medios", "medio", {}); });
   $("nueva-noticia").addEventListener("click", function () { anadir("actualidad", "noticias", "lista-noticias", "noticia", { fecha: hoy() }); });
 
   // ---------- calendario de la Agenda ----------
@@ -1156,7 +1161,7 @@
     "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   var VP_DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
   var VP_URL = { agenda: "/agenda.html", actualidad: "/actualidad.html",
-    regalos: "/como-ayudar-regalos.html", preguntas: "/preguntas-frecuentes.html" };
+    regalos: "/como-ayudar-regalos.html", preguntas: "/preguntas-frecuentes.html", prensa: "/prensa.html" };
   var vpAccion = null;
 
   function esc(t) {
@@ -1234,6 +1239,27 @@
     if (mensuales.length) b.push('<h2 id="cada-mes">Durante el curso</h2>', lista(mensuales, false));
     if (anuales.length) b.push('<h2 id="cada-anio">Cada año</h2>', lista(anuales, false));
     return b.join("\n");
+  }
+
+  // Igual que prensa_html()
+  function vpPrensa(d) {
+    var ms = (d.medios || []).filter(function (m) { return vpTexto(m.fecha) && vpTexto(m.titulo); })
+      .sort(function (a, b) { return b.fecha.localeCompare(a.fecha); });
+    if (!ms.length) return '<p class="citas-vacio">Todavía no hay apariciones en medios publicadas.</p>';
+    var corte = parseInt(ms[0].fecha.slice(0, 4), 10) - 2, grupos = [];
+    ms.forEach(function (m) {
+      var anio = parseInt(m.fecha.slice(0, 4), 10);
+      var t = anio >= corte ? String(anio) : (corte - 1) + " y anteriores";
+      if (!grupos.length || grupos[grupos.length - 1][0] !== t) grupos.push([t, []]);
+      grupos[grupos.length - 1][1].push(m);
+    });
+    return grupos.map(function (g) {
+      return "<h3>" + g[0] + '</h3>\n<ul class="lista-medios">\n' + g[1].map(function (m) {
+        var p = vpTexto(m.fecha).split("-");
+        var cuando = p[1] ? VP_MESES[parseInt(p[1], 10) - 1] + " de " + p[0] : p[0];
+        return '<li>\n  <p class="etiqueta">' + esc(vpTexto(m.medio) + " · " + cuando) + '</p>\n  <a href="' + esc(vpTexto(m.url)) + '">' + esc(vpTexto(m.titulo)) + "</a>\n</li>";
+      }).join("\n") + "\n</ul>";
+    }).join("\n");
   }
 
   // Igual que actualidad_html()
@@ -1326,7 +1352,7 @@
       }).join("\n") + "\n    </ul>\n  </div>\n</section>";
   }
 
-  var VP_PINTAR = { agenda: vpAgenda, actualidad: vpActualidad, regalos: vpRegalos, preguntas: vpPreguntas, materiales: vpMateriales };
+  var VP_PINTAR = { agenda: vpAgenda, actualidad: vpActualidad, regalos: vpRegalos, preguntas: vpPreguntas, materiales: vpMateriales, prensa: vpPrensa };
 
   // Sustituye lo que hay entre <!-- vista:nombre --> y <!-- /vista:nombre -->
   function vpSustituir(doc, nombre, contenido) {
@@ -1485,7 +1511,7 @@
 
   // ---------- guardar ----------
 
-  function hayPendientes() { return pendientes.agenda || pendientes.actualidad || pendientes.regalos || pendientes.materiales || cambiosPagina() > 0; }
+  function hayPendientes() { return pendientes.agenda || pendientes.actualidad || pendientes.prensa || pendientes.regalos || pendientes.materiales || cambiosPagina() > 0; }
 
   function marcar() {
     pendientes[pestana] = true;

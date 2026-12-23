@@ -1,4 +1,4 @@
-# El editor de la web: Agenda, Actualidad y Manualidades
+# El editor de la web: Agenda, Actualidad, Prensa y Manualidades
 
 Guía para quien, en la asociación, añade citas a la Agenda, noticias a
 Actualidad o fotos de los detalles de manualidades. Es un formulario con usuario y contraseña. No hace falta cuenta
@@ -57,6 +57,16 @@ abandonada.
 **Citas que se repiten** (cafés, talleres, Jornadas de cada año): se
 muestran siempre, en el orden de la lista. Cámbialas solo si cambia la
 actividad.
+
+## Prensa: apariciones en medios
+
+Pestaña **Prensa** (administradoras, editoras y trabajo social). Cada aparición
+lleva año y mes (`2026-10`, o solo el año si no se sabe el mes), medio,
+título y dirección `https://`. Salen en la página Prensa agrupadas por años,
+y las cinco más recientes salen solas en Sensibilización: ya no hay que
+apuntarlas en dos sitios. Los datos están en `datos/prensa.json`. Solo van
+noticias en las que AMAC-GEMA es protagonista u organizadora; conviene
+apuntar también cada una en `FUENTES-PRENSA.md`.
 
 ## Añadir una noticia a Actualidad
 
@@ -263,14 +273,19 @@ no entra sola en la lista de Ginecología. Para cambiar la lista, `PAGINAS_DE_RO
   entrar en Actualidad, Manualidades, Textos médicos, usuarios o visitas, recibe un
   403.
 
-### Trabajo social, Psicooncología y Fisioterapia: actividades y materiales
+### Trabajo social, Psicooncología y Fisioterapia: actividades, redes y materiales
 
-Estas tres, que trabajan en la asociación, tienen además dos pestañas:
+**Trabajo social** lleva las redes sociales, así que además de su ficha edita
+la **Agenda**, **Actualidad** (con las sugerencias de Instagram y Facebook) y
+**Prensa** de la asociación, igual que una editora (pero no Manualidades).
 
-- **Mis actividades**: es el mismo formulario que la Agenda (citas con fecha y
-  citas que se repiten), pero cada una guarda lo suyo en
-  `datos/actividades-<permiso>.json`. No pueden tocar la agenda de la
-  asociación ni las actividades de otra. La web las junta en Agenda, en
+**Psicooncología y Fisioterapia**, que trabajan en la asociación, tienen la
+pestaña **Mis actividades**; y las tres tienen **Materiales**:
+
+- **Mis actividades** (solo psicooncología y fisioterapia): es el mismo
+  formulario que la Agenda (citas con fecha y citas que se repiten), pero cada
+  una guarda lo suyo en `datos/actividades-<permiso>.json`. No pueden tocar
+  la agenda de la asociación ni las actividades de otra. La web las junta en Agenda, en
   Próximas fechas y en la portada, y cada una sale con «Con el servicio de
   fisioterapia» (o el que sea). También tienen su botón «Añadir a mi
   calendario». Antes de publicar ven la vista previa de sus actividades.

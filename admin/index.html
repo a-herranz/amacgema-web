@@ -25,6 +25,7 @@
       <ul>
         <li><button type="button" data-pestana="agenda" aria-current="page">Agenda</button></li>
         <li><button type="button" data-pestana="actualidad">Actualidad</button></li>
+        <li><button type="button" data-pestana="prensa">Prensa</button></li>
         <li><button type="button" data-pestana="regalos">Manualidades</button></li>
         <li><button type="button" data-pestana="materiales">Materiales</button></li>
         <li><button type="button" data-pestana="preguntas">Textos médicos</button></li>
@@ -126,6 +127,21 @@
               <button type="button" class="boton-secundario" id="nueva-noticia">Añadir noticia</button>
             </div>
             <div id="lista-noticias"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-prensa" hidden>
+        <h1>Prensa</h1>
+        <p class="ayuda">Apariciones de la asociación en medios, que salen en la página <a href="/prensa.html#en-los-medios" target="_blank" rel="noopener">Prensa</a> agrupadas por años. Las cinco más recientes salen también en Sensibilización. Solo noticias en las que AMAC-GEMA es protagonista u organizadora.</p>
+        <div class="estado" id="estado-prensa"></div>
+        <div id="contenido-prensa" hidden>
+          <div class="grupo">
+            <div class="grupo-cabecera">
+              <h2>En los medios</h2>
+              <button type="button" class="boton-secundario" id="nuevo-medio">Añadir aparición</button>
+            </div>
+            <div id="lista-medios"></div>
           </div>
         </div>
       </section>
@@ -411,6 +427,19 @@
         <label>Enlace <span class="nota">(página de la web o https://...)</span></label><input data-campo="enlace">
         <label>Descripción</label><textarea data-campo="texto" rows="3"></textarea>
         <button type="button" class="boton-borrar">Quitar esta cita</button>
+      </div>
+    </details>
+  </template>
+
+  <template id="plantilla-medio">
+    <details class="ficha">
+      <summary><span class="ficha-fecha"></span><span class="ficha-titulo"></span></summary>
+      <div class="ficha-campos">
+        <label>Año y mes <span class="nota">(por ejemplo 2026-10; si no sabes el mes, solo el año: 2026)</span></label><input data-campo="fecha" required placeholder="2026-10" pattern="\d{4}(-(0[1-9]|1[0-2]))?" inputmode="numeric">
+        <label>Medio <span class="nota">(por ejemplo, Heraldo de Aragón)</span></label><input data-campo="medio" required>
+        <label>Título de la noticia</label><input data-campo="titulo" required>
+        <label>Dirección <span class="nota">(https://...)</span></label><input type="url" data-campo="url" required placeholder="https://">
+        <button type="button" class="boton-borrar">Quitar esta aparición</button>
       </div>
     </details>
   </template>

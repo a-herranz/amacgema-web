@@ -20,21 +20,23 @@ import { CARPETA_PAGINAS, SECCIONES, esRutaDePagina, esFicha, puedeEditarPagina,
 
 const ARCHIVOS = {
   agenda: "datos/agenda.json", actualidad: "datos/actualidad.json", regalos: "datos/regalos.json",
-  preguntas: "datos/preguntas-frecuentes.json",
+  preguntas: "datos/preguntas-frecuentes.json", prensa: "datos/prensa.json",
 };
 // Qué puede editar cada rol. «manualidades»: solo las fotos de Regalos
 // solidarios. «medica»: solo las secciones médicas de los textos (ver
 // fusionarPreguntas) y es la única que puede marcarlas como revisadas.
 const PERMISOS = {
-  admin: ["agenda", "actualidad", "regalos", "preguntas", "paginas"],
-  editora: ["agenda", "actualidad", "regalos"],
+  admin: ["agenda", "actualidad", "prensa", "regalos", "preguntas", "paginas"],
+  editora: ["agenda", "actualidad", "prensa", "regalos"],
   manualidades: ["regalos"],
   medica: ["preguntas", "paginas"],
   // Profesionales de la asociación: su ficha y las páginas de salud de su
   // especialidad (ver PAGINAS_DE_ROL en paginas.js)
-  // Las tres trabajan en la asociación: además apuntan sus actividades en la
-  // Agenda (cada una en su archivo, ver archivoDeDatos) y suben materiales
-  "trabajo-social": ["paginas", "agenda", "materiales"],
+  // Las tres trabajan en la asociación y suben materiales a su ficha.
+  // Psicooncología y fisioterapia apuntan sus actividades en la Agenda (cada
+  // una en su archivo, ver archivoDeDatos). Trabajo social lleva las redes:
+  // edita la Agenda y Actualidad de la asociación, y Prensa.
+  "trabajo-social": ["paginas", "agenda", "actualidad", "prensa", "materiales"],
   psicooncologia: ["paginas", "agenda", "materiales"],
   fisioterapia: ["paginas", "agenda", "materiales"],
   ginecologia: ["paginas"],
@@ -42,7 +44,7 @@ const PERMISOS = {
   oncologia: ["paginas"],
 };
 // Quienes pueden firmar «Revisado por…»: necesitan nombre y cargo
-const PROFESIONALES_DEL_SERVICIO = ["trabajo-social", "psicooncologia", "fisioterapia"];
+const PROFESIONALES_DEL_SERVICIO = ["psicooncologia", "fisioterapia"];
 // Dónde guarda cada rol cada cosa. Las profesionales no tocan la agenda de la
 // asociación: la suya es datos/actividades-<rol>.json (la web las junta).
 function archivoDeDatos(nombre, rol) {
@@ -59,6 +61,7 @@ const MAX_BYTES = 300000;
 const MAX_FOTO_B64 = 4 * 1024 * 1024; // unos 3 MB de foto
 const MAX_PDF_B64 = 14 * 1024 * 1024; // unos 10 MB de PDF
 const MAX_MATERIALES = 20;
+const MAX_MEDIOS = 400;
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -179,6 +182,18 @@ function validarFotos(errores, tipo, o, max) {
 function validar(nombre, datos) {
   const errores = [];
   if (!datos || typeof datos !== "object") return ["El contenido no es válido."];
+  if (nombre === "prensa") {
+    const lista = datos.medios || [];
+    if (lista.length > MAX_MEDIOS) errores.push(`Como máximo ${MAX_MEDIOS} apariciones.`);
+    for (const m of lista) {
+      const q = texto(m.titulo) || texto(m.medio) || "(sin título)";
+      if (!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(texto(m.fecha))) errores.push(`«${q}»: la fecha debe ser el año (2026) o el año y el mes (2026-10).`);
+      if (!texto(m.medio)) errores.push(`«${q}»: falta el medio (por ejemplo, Heraldo de Aragón).`);
+      if (!texto(m.titulo)) errores.push(`«${q}»: falta el título.`);
+      if (!/^https:\/\/[^\s]+$/.test(texto(m.url))) errores.push(`«${q}»: la dirección debe empezar por https://`);
+    }
+    return errores;
+  }
   if (nombre === "materiales") {
     const lista = datos.materiales || [];
     if (lista.length > MAX_MATERIALES) errores.push(`Como máximo ${MAX_MATERIALES} materiales.`);
@@ -295,6 +310,7 @@ function archivosDeFotos(nombre, datos) {
     for (const m of datos.materiales || []) if (texto(m.archivo)) r.add(texto(m.archivo));
     return r;
   }
+  if (nombre === "prensa") return r;
   const listas = nombre === "agenda" ? [datos.citas, datos.repetidas] : [datos.noticias];
   for (const l of listas) for (const o of l || []) for (const f of o.fotos || []) if (texto(f.archivo)) r.add(texto(f.archivo));
   return r;
@@ -321,6 +337,12 @@ function limpiar(nombre, datos) {
         r.preguntas = (sec.preguntas || []).map((p) => ({ pregunta: texto(p.pregunta), respuesta: texto(p.respuesta) }));
         return r;
       }),
+    };
+  }
+  if (nombre === "prensa") {
+    return {
+      medios: (datos.medios || []).map((m) => solo(m, ["fecha", "medio", "titulo", "url"]))
+        .sort((a, b) => b.fecha.localeCompare(a.fecha)),
     };
   }
   if (nombre === "materiales") {
@@ -896,7 +918,7 @@ export default {
         return responder({ ok: true });
       }
 
-      const mDatos = ruta.match(/^\/datos\/(agenda|actualidad|regalos|preguntas|materiales)$/);
+      const mDatos = ruta.match(/^\/datos\/(agenda|actualidad|regalos|preguntas|materiales|prensa)$/);
       if (mDatos) {
         const nombre = mDatos[1];
         if (!(PERMISOS[sesion.rol] || []).includes(nombre)) return error("Tu usuario no puede editar esta parte de la web.", 403);
@@ -924,6 +946,8 @@ export default {
               d.revisada === true, fechaMadrid(new Date().toISOString()));
             if (fusion.error) return error(fusion.error, 409);
             d.contenido = fusion.datos;
+            nuevas = [];
+          } else if (nombre === "prensa") {
             nuevas = [];
           } else if (nombre === "materiales") {
             // Cada PDF vive en docs/materiales/<rol>/: solo los suyos

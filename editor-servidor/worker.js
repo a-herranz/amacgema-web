@@ -32,14 +32,24 @@ const PERMISOS = {
   medica: ["preguntas", "paginas"],
   // Profesionales de la asociación: su ficha y las páginas de salud de su
   // especialidad (ver PAGINAS_DE_ROL en paginas.js)
-  "trabajo-social": ["paginas"],
-  psicooncologia: ["paginas"],
-  fisioterapia: ["paginas"],
+  // Las tres trabajan en la asociación: además apuntan sus actividades en la
+  // Agenda (cada una en su archivo, ver archivoDeDatos) y suben materiales
+  "trabajo-social": ["paginas", "agenda", "materiales"],
+  psicooncologia: ["paginas", "agenda", "materiales"],
+  fisioterapia: ["paginas", "agenda", "materiales"],
   ginecologia: ["paginas"],
   nutricion: ["paginas"],
   oncologia: ["paginas"],
 };
 // Quienes pueden firmar «Revisado por…»: necesitan nombre y cargo
+const PROFESIONALES_DEL_SERVICIO = ["trabajo-social", "psicooncologia", "fisioterapia"];
+// Dónde guarda cada rol cada cosa. Las profesionales no tocan la agenda de la
+// asociación: la suya es datos/actividades-<rol>.json (la web las junta).
+function archivoDeDatos(nombre, rol) {
+  if (nombre === "agenda" && PROFESIONALES_DEL_SERVICIO.includes(rol)) return `datos/actividades-${rol}.json`;
+  if (nombre === "materiales") return `datos/materiales-${rol}.json`;
+  return ARCHIVOS[nombre];
+}
 const REVISORAS = ["medica", "trabajo-social", "psicooncologia", "fisioterapia", "ginecologia", "nutricion", "oncologia"];
 const ROLES = Object.keys(PERMISOS);
 const DIAS_SESION = 30;
@@ -47,6 +57,8 @@ const ITERACIONES = 100000; // el máximo que permite Cloudflare para PBKDF2
 const MAX_FALLOS = 10;      // intentos fallidos antes de bloquear 15 minutos
 const MAX_BYTES = 300000;
 const MAX_FOTO_B64 = 4 * 1024 * 1024; // unos 3 MB de foto
+const MAX_PDF_B64 = 14 * 1024 * 1024; // unos 10 MB de PDF
+const MAX_MATERIALES = 20;
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -152,6 +164,7 @@ const CLAVE_TIPO = /^[a-z0-9][a-z0-9-]{0,49}$/;
 const MAX_TIPOS = 30;
 const ARCHIVO_FOTO = /^[a-z0-9][a-z0-9/_.-]*\.(jpe?g|png|webp)$/i;
 const SHA = /^[0-9a-f]{40}$/;
+const ARCHIVO_MATERIAL = /^materiales\/[a-z-]+\/[a-z0-9-]+\.pdf$/;
 
 function validarFotos(errores, tipo, o, max) {
   const fotos = o.fotos || [];
@@ -166,6 +179,18 @@ function validarFotos(errores, tipo, o, max) {
 function validar(nombre, datos) {
   const errores = [];
   if (!datos || typeof datos !== "object") return ["El contenido no es válido."];
+  if (nombre === "materiales") {
+    const lista = datos.materiales || [];
+    if (lista.length > MAX_MATERIALES) errores.push(`Como máximo ${MAX_MATERIALES} materiales.`);
+    for (const m of lista) {
+      const q = texto(m.titulo) || "(sin título)";
+      if (!texto(m.titulo)) errores.push("Hay un material sin título.");
+      if (texto(m.titulo).length > 100) errores.push(`«${q}»: el título es demasiado largo (máximo 100 letras).`);
+      if (texto(m.descripcion).length > 300) errores.push(`«${q}»: la descripción es demasiado larga (máximo 300 letras).`);
+      if (!SHA.test(texto(m.nueva)) && !ARCHIVO_MATERIAL.test(texto(m.archivo))) errores.push(`«${q}»: falta el PDF.`);
+    }
+    return errores;
+  }
   if (nombre === "regalos") {
     const fotos = datos.fotos || [];
     const tipos = datos.categorias;
@@ -266,6 +291,10 @@ function archivosDeFotos(nombre, datos) {
     for (const f of datos.fotos || []) if (texto(f.archivo)) r.add(texto(f.archivo));
     return r;
   }
+  if (nombre === "materiales") {
+    for (const m of datos.materiales || []) if (texto(m.archivo)) r.add(texto(m.archivo));
+    return r;
+  }
   const listas = nombre === "agenda" ? [datos.citas, datos.repetidas] : [datos.noticias];
   for (const l of listas) for (const o of l || []) for (const f of o.fotos || []) if (texto(f.archivo)) r.add(texto(f.archivo));
   return r;
@@ -292,6 +321,12 @@ function limpiar(nombre, datos) {
         r.preguntas = (sec.preguntas || []).map((p) => ({ pregunta: texto(p.pregunta), respuesta: texto(p.respuesta) }));
         return r;
       }),
+    };
+  }
+  if (nombre === "materiales") {
+    return {
+      materiales: (datos.materiales || []).map((m) => solo(m, ["titulo", "descripcion", "archivo"]))
+        .filter((m) => ARCHIVO_MATERIAL.test(m.archivo || "")),
     };
   }
   if (nombre === "regalos") {
@@ -861,11 +896,11 @@ export default {
         return responder({ ok: true });
       }
 
-      const mDatos = ruta.match(/^\/datos\/(agenda|actualidad|regalos|preguntas)$/);
+      const mDatos = ruta.match(/^\/datos\/(agenda|actualidad|regalos|preguntas|materiales)$/);
       if (mDatos) {
         const nombre = mDatos[1];
         if (!(PERMISOS[sesion.rol] || []).includes(nombre)) return error("Tu usuario no puede editar esta parte de la web.", 403);
-        const archivo = ARCHIVOS[nombre];
+        const archivo = archivoDeDatos(nombre, sesion.rol);
         if (peticion.method === "GET") {
           const r = await github(env, "/contents/" + archivo + "?ref=" + env.RAMA);
           if (!r.ok) return error("No se ha podido leer de GitHub (" + r.status + ").", 502);
@@ -881,7 +916,8 @@ export default {
           if (actual.cuerpo.sha !== d.sha) {
             return error("Otra persona ha guardado cambios mientras editabas. Recarga la página y vuelve a hacer tu cambio.", 409);
           }
-          const carpeta = { agenda: "agenda", actualidad: "noticias", regalos: "regalos", preguntas: "preguntas" }[nombre];
+          const carpeta = { agenda: "agenda", actualidad: "noticias", regalos: "regalos", preguntas: "preguntas",
+            materiales: "materiales/" + sesion.rol }[nombre];
           let nuevas;
           if (nombre === "preguntas") {
             const fusion = fusionarPreguntas(JSON.parse(b64aUtf8(actual.cuerpo.content)), d.contenido, sesion,
@@ -889,6 +925,17 @@ export default {
             if (fusion.error) return error(fusion.error, 409);
             d.contenido = fusion.datos;
             nuevas = [];
+          } else if (nombre === "materiales") {
+            // Cada PDF vive en docs/materiales/<rol>/: solo los suyos
+            nuevas = [];
+            for (const m of d.contenido.materiales || []) {
+              if (SHA.test(texto(m.nueva))) {
+                m.archivo = `materiales/${sesion.rol}/${slug(m.titulo) || "material"}-${m.nueva.slice(0, 7)}.pdf`;
+                nuevas.push({ path: "docs/" + m.archivo, sha: m.nueva });
+              } else if (!texto(m.archivo).startsWith(`materiales/${sesion.rol}/`)) {
+                return error("Un material no es tuyo. Recarga la página.", 422);
+              }
+            }
           } else if (nombre === "regalos") {
             // Cada foto es una ficha: el nombre sale de su fecha y su texto
             const hoy = fechaMadrid(new Date().toISOString());
@@ -906,7 +953,7 @@ export default {
           const antes = archivosDeFotos(nombre, JSON.parse(b64aUtf8(actual.cuerpo.content)));
           const ahora = archivosDeFotos(nombre, limpio);
           const borrar = [...antes].filter((a) => !ahora.has(a) && a.startsWith(carpeta + "/"))
-            .map((a) => ({ path: "galeria/" + a, mode: "100644", type: "blob", sha: null }));
+            .map((a) => ({ path: (nombre === "materiales" ? "docs/" : "galeria/") + a, mode: "100644", type: "blob", sha: null }));
           const entradas = [
             { path: archivo, mode: "100644", type: "blob", content: JSON.stringify(limpio, null, 2) + "\n" },
             ...nuevas.map((n) => ({ path: n.path, mode: "100644", type: "blob", sha: n.sha })),
@@ -1072,7 +1119,29 @@ export default {
         return responder({ nueva: blob.sha });
       }
 
-      // Gestión de editoras: solo administradoras
+      // Subir un PDF (materiales de las profesionales): igual que las fotos, un
+  // blob suelto que entra en la web al guardar la lista de materiales.
+  if (ruta === "/pdf" && peticion.method === "POST") {
+    if (!(PERMISOS[sesion.rol] || []).includes("materiales")) return error("Tu usuario no puede subir materiales.", 403);
+    const b64 = (await peticion.text()).trim();
+    if (b64.length > MAX_PDF_B64) return error("El PDF es demasiado grande (máximo unos 10 MB).", 413);
+    if (!b64.startsWith("JVBERi0") || !/^[A-Za-z0-9+/]+=*$/.test(b64)) return error("El archivo debe ser un PDF.");
+    const r = await fetch("https://api.github.com/repos/" + env.REPO + "/git/blobs", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.GITHUB_TOKEN,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "editor-web-amacgema",
+        "Content-Type": "application/json",
+      },
+      body: '{"encoding":"base64","content":"' + b64 + '"}',
+    });
+    const blob = await r.json().catch(() => ({}));
+    if (!r.ok) return error("GitHub no ha aceptado el PDF (" + r.status + ").", 502);
+    return responder({ nueva: blob.sha });
+  }
+
+  // Gestión de editoras: solo administradoras
       if (ruta.startsWith("/usuarios")) {
         if (sesion.rol !== "admin") return error("Solo una administradora puede gestionar usuarios.", 403);
         if (ruta === "/usuarios" && peticion.method === "GET") {

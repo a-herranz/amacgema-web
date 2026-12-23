@@ -26,6 +26,7 @@
         <li><button type="button" data-pestana="agenda" aria-current="page">Agenda</button></li>
         <li><button type="button" data-pestana="actualidad">Actualidad</button></li>
         <li><button type="button" data-pestana="regalos">Manualidades</button></li>
+        <li><button type="button" data-pestana="materiales">Materiales</button></li>
         <li><button type="button" data-pestana="preguntas">Textos médicos</button></li>
         <li><button type="button" data-pestana="paginas">Páginas médicas</button></li>
         <li><button type="button" data-pestana="contrasena">Mi contraseña</button></li>
@@ -146,6 +147,23 @@
             <label class="boton-secundario boton-archivo">Añadir fotos<input type="file" accept="image/*" multiple class="elegir-fotos"></label>
             <div class="lista-fotos"></div>
           </fieldset>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-materiales" hidden>
+        <h1>Materiales para descargar</h1>
+        <p class="ayuda">PDF que salen en tu ficha de la web, en «Para descargar»: guías de ejercicios, documentos útiles, trámites. Máximo unos 10 MB cada uno.</p>
+        <p class="ayuda"><strong>Todo lo que subas es público</strong>: lo puede descargar cualquier persona que visite la web, sea socia o no. No subas nada con datos de pacientes ni nada que deba ser solo para socias.</p>
+        <div class="estado" id="estado-materiales"></div>
+        <div id="contenido-materiales" hidden>
+          <div class="grupo">
+            <div class="grupo-cabecera">
+              <h2>Tus materiales</h2>
+              <label class="boton-secundario boton-archivo">Añadir un PDF<input type="file" accept="application/pdf" id="elegir-pdf"></label>
+            </div>
+            <p class="estado" id="estado-pdf" role="status"></p>
+            <div id="lista-materiales"></div>
+          </div>
         </div>
       </section>
 

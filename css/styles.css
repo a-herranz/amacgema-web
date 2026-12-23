@@ -4985,3 +4985,15 @@ a.via-contacto-dato:focus-visible {
   size: A4 landscape;
   margin: 0;
 }
+
+.cita-quien {
+  color: var(--color-texto-suave);
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+.lista-descargas .descarga-peso,
+.lista-descargas .descarga-desc {
+  color: var(--color-texto-suave);
+  font-size: 0.95rem;
+}

@@ -428,31 +428,47 @@ def solo_si(texto, marca, mostrar):
     return re.sub(patron, (lambda m: m.group(1)) if mostrar else "", texto, flags=re.S)
 
 
+# Las profesionales de la asociación apuntan sus propias actividades
+# (talleres, grupos) desde el editor, cada una en su archivo:
+# datos/actividades-<rol>.json, con el mismo formato que agenda.json.
+# Salen en la agenda junto a las demás fechas, con el nombre del servicio.
+ACTIVIDADES_DE = {"trabajo-social": "trabajo social", "psicooncologia": "psicooncología",
+                  "fisioterapia": "fisioterapia"}
+
+
 def leer_agenda():
     """Devuelve (con_fecha, repetidas): con_fecha ordenadas por fecha.
     datos/agenda.json lo escribe el editor de la web (/admin) o se edita a
-    mano: {"citas": [...], "repetidas": [...]}."""
-    datos = leer_json(AGENDA_FUENTE)
+    mano: {"citas": [...], "repetidas": [...]}. Se le suman las actividades
+    de cada profesional (ACTIVIDADES_DE)."""
+    fuentes = [(AGENDA_FUENTE, leer_json(AGENDA_FUENTE), "")]
+    for rol, servicio in ACTIVIDADES_DE.items():
+        ruta = os.path.join("datos", "actividades-%s.json" % rol)
+        if os.path.exists(ruta):
+            fuentes.append((ruta, leer_json(ruta), servicio))
     citas = []
-    for tipo, lista, clave in (("fecha", "citas", "fecha"), ("cada", "repetidas", "cuando")):
-        for numero, d in enumerate(datos.get(lista) or [], 1):
-            cuando = str(d.get(clave) or "").strip()[:10 if tipo == "fecha" else None]
-            cita = {"tipo": tipo, "cuando": cuando,
-                    "titulo": (d.get("titulo") or "").strip(),
-                    "texto": [t for t in [(d.get("texto") or "").strip()] if t]}
-            for campo in ("hora", "lugar", "enlace"):
-                if (d.get(campo) or "").strip():
-                    cita[campo] = d[campo].strip()
-            cita["fotos"] = leer_fotos(d.get("fotos"), "%s: «%s»" % (AGENDA_FUENTE, cita["titulo"]))
-            if tipo == "fecha":
-                try:
-                    cita["fecha"] = datetime.date.fromisoformat(cuando)
-                except ValueError:
-                    raise ValueError("%s: la cita n.º %d de «%s» no tiene una fecha válida (AAAA-MM-DD)"
-                                     % (AGENDA_FUENTE, numero, lista))
-            if not cita["titulo"]:
-                raise ValueError("%s: la cita [%s: %s] no tiene título" % (AGENDA_FUENTE, tipo, cuando))
-            citas.append(cita)
+    for fuente, datos, quien in fuentes:
+        for tipo, lista, clave in (("fecha", "citas", "fecha"), ("cada", "repetidas", "cuando")):
+            for numero, d in enumerate(datos.get(lista) or [], 1):
+                cuando = str(d.get(clave) or "").strip()[:10 if tipo == "fecha" else None]
+                cita = {"tipo": tipo, "cuando": cuando,
+                        "titulo": (d.get("titulo") or "").strip(),
+                        "texto": [t for t in [(d.get("texto") or "").strip()] if t]}
+                if quien:
+                    cita["quien"] = quien
+                for campo in ("hora", "lugar", "enlace"):
+                    if (d.get(campo) or "").strip():
+                        cita[campo] = d[campo].strip()
+                cita["fotos"] = leer_fotos(d.get("fotos"), "%s: «%s»" % (fuente, cita["titulo"]))
+                if tipo == "fecha":
+                    try:
+                        cita["fecha"] = datetime.date.fromisoformat(cuando)
+                    except ValueError:
+                        raise ValueError("%s: la cita n.º %d de «%s» no tiene una fecha válida (AAAA-MM-DD)"
+                                         % (fuente, numero, lista))
+                if not cita["titulo"]:
+                    raise ValueError("%s: la cita [%s: %s] no tiene título" % (fuente, tipo, cuando))
+                citas.append(cita)
     con_fecha = sorted((c for c in citas if c["tipo"] == "fecha"), key=lambda c: c["fecha"])
     return con_fecha, [c for c in citas if c["tipo"] == "cada"]
 
@@ -569,6 +585,8 @@ def cita_html(cita, nivel="h3"):
     partes = ['<li class="cita">',
               '  <p class="cita-cuando"><time%s>%s</time></p>' % (fecha_attr, esc(cuando)),
               '  <%s>%s</%s>' % (nivel, titulo, nivel)]
+    if cita.get("quien"):
+        partes.append('  <p class="cita-quien">Con el servicio de %s</p>' % esc(cita["quien"]))
     if cita.get("lugar"):
         partes.append('  <p class="cita-lugar">%s</p>' % esc(cita["lugar"]))
     if cita["texto"]:
@@ -583,6 +601,31 @@ def cita_html(cita, nivel="h3"):
                       % cita["ics"])
     partes.append("</li>")
     return "\n".join(partes)
+
+
+# Materiales para descargar (PDF) que suben las profesionales desde el editor:
+# datos/materiales-<rol>.json, con los PDF en docs/materiales/<rol>/. Se pintan
+# donde la ficha tenga {{MATERIALES:<rol>}}; sin materiales, no sale nada.
+def materiales_html(rol):
+    ruta = os.path.join("datos", "materiales-%s.json" % rol)
+    items = []
+    for m in (leer_json(ruta).get("materiales") or []) if os.path.exists(ruta) else []:
+        titulo = (m.get("titulo") or "").strip()
+        archivo = (m.get("archivo") or "").strip()
+        fisico = os.path.join("docs", archivo.replace("/", os.sep))
+        if not titulo or not archivo or not os.path.exists(fisico):
+            raise ValueError("%s: el material «%s» no tiene título o su PDF no existe (%s)" % (ruta, titulo, archivo))
+        peso = os.path.getsize(fisico) / 1048576
+        peso = ("%.1f MB" % peso).replace(".", ",") if peso >= 1 else "%d KB" % max(1, round(peso * 1024))
+        desc = (m.get("descripcion") or "").strip()
+        items.append('        <li><a href="docs/%s" download>%s</a> <span class="descarga-peso">(PDF, %s)</span>%s</li>'
+                     % (html.escape(archivo), html.escape(titulo), peso,
+                        "<br>\n          <span class=\"descarga-desc\">%s</span>" % html.escape(desc) if desc else ""))
+    if not items:
+        return vista("materiales", "")
+    return vista("materiales", '<section class="seccion seccion-alt">\n  <div class="contenedor contenido-lectura">\n'
+                 '    <h2>Para descargar</h2>\n    <ul class="lista-apoyo lista-descargas">\n%s\n    </ul>\n'
+                 '  </div>\n</section>' % "\n".join(items))
 
 
 def lista_citas(citas):
@@ -1975,6 +2018,7 @@ def build():
                    .replace("{{ANIOS_ACOMPANANDO}}", str(anios_acompanando(hoy)))
                    .replace("{{URL_PRIMEROS_PASOS}}",
                             url_publica("me-acaban-de-diagnosticar.html").split("://", 1)[1]))
+        content = re.sub(r"\{\{MATERIALES:([a-z-]+)\}\}", lambda m: materiales_html(m.group(1)), content)
         for marcador, pintada in galerias.items():
             content = content.replace("{{%s}}" % marcador, pintada)
         content = generar_indice(content)

@@ -14,7 +14,13 @@
   var PROFESIONALES = ["trabajo-social", "psicooncologia", "fisioterapia", "ginecologia", "nutricion", "oncologia"];
   var NOMBRE_ROL = { admin: "administradora", manualidades: "manualidades", medica: "revisión médica",
     "trabajo-social": "trabajo social", psicooncologia: "psicooncología", fisioterapia: "fisioterapia", ginecologia: "ginecología", nutricion: "nutrición", oncologia: "oncología" };
-  var DATOS = ["agenda", "actualidad", "regalos", "preguntas"];
+  var DATOS = ["agenda", "actualidad", "regalos", "preguntas", "materiales"];
+  // Las tres profesionales del servicio apuntan sus actividades en la Agenda
+  // (su propio archivo) y suben materiales a su ficha
+  var DEL_SERVICIO = ["trabajo-social", "psicooncologia", "fisioterapia"];
+  var VP_FICHA = { "trabajo-social": "/ayuda-profesional-trabajadorasocial.html",
+    psicooncologia: "/ayuda-profesional-psicooncologa.html", fisioterapia: "/ayuda-profesional-fisioterapeuta.html" };
+  function delServicio() { return DEL_SERVICIO.indexOf(sesion.rol) >= 0; }
   var archivos = { agenda: null, actualidad: null, regalos: null, preguntas: null };
   var originales = { agenda: null, actualidad: null, regalos: null, preguntas: null };
   var pendientes = { agenda: false, actualidad: false, regalos: false, preguntas: false };
@@ -27,6 +33,7 @@
   function pestanasDelRol() {
     if (sesion.rol === "manualidades") return ["regalos", "contrasena"];
     if (sesion.rol === "medica") return ["preguntas", "paginas", "contrasena"];
+    if (delServicio()) return ["agenda", "materiales", "paginas", "contrasena"];
     if (PROFESIONALES.indexOf(sesion.rol) >= 0) return ["paginas", "contrasena"];
     var p = ["agenda", "actualidad", "regalos"];
     if (sesion.rol === "admin") p.push("preguntas", "paginas");
@@ -80,6 +87,13 @@
       document.querySelectorAll("[data-pestana]").forEach(function (b) {
         b.parentNode.hidden = permitidas.indexOf(b.dataset.pestana) < 0;
       });
+      // Sus actividades, no la agenda de la asociación
+      var propia = delServicio();
+      document.querySelector('[data-pestana="agenda"]').textContent = propia ? "Mis actividades" : "Agenda";
+      $("panel-agenda").querySelector("h1").textContent = propia ? "Mis actividades" : "Agenda";
+      $("panel-agenda").querySelector(".ayuda").textContent = propia ?
+        "Talleres, grupos y charlas de tu servicio. Salen en la página Agenda junto a las demás fechas de la asociación, con el nombre de tu servicio. Las pasadas se mueven solas a «Últimas fechas»." :
+        "Las citas pasadas se mueven solas a «Últimas fechas» y a los 6 meses dejan de verse: no hace falta borrarlas.";
       if (permitidas.indexOf(pestana) < 0) pestana = permitidas[0];
       abrirPestana(pestana);
     } else {
@@ -157,7 +171,7 @@
       if (b.dataset.pestana === nombre) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
     });
-    ["agenda", "actualidad", "regalos", "preguntas", "paginas", "contrasena", "visitas", "editoras"].forEach(function (p) {
+    ["agenda", "actualidad", "regalos", "preguntas", "materiales", "paginas", "contrasena", "visitas", "editoras"].forEach(function (p) {
       $("panel-" + p).hidden = p !== nombre;
     });
     if (DATOS.indexOf(nombre) >= 0 && !archivos[nombre]) cargar(nombre);
@@ -426,6 +440,7 @@
     var contenido = archivos[nombre].contenido;
     if (nombre === "regalos") { pintarRegalos(contenido); return; }
     if (nombre === "preguntas") { pintarPreguntas(contenido); return; }
+    if (nombre === "materiales") { pintarMateriales(contenido); return; }
     LISTAS[nombre].forEach(function (def) {
       var lista = contenido[def[0]] = contenido[def[0]] || [];
       var cont = $(def[1]);
@@ -726,6 +741,83 @@
   // ---------- manualidades ----------
   // Las fotos de los detalles de la página Regalos solidarios
   // (datos/regalos.json). El panel entero hace de «ficha».
+  // ---------- materiales para descargar (PDF) ----------
+  var MAX_PDF = 10 * 1024 * 1024;
+
+  function pesoLegible(bytes) {
+    return bytes >= 1048576 ? (bytes / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
+  }
+
+  function pintarMateriales(contenido) {
+    var lista = contenido.materiales = contenido.materiales || [];
+    var cont = $("lista-materiales");
+    cont.innerHTML = "";
+    if (!lista.length) {
+      var vacio = document.createElement("p");
+      vacio.className = "vacio";
+      vacio.textContent = "Todavía no has subido ningún material.";
+      cont.appendChild(vacio);
+    }
+    lista.forEach(function (m, i) {
+      var fila = document.createElement("div");
+      fila.className = "ficha-campos";
+      fila.innerHTML = '<label>Título<input type="text" maxlength="100" data-campo="titulo"></label>' +
+        '<label>Descripción (opcional)<input type="text" maxlength="300" data-campo="descripcion"></label>' +
+        '<p class="ayuda material-archivo"></p>' +
+        '<button type="button" class="boton-borrar">Quitar</button>';
+      fila.querySelector('[data-campo=titulo]').value = m.titulo || "";
+      fila.querySelector('[data-campo=descripcion]').value = m.descripcion || "";
+      fila.querySelector(".material-archivo").textContent = m._nombre ?
+        "PDF: " + m._nombre + " (" + pesoLegible(m._peso) + "). Se publica al guardar." :
+        "PDF ya publicado: " + (m.archivo || "").split("/").pop();
+      fila.addEventListener("input", function (ev) {
+        var c = ev.target.dataset.campo;
+        if (!c) return;
+        if (ev.target.value.trim()) m[c] = ev.target.value; else delete m[c];
+        marcar();
+      });
+      fila.querySelector(".boton-borrar").addEventListener("click", function () {
+        if (!confirm("¿Quitar «" + (m.titulo || "este material") + "»? Dejará de poder descargarse al guardar.")) return;
+        lista.splice(i, 1);
+        pintarMateriales(contenido);
+        marcar();
+      });
+      cont.appendChild(fila);
+    });
+  }
+
+  $("elegir-pdf").addEventListener("change", function (ev) {
+    var archivo = ev.target.files[0];
+    ev.target.value = "";
+    if (!archivo || !archivos.materiales) return;
+    var msg = $("estado-pdf");
+    if (archivo.type !== "application/pdf" && !/\.pdf$/i.test(archivo.name)) { msg.textContent = "Solo se pueden subir archivos PDF."; return; }
+    if (archivo.size > MAX_PDF) { msg.textContent = "Ese PDF pesa " + pesoLegible(archivo.size) + ". El máximo son 10 MB."; return; }
+    msg.textContent = "Subiendo " + archivo.name + "…";
+    var lector = new FileReader();
+    lector.onload = function () {
+      fetch(SERVIDOR + "/pdf", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + sesion.token, "Content-Type": "text/plain" },
+        body: String(lector.result).split(",")[1],
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (c) {
+          if (!r.ok) throw new Error(c.error || "No se ha podido subir (" + r.status + ").");
+          var c0 = archivos.materiales.contenido;
+          c0.materiales.push({ titulo: archivo.name.replace(/\.pdf$/i, "").replace(/[-_]+/g, " "), nueva: c.nueva,
+            _nombre: archivo.name, _peso: archivo.size });
+          msg.textContent = "";
+          pintarMateriales(c0);
+          marcar();
+          var campos = $("lista-materiales").querySelectorAll("[data-campo=titulo]");
+          if (campos.length) campos[campos.length - 1].focus();
+        });
+      }).catch(function (e) { msg.textContent = e.message; });
+    };
+    lector.onerror = function () { msg.textContent = "No se ha podido leer el archivo."; };
+    lector.readAsDataURL(archivo);
+  });
+
   function pintarRegalos(contenido) {
     var vieja = $("fotos-regalos");
     var caja = vieja.cloneNode(true);  // sin los eventos de la vez anterior
@@ -1107,6 +1199,7 @@
     var titulo = esc(vpTexto(c.titulo));
     if (vpTexto(c.enlace)) titulo = '<a href="' + esc(vpTexto(c.enlace)) + '">' + titulo + "</a>";
     var h = ['<li class="cita">', '  <p class="cita-cuando"><time>' + esc(cuando) + "</time></p>", "  <h3>" + titulo + "</h3>"];
+    if (delServicio()) h.push('  <p class="cita-quien">Con el servicio de ' + esc(NOMBRE_ROL[sesion.rol]) + "</p>");
     if (vpTexto(c.lugar)) h.push('  <p class="cita-lugar">' + esc(vpTexto(c.lugar)) + "</p>");
     if (vpTexto(c.texto)) h.push("  <p>" + esc(vpTexto(c.texto)) + "</p>");
     h.push(vpFotos(c.fotos));
@@ -1221,7 +1314,19 @@
       }).join("\n");
   }
 
-  var VP_PINTAR = { agenda: vpAgenda, actualidad: vpActualidad, regalos: vpRegalos, preguntas: vpPreguntas };
+  // Igual que materiales_html()
+  function vpMateriales(d) {
+    var ms = (d.materiales || []).filter(function (m) { return vpTexto(m.titulo); });
+    if (!ms.length) return "";
+    return '<section class="seccion seccion-alt">\n  <div class="contenedor contenido-lectura">\n    <h2>Para descargar</h2>\n' +
+      '    <ul class="lista-apoyo lista-descargas">\n' + ms.map(function (m) {
+        var peso = m._nombre ? " <span class=\"descarga-peso\">(PDF, " + pesoLegible(m._peso) + ")</span>" : "";
+        return '<li><a href="' + (m.archivo ? "/docs/" + esc(m.archivo) : "#") + '">' + esc(vpTexto(m.titulo)) + "</a>" + peso +
+          (vpTexto(m.descripcion) ? '<br>\n<span class="descarga-desc">' + esc(vpTexto(m.descripcion)) + "</span>" : "") + "</li>";
+      }).join("\n") + "\n    </ul>\n  </div>\n</section>";
+  }
+
+  var VP_PINTAR = { agenda: vpAgenda, actualidad: vpActualidad, regalos: vpRegalos, preguntas: vpPreguntas, materiales: vpMateriales };
 
   // Sustituye lo que hay entre <!-- vista:nombre --> y <!-- /vista:nombre -->
   function vpSustituir(doc, nombre, contenido) {
@@ -1242,9 +1347,10 @@
 
   function vistaPreviaDatos(nombre, revisada) {
     abrirVistaPrevia({
-      url: VP_URL[nombre],
+      url: nombre === "materiales" ? VP_FICHA[sesion.rol] : VP_URL[nombre],
       publicar: revisada ? "Publicar y marcar como revisada" : "Publicar",
-      nota: revisada ? "La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy." : "",
+      nota: nombre === "agenda" && delServicio() ? "En la web tus actividades salen junto a las demás fechas de la asociación; aquí se ven solo las tuyas." :
+        nombre === "materiales" ? "Los PDF los podrá descargar cualquier persona que visite la web." : revisada ? "La web mostrará «Revisado por " + sesion.nombre + ", " + sesion.cargo + "» con la fecha de hoy." : "",
       aplicar: function (doc) {
         var primero = vpSustituir(doc, nombre, VP_PINTAR[nombre](archivos[nombre].contenido));
         if (!primero) return { aviso: "No se ha encontrado en la página el sitio de estos datos: la web publicada aún no está al día. Puedes publicar igualmente." };
@@ -1379,7 +1485,7 @@
 
   // ---------- guardar ----------
 
-  function hayPendientes() { return pendientes.agenda || pendientes.actualidad || pendientes.regalos || cambiosPagina() > 0; }
+  function hayPendientes() { return pendientes.agenda || pendientes.actualidad || pendientes.regalos || pendientes.materiales || cambiosPagina() > 0; }
 
   function marcar() {
     pendientes[pestana] = true;

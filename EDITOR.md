@@ -260,8 +260,31 @@ no entra sola en la lista de Ginecología. Para cambiar la lista, `PAGINAS_DE_RO
   borra la firma.
 - En su **ficha** no firman: la web no muestra revisión en esas páginas.
 - El servidor lo comprueba: si intentan abrir otra página, crear o borrar, o
-  entrar en Agenda, Actualidad, Textos médicos, usuarios o visitas, recibe un
+  entrar en Actualidad, Manualidades, Textos médicos, usuarios o visitas, recibe un
   403.
+
+### Trabajo social, Psicooncología y Fisioterapia: actividades y materiales
+
+Estas tres, que trabajan en la asociación, tienen además dos pestañas:
+
+- **Mis actividades**: es el mismo formulario que la Agenda (citas con fecha y
+  citas que se repiten), pero cada una guarda lo suyo en
+  `datos/actividades-<permiso>.json`. No pueden tocar la agenda de la
+  asociación ni las actividades de otra. La web las junta en Agenda, en
+  Próximas fechas y en la portada, y cada una sale con «Con el servicio de
+  fisioterapia» (o el que sea). También tienen su botón «Añadir a mi
+  calendario». Antes de publicar ven la vista previa de sus actividades.
+- **Materiales**: suben PDF (guías de ejercicios, documentos, trámites; unos
+  10 MB como máximo cada uno) con un título y una descripción. Salen en su
+  ficha, en un bloque «Para descargar» (si no hay ninguno, no sale nada).
+  Los PDF viven en `docs/materiales/<permiso>/` y la lista en
+  `datos/materiales-<permiso>.json`. Quitar un material borra el PDF.
+  **Todo es público**: lo descarga cualquiera, sea socia o no. Ocultarlo
+  solo a socias exigiría una clave de socias que el servidor comprobase; hoy
+  no existe. Por eso el editor avisa de no subir datos de pacientes.
+
+La ficha de cada una lleva la marca `{{MATERIALES:<permiso>}}` al final: no la
+borres al editar la página a mano.
 
 La administradora los crea en «Editoras» con el permiso que corresponda y
 pone **nombre** (como debe salir, por ejemplo «Lucía Gómez») y **cargo**

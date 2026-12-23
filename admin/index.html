@@ -336,11 +336,29 @@
       <section class="panel" id="panel-editoras" hidden>
         <h1>Editoras</h1>
         <div class="estado" id="estado-editoras"></div>
-        <p class="ayuda">Para cambiar los permisos de alguien, elígelos en su fila. Se aplican al momento, sin cambiar su contraseña.</p>
+        <p class="ayuda">Para cambiar los permisos de alguien, elígelos en su fila: se aplican al momento. Con «Editar» cambias su nombre, su cargo o su contraseña.</p>
         <ul class="lista-editoras" id="lista-editoras"></ul>
         <p class="mensaje" id="mensaje-editoras" role="status"></p>
+        <dialog id="editar-usuario" class="dialogo-usuario" aria-labelledby="editar-usuario-titulo">
+          <form id="form-editar-usuario" class="formulario-corto" method="dialog">
+            <h2 id="editar-usuario-titulo">Editar usuario</h2>
+            <label for="edit-nombre">Nombre <span class="nota">(así sale en «Revisado por», por ejemplo Dra. Ana López)</span></label>
+            <input id="edit-nombre" autocomplete="off" maxlength="80">
+            <label for="edit-cargo">Cargo <span class="nota">(por ejemplo oncóloga del Hospital Miguel Servet)</span></label>
+            <input id="edit-cargo" autocomplete="off" maxlength="120">
+            <div id="edit-clave-caja">
+              <label for="edit-clave">Contraseña nueva <span class="nota">(déjala en blanco para no cambiarla; 8 caracteres o más)</span></label>
+              <input id="edit-clave" type="text" minlength="8" autocomplete="off">
+            </div>
+            <p class="mensaje" id="mensaje-edit" role="alert"></p>
+            <div class="acciones-dialogo">
+              <button type="submit" class="boton" id="edit-guardar">Guardar</button>
+              <button type="button" class="boton-secundario" id="edit-cancelar">Cancelar</button>
+            </div>
+          </form>
+        </dialog>
         <h2>Crear un usuario</h2>
-        <p class="ayuda">Para cambiar la contraseña de alguien que la ha olvidado, crea otra vez su usuario con una contraseña nueva y díselo. Luego ella puede cambiarla en «Mi contraseña».</p>
+        <p class="ayuda">Para corregir el nombre o el cargo de alguien, o ponerle una contraseña nueva si la ha olvidado, pulsa «Editar» en su fila. Luego ella puede cambiarla en «Mi contraseña».</p>
         <form id="form-editora" class="formulario-corto">
           <label for="nueva-usuaria">Usuario <span class="nota">(sin tildes ni espacios, por ejemplo maria.lopez)</span></label>
           <input id="nueva-usuaria" autocapitalize="none" pattern="[a-zA-Z0-9._\-]{3,40}" required>

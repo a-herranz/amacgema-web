@@ -362,8 +362,13 @@ Las administradoras ven además la pestaña **«Editoras»**:
   aplican al momento y no cambian su contraseña. Los tuyos no se pueden
   cambiar desde tu usuario (así nunca te quedas sin acceso): pídeselo a
   otra administradora.
-- **Contraseña olvidada:** crea otra vez el mismo usuario con una contraseña
-  nueva. Sustituye a la anterior.
+- **Editar nombre, cargo o contraseña:** «Editar» junto a su nombre. Para las
+  revisoras el nombre y el cargo son lo que sale en «Revisado por», y no se
+  pueden dejar vacíos. Tu propia fila también tiene «Editar» (nombre y
+  cargo; tu contraseña la cambias en «Mi contraseña»).
+- **Contraseña olvidada:** «Editar» y escribe una contraseña nueva (8
+  caracteres o más). Sustituye a la anterior; díselo por un medio seguro y
+  que la cambie luego en «Mi contraseña».
 - **Quitar el acceso:** «Borrar» junto a su nombre. Deja de poder entrar al
   momento.
 

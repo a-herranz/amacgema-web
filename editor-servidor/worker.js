@@ -1190,19 +1190,29 @@ export default {
           return responder({ ok: true, usuario });
         }
         const mBorrar = ruta.match(/^\/usuarios\/([a-z0-9._-]+)$/);
-        // Cambiar los permisos sin tocar la contraseña
+        // Editar un usuario: permisos, nombre, cargo y, si hace falta, una
+        // contraseña nueva. Lo que no se envía no se toca.
         if (mBorrar && peticion.method === "PATCH") {
-          if (mBorrar[1] === sesion.usuario) return error("No puedes cambiar tus propios permisos.");
           const d = await cuerpo();
-          if (!ROLES.includes(d.rol)) return error("Permisos no válidos.");
+          const propio = mBorrar[1] === sesion.usuario;
           const guardado = await env.USUARIOS.get("u:" + mBorrar[1], "json");
           if (!guardado) return error("Ese usuario no existe.", 404);
+          const rol = d.rol === undefined ? guardado.rol : d.rol;
+          if (!ROLES.includes(rol)) return error("Permisos no válidos.");
+          if (propio && rol !== guardado.rol) return error("No puedes cambiar tus propios permisos.");
           const perfil = perfilDe(d);
           if (!perfil) return error("El nombre no puede llevar comas ni «·», y el cargo, solo texto corto.");
-          if (perfil.nombre) guardado.nombre = perfil.nombre;
-          if (perfil.cargo) guardado.cargo = perfil.cargo;
-          if (REVISORAS.includes(d.rol) && (!guardado.nombre || !guardado.cargo)) return error("Una revisora necesita nombre y cargo: es lo que saldrá en la web como «Revisado por».");
-          guardado.rol = d.rol;
+          if (d.nombre !== undefined) { if (perfil.nombre) guardado.nombre = perfil.nombre; else delete guardado.nombre; }
+          if (d.cargo !== undefined) { if (perfil.cargo) guardado.cargo = perfil.cargo; else delete guardado.cargo; }
+          if (REVISORAS.includes(rol) && (!guardado.nombre || !guardado.cargo)) return error("Una revisora necesita nombre y cargo: es lo que saldrá en la web como «Revisado por».");
+          guardado.rol = rol;
+          if (texto(d.contrasena)) {
+            if (propio) return error("Tu contraseña la cambias en «Mi contraseña».");
+            if (String(d.contrasena).length < 8) return error("La contraseña nueva debe tener 8 caracteres o más.");
+            const sal = crypto.getRandomValues(new Uint8Array(16));
+            guardado.sal = b64url(sal);
+            guardado.hash = await hashContrasena(String(d.contrasena), sal);
+          }
           await env.USUARIOS.put("u:" + mBorrar[1], JSON.stringify(guardado));
           return responder({ ok: true });
         }

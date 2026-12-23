@@ -2234,6 +2234,12 @@
         nombre.querySelector(".nota").textContent = (NOMBRE_ROL[u.rol] || "editora") +
           (u.nombre ? " · " + u.nombre + (u.cargo ? ", " + u.cargo : "") : "");
         li.appendChild(nombre);
+        var editar = document.createElement("button");
+        editar.type = "button";
+        editar.className = "boton-texto";
+        editar.textContent = "Editar";
+        editar.setAttribute("aria-label", "Editar el usuario " + u.usuario);
+        editar.addEventListener("click", function () { abrirEditarUsuario(u); });
         if (u.usuario !== sesion.usuario) {
           // Permisos: se cambian al momento, sin tocar la contraseña
           var rol = document.createElement("select");
@@ -2264,6 +2270,7 @@
           if (u.nombre) nota.textContent = u.nombre + (u.cargo ? ", " + u.cargo : "");
           else nota.remove();
           li.appendChild(rol);
+          li.appendChild(editar);
           var b = document.createElement("button");
           b.type = "button";
           b.className = "boton-texto";
@@ -2275,6 +2282,8 @@
               .catch(function (e) { estado("editoras", ""); mensaje("mensaje-editora", e.message); });
           });
           li.appendChild(b);
+        } else {
+          li.appendChild(editar);
         }
         ul.appendChild(li);
       });
@@ -2283,6 +2292,37 @@
       $("estado-editoras").querySelector("p").textContent = e.message;
     });
   }
+
+  // Editar nombre, cargo y contraseña de un usuario
+  var editando = null;
+  function abrirEditarUsuario(u) {
+    editando = u;
+    $("editar-usuario-titulo").textContent = "Editar a " + u.usuario;
+    $("edit-nombre").value = u.nombre || "";
+    $("edit-cargo").value = u.cargo || "";
+    $("edit-clave").value = "";
+    $("edit-clave-caja").hidden = u.usuario === sesion.usuario;
+    mensaje("mensaje-edit", "");
+    $("editar-usuario").showModal();
+    $("edit-nombre").focus();
+  }
+  $("edit-cancelar").addEventListener("click", function () { $("editar-usuario").close(); });
+  $("form-editar-usuario").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!editando) return;
+    var cambio = { nombre: $("edit-nombre").value, cargo: $("edit-cargo").value };
+    if ($("edit-clave").value && !$("edit-clave-caja").hidden) cambio.contrasena = $("edit-clave").value;
+    $("edit-guardar").disabled = true;
+    mensaje("mensaje-edit", "Guardando…", true);
+    pedir("PATCH", "/usuarios/" + encodeURIComponent(editando.usuario), cambio)
+      .then(function () {
+        $("editar-usuario").close();
+        mensaje("mensaje-editoras", "Datos de " + editando.usuario + " guardados" + (cambio.contrasena ? ", con la contraseña nueva. Dísela por un medio seguro." : "."), true);
+        cargarEditoras();
+      })
+      .catch(function (e) { mensaje("mensaje-edit", e.message + (e.errores && e.errores.length ? " " + e.errores.join(" ") : "")); })
+      .then(function () { $("edit-guardar").disabled = false; });
+  });
 
   // El nombre y el cargo solo se piden para la revisión médica
   $("nuevo-rol").addEventListener("change", function () {

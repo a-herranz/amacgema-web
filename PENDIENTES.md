@@ -258,6 +258,12 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
       botón «Imprimir esta página» con hoja impresa cuidada, recuadros «Lo
       esencial» en las páginas médicas que no lo tenían y limpieza de fechas
       que caducan y de textos repetidos.
+- [ ] **Esperando a la asociación (dic. 2026)**: las fotos de actos y proyectos
+      (anexo del cuestionario) y las memorias de actividad de todos los años.
+      Con las memorias: actualizar cifras e historia por año, publicar como PDF
+      las que la asociación autorice (tachando nombres de personas atendidas) y
+      completar las Jornadas y la Marcha. Con las fotos: crónicas de
+      Actualidad, páginas de Contigo y Yo me muevo y la galería de la Agenda.
 - [ ] **Cifras anuales**: cada vez que salga una memoria nueva, actualizar
       las cifras «En 2025» de: portada (pacientes visitadas y Marcha),
       Preguntas frecuentes, Historias, Voluntariado testimonial, Acogida,

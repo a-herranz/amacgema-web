@@ -96,7 +96,7 @@ Datos preparados (todos publicados en la web o en la prensa):
 | Descripción (es) | asociación de pacientes de cáncer de mama y ginecológico de Aragón (España) |
 | También conocida como | Asociación de Mujeres Aragonesas de Cáncer Genital y de Mama |
 | instancia de (P31) | asociación de pacientes · organización sin ánimo de lucro |
-| fecha de fundación (P571) | 1994 ⚠ (confirmar día y mes) |
+| fecha de fundación (P571) | noviembre de 1994 |
 | sede (P159) | Zaragoza |
 | país (P17) | España |
 | ámbito (P2541) | Aragón |
@@ -110,7 +110,7 @@ Datos preparados (todos publicados en la web o en la prensa):
 con la cuenta de Wikidata de la asociación; antes buscar «AMAC-GEMA» por si
 alguien ya la creó). Solo lleva datos confirmados y códigos comprobados en
 Wikidata (Q163740 = organización sin fines de lucro, Q10305 = Zaragoza,
-Q29 = España). Quedan fuera la fecha exacta de fundación, Facebook, FECMA y
+Q29 = España). Quedan fuera Facebook, FECMA y
 el tipo «asociación de pacientes», que no se han podido comprobar:
 
     CREATE
@@ -118,7 +118,7 @@ el tipo «asociación de pacientes», que no se han podido comprobar:
     LAST|Des|"asociación de pacientes de cáncer de mama y ginecológico de Aragón (España)"
     LAST|Aes|"Asociación de Mujeres Aragonesas de Cáncer Genital y de Mama"
     LAST|P31|Q163740
-    LAST|P571|+1994-00-00T00:00:00Z/9
+    LAST|P571|+1994-11-00T00:00:00Z/10
     LAST|P159|Q10305
     LAST|P17|Q29
     LAST|P856|"https://mujerycancer.org/"

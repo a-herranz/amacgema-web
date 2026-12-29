@@ -43,7 +43,7 @@ marcados con ⚠ (están en el cuestionario para la junta).
 | Teléfono | 976 29 77 64 |
 | Sitio web | `https://mujerycancer.org/?utm_source=google-maps`. El final `?utm_source=…` permite saber en las estadísticas cuánta gente llega desde Maps |
 | Horario | Lunes a jueves 9:00-13:30 y 16:00-20:00; viernes 9:00-14:00 (confirmado por la asociación en dic. 2026). En agosto abre de 9:00 a 15:00 y los festivos no abre: añadirlo en **horarios especiales** de Google |
-| Fecha de apertura | 6 de junio de 1994 ⚠ (la web antigua decía noviembre de 1994) |
+| Fecha de apertura | Noviembre de 1994 (decidido por la asociación en dic. 2026, siguiendo la web antigua) |
 | Correo | No hace falta: Google no lo muestra |
 
 ### Descripción (máximo 750 caracteres)

@@ -538,8 +538,9 @@ def preparar_calendarios(citas):
 
 
 # «+N años acompañando» (portada y Quiénes somos): se calcula desde la
-# fundación, el 6 de junio de 1994, para que no se quede viejo.
-FUNDACION = datetime.date(1994, 6, 6)
+# fundación, en noviembre de 1994 (sin día: se cuenta desde el 1), para que
+# no se quede viejo.
+FUNDACION = datetime.date(1994, 11, 1)
 
 
 def anios_acompanando(hoy):
@@ -1310,7 +1311,7 @@ def datos_estructurados():
         "alternateName": "Asociación de Mujeres Aragonesas de Cáncer Genital y de Mama",
         "url": SITE_URL,
         "logo": SITE_URL + "img/amac-gema-logo.png",
-        "foundingDate": "1994-06-06",
+        "foundingDate": "1994-11",
         "telephone": "+34 976 297 764",
         "email": CORREO_DESTINO,
         "address": {

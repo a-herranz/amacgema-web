@@ -153,8 +153,7 @@ contar, una entrada breve con fotos:
 
 | Fecha | Ocasión |
 |---|---|
-| 4 de febrero | Día Mundial contra el Cáncer |
-| 5 de febrero | Santa Águeda |
+| 5 de febrero | Santa Águeda, con mesas informativas (el 4 de febrero, Día Mundial contra el Cáncer, la asociación no hace actividades) |
 | Mayo | Día Mundial del Cáncer de Ovario (8 de mayo) · Marcha por la Salud · Jornada de cáncer ginecológico |
 | Septiembre | Mes de concienciación del cáncer ginecológico |
 | Octubre | 19 de octubre, Día del Cáncer de Mama · Jornada Aragonesa de Cáncer de Mama |

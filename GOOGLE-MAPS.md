@@ -113,8 +113,8 @@ Mientras no esté verificada, la ficha no se ve o no se puede editar.
 
 ## Después de verificar
 
-- **Publicaciones** («Novedades» y «Eventos») en las fechas clave: 4 de
-  febrero, Marcha por la Salud, 19 de octubre, Jornadas. Las mismas citas que
+- **Publicaciones** («Novedades» y «Eventos») en las fechas clave: 5 de
+  febrero (Santa Águeda), Marcha por la Salud, 19 de octubre, Jornadas. Las mismas citas que
   la Agenda de la web.
 - **Reseñas**: se puede invitar a socias y familias a dejarlas (Google da un
   enlace para compartir), pero **nunca** a cambio de nada ni escritas por la

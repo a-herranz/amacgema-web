@@ -258,6 +258,13 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
       botón «Imprimir esta página» con hoja impresa cuidada, recuadros «Lo
       esencial» en las páginas médicas que no lo tenían y limpieza de fechas
       que caducan y de textos repetidos.
+- [x] **Folletos propios** (dic. 2026): la asociación entregó tres. El tríptico
+      «Mujer, participa en tu salud» (2024) se publica para descargar en
+      [Difunde](pages/como-ayudar/como-ayudar-difunde.html). El díptico de
+      autoexploración y la hoja de presentación (2020) no se publican: citan
+      servicios que ya no existen (grupos de psicoterapia y relajación) y el
+      díptico no tiene texto legible (todo son imágenes). Están en
+      `originales/folletos-2020/`, fuera del repositorio.
 - [ ] **Esperando a la asociación (dic. 2026)**: las fotos de actos y proyectos
       (anexo del cuestionario) y las memorias de actividad de todos los años.
       Con las memorias: actualizar cifras e historia por año, publicar como PDF

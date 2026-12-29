@@ -208,8 +208,9 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
       (22 páginas de Hablando de cáncer, ninguna revisada aún).
 - [x] **Página «Prensa»** (dic. 2026): contacto para medios, datos clave,
       fechas, logo descargable y apariciones en medios. Portavoz: la
-      presidenta (confirmado en dic. 2026). Falta añadir notas de prensa
-      cuando las haya.
+      presidenta (confirmado en dic. 2026). Las llamadas de periodistas van al
+      teléfono de la asociación, 976 297 764. No hay notas de prensa ni
+      fotos de actos que publicar, ni apariciones que falten (dic. 2026).
 - [ ] **Dominio propio** (por ejemplo amacgema.org): comprarlo, cambiar
       `SITE_URL` en [scripts/build.py](scripts/build.py) (el build crea el
       archivo CNAME solo) y configurar el dominio en GitHub Pages.

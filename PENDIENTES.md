@@ -261,12 +261,15 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
 - [x] **Folletos propios** (dic. 2026): la asociación entregó tres. El tríptico
       «Mujer, participa en tu salud» (2024) se publica para descargar en
       [Difunde](pages/como-ayudar/como-ayudar-difunde.html). El díptico de
-      autoexploración y la hoja de presentación (2020) no se publican de
-      momento: citan un «grupo de psicoterapia» que no consta como activo (el
+      hoja de presentación (2020) no se publica de
+      momento (el díptico de autoexploración sí se publicó en dic. 2026 en
+      Difunde, a petición de la asociación; es una imagen sin texto): citan un «grupo de psicoterapia» que no consta como activo (el
       de relajación equivale al taller de mindfulness, y la formación del
       voluntariado sí está activa), citan Twitter, y el díptico no tiene texto
-      legible (todo son imágenes). Si la asociación confirma que están al día,
-      se pueden publicar. Están en
+      legible (todo son imágenes). Si la asociación confirma que está al día,
+      se puede publicar. Remo en barco dragón y tiro con arco se quitaron de
+      las Actividades guiadas en dic. 2026 (no son talleres propios); siguen
+      en Historia e Investigación como hechos pasados. Están en
       `originales/folletos-2020/`, fuera del repositorio.
 - [ ] **Esperando a la asociación (dic. 2026)**: las fotos de actos y proyectos
       (anexo del cuestionario) y las memorias de actividad de todos los años.

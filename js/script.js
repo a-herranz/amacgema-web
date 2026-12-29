@@ -881,7 +881,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // «Ahora estamos abiertas / cerradas»: con la hora de España, a partir del
-  // horario de data-horario («1-4 09:00-14:00 16:00-20:00; 5 09:00-14:00»,
+  // horario de data-horario («1-4 09:00-13:30 16:00-20:00; 5 09:00-14:00»,
   // días 1 = lunes … 7 = domingo). Es el horario habitual: no sabe de
   // festivos ni de vacaciones, y así lo dice.
   var estadosHorario = document.querySelectorAll('.estado-horario[data-horario], [data-horario-hoy]');

@@ -314,7 +314,7 @@ de los términos que enlaza. Al pulsar uno se abre un recuadro con su
 definición y «Ver en el glosario»; Ctrl + clic sigue llevando al glosario.
 
 **«Ahora estamos abiertas / cerradas»**: en la portada y en Contacto, a
-partir de `data-horario` («1-4 09:00-14:00 16:00-20:00; 5 09:00-14:00», días
+partir de `data-horario` («1-4 09:00-13:30 16:00-20:00; 5 09:00-14:00», días
 1 = lunes … 7 = domingo) y con la hora de España.
 
 **«Añadir a mi calendario»**: cada cita futura de la agenda tiene un

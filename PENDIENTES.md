@@ -41,7 +41,8 @@ No hay ninguna forma de donar: todo pasa por «contacta».
 
 - [ ] Poner el mismo horario en Contacto (hoy solo dice «Lunes a viernes»),
       el pie de todas las páginas y la portada:
-      lunes a jueves de 9:00 a 14:00 y de 16:00 a 20:00; viernes de 9:00 a 14:00.
+      lunes a jueves de 9:00 a 13:30 y de 16:00 a 20:00; viernes de 9:00 a 14:00
+      (confirmado por la asociación en dic. 2026, el mismo que tiene la ficha de Google).
 - [ ] El aviso «Ahora estamos abiertas / cerradas» (portada y Contacto) sale
       de `data-horario` en `pages/index.html` y `pages/contacto.html`. Cuando la
       asociación confirme el horario, actualizarlo también ahí. No sabe de

@@ -1332,7 +1332,7 @@ def datos_estructurados():
         "openingHoursSpecification": [
             {"@type": "OpeningHoursSpecification",
              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"],
-             "opens": "09:00", "closes": "14:00"},
+             "opens": "09:00", "closes": "13:30"},
             {"@type": "OpeningHoursSpecification",
              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"],
              "opens": "16:00", "closes": "20:00"},

@@ -229,7 +229,7 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
             «Usuarios y permisos») para que la asociación no dependa de él
             (hecho, dic. 2026).
       Con dominio propio nuevo, repetir con la nueva dirección.
-- [ ] **Google Business Profile** (guía y datos listos en [GOOGLE-MAPS.md](GOOGLE-MAPS.md); se puede hacer ya): crear o reclamar la ficha de la sede
+- [ ] **Google Business Profile** (ficha creada en dic. 2026: https://maps.app.goo.gl/iqPRvy6upT3NCryE8; falta verificarla y completarla. Guía y datos en [GOOGLE-MAPS.md](GOOGLE-MAPS.md); se puede hacer ya): crear o reclamar la ficha de la sede
       (dirección, horario, teléfono, fotos) para aparecer en Maps al buscar
       «asociación cáncer de mama Zaragoza».
 - [ ] **Estadísticas de visitas (GoatCounter)**: preparadas y desactivadas

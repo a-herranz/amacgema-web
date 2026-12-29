@@ -1342,6 +1342,7 @@ def datos_estructurados():
         "sameAs": [
             "https://www.facebook.com/amac.gema/",
             "https://www.instagram.com/amacgema/",
+            "https://maps.app.goo.gl/iqPRvy6upT3NCryE8",
         ],
         # Lo mismo que cuentan Historia (fundadoras, #reconocimientos) y
         # Equipo y organización (redes): si cambia allí, cambiar aquí

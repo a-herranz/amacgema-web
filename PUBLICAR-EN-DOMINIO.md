@@ -129,7 +129,7 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
       TXT `_github-pages-challenge-a-herranz` está en la zona de Arsys; no borrarlo).
 - [ ] **Search Console**: crear la propiedad de dominio, añadir su TXT en
       *Entradas DNS* de Arsys, verificar y enviar `sitemap.xml`.
-- [ ] **Google Business Profile**: ficha de la sede con la web nueva.
+- [x] **Google Business Profile**: ficha creada (dic. 2026), https://maps.app.goo.gl/iqPRvy6upT3NCryE8. Falta verificarla y completar horario, descripción, servicios y fotos (ver [GOOGLE-MAPS.md](GOOGLE-MAPS.md)).
 - [ ] Poner la web en la biografía de **Facebook** e **Instagram**.
 - [ ] Pedir que actualicen el enlace: guía de asociaciones del Ayuntamiento de
       Zaragoza (que además tiene la dirección antigua, «3º C»), FECMA,

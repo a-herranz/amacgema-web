@@ -106,6 +106,24 @@ Datos preparados (todos publicados en la web o en la prensa):
 | Facebook (P2013) | amac.gema ⚠ (confirmar cuál de las dos páginas es la oficial) |
 | Instagram (P2003) | amacgema |
 
+**Para pegar en QuickStatements** (<https://quickstatements.toolforge.org>,
+con la cuenta de Wikidata de la asociación; antes buscar «AMAC-GEMA» por si
+alguien ya la creó). Solo lleva datos confirmados y códigos comprobados en
+Wikidata (Q163740 = organización sin fines de lucro, Q10305 = Zaragoza,
+Q29 = España). Quedan fuera la fecha exacta de fundación, Facebook, FECMA y
+el tipo «asociación de pacientes», que no se han podido comprobar:
+
+    CREATE
+    LAST|Les|"AMAC-GEMA"
+    LAST|Des|"asociación de pacientes de cáncer de mama y ginecológico de Aragón (España)"
+    LAST|Aes|"Asociación de Mujeres Aragonesas de Cáncer Genital y de Mama"
+    LAST|P31|Q163740
+    LAST|P571|+1994-00-00T00:00:00Z/9
+    LAST|P159|Q10305
+    LAST|P17|Q29
+    LAST|P856|"https://mujerycancer.org/"
+    LAST|P2003|"amacgema"
+
 Cada dato conviene acompañarlo de una referencia (la web de la asociación o
 una noticia). Cuando la ficha exista, su código (Q…) se añade a los datos
 de la asociación en `build.py` (`sameAs` en `datos_estructurados`).

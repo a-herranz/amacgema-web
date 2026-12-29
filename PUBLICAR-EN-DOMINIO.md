@@ -129,6 +129,11 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
       TXT `_github-pages-challenge-a-herranz` está en la zona de Arsys; no borrarlo).
 - [ ] **Search Console**: crear la propiedad de dominio, añadir su TXT en
       *Entradas DNS* de Arsys, verificar y enviar `sitemap.xml`.
+- [ ] **mujerycancer.com** (está en la misma cuenta de Arsys): la asociación
+      confirmó en dic. 2026 que debe redirigir a https://mujerycancer.org/. Se
+      hace en el panel de Arsys, como redirección web permanente (301), y no
+      en esta web, porque GitHub Pages solo sirve un dominio. Su correo
+      («Correo Básico») se deja sin uso. **amacgema.org**: no se va a comprar.
 - [x] **Google Business Profile**: ficha creada (dic. 2026), https://maps.app.goo.gl/iqPRvy6upT3NCryE8. Falta verificarla y completar horario, descripción, servicios y fotos (ver [GOOGLE-MAPS.md](GOOGLE-MAPS.md)).
 - [ ] Poner la web en la biografía de **Facebook** e **Instagram**.
 - [ ] Pedir que actualicen el enlace: guía de asociaciones del Ayuntamiento de

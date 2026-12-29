@@ -1,5 +1,12 @@
 # El editor de la web: Agenda, Actualidad, Prensa y Manualidades
 
+> **En desuso (dic. 2026).** La asociación decidió que nadie mantendrá la
+> Agenda ni Actualidad: la web es estática y solo se añaden a mano las cosas
+> clave (Jornadas, Marcha y poco más), por quien lleva la web. El editor, el
+> servidor (`editor-servidor/`) y los datos no se han borrado, por si se
+> retoma. Mientras tanto no se crean usuarios ni se conectan las redes, y
+> las preguntas sobre ello se quitaron del cuestionario.
+
 Guía para quien, en la asociación, añade citas a la Agenda, noticias a
 Actualidad o fotos de los detalles de manualidades. Es un formulario con usuario y contraseña. No hace falta cuenta
 de GitHub ni saber nada técnico.

@@ -882,6 +882,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // «Ahora estamos abiertas / cerradas»: con la hora de España, a partir del
   // horario de data-horario («1-4 09:00-13:30 16:00-20:00; 5 09:00-14:00»,
+  // y data-horario-agosto para agosto, que es distinto,
   // días 1 = lunes … 7 = domingo). Es el horario habitual: no sabe de
   // festivos ni de vacaciones, y así lo dice.
   var estadosHorario = document.querySelectorAll('.estado-horario[data-horario], [data-horario-hoy]');
@@ -906,10 +907,15 @@ document.addEventListener('DOMContentLoaded', function () {
     var ahoraEnEspana = function () {
       var partes = {};
       new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+        timeZone: 'Europe/Madrid', weekday: 'short', month: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
       }).formatToParts(new Date()).forEach(function (p) { partes[p.type] = p.value; });
       var dia = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(partes.weekday) + 1;
-      return { dia: dia, minuto: (Number(partes.hour) % 24) * 60 + Number(partes.minute) };
+      return { dia: dia, mes: Number(partes.month), minuto: (Number(partes.hour) % 24) * 60 + Number(partes.minute) };
+    };
+    // En agosto se usa data-horario-agosto, si el elemento lo tiene
+    var horarioDe = function (el, atributo) {
+      var agosto = el.getAttribute(atributo + '-agosto');
+      return agosto && ahoraEnEspana().mes === 8 ? agosto : el.getAttribute(atributo);
     };
     var hora = function (minutos) {
       return Math.floor(minutos / 60) + ':' + ('0' + minutos % 60).slice(-2);
@@ -945,14 +951,14 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-horario-hoy]').forEach(function (d) {
       var resumen = d.querySelector('summary');
       var ahora = ahoraEnEspana();
-      var tramos = leerHorario(d.getAttribute('data-horario-hoy'))[ahora.dia] || [];
+      var tramos = leerHorario(horarioDe(d, 'data-horario-hoy'))[ahora.dia] || [];
       resumen.textContent = 'Hoy, ' + NOMBRE_DIA[ahora.dia] + ': ' + (tramos.length
         ? tramos.map(function (t) { return hora(t[0]) + ' a ' + hora(t[1]); }).join(' y ')
         : 'cerrado');
     });
     estadosHorario.forEach(function (p) {
       if (!p.hasAttribute('data-horario')) return;
-      var estado = estadoHorario(leerHorario(p.getAttribute('data-horario')));
+      var estado = estadoHorario(leerHorario(horarioDe(p, 'data-horario')));
       if (!estado) return;
       p.textContent = estado.texto;
       p.title = 'Según el horario habitual: no tiene en cuenta festivos ni vacaciones.';

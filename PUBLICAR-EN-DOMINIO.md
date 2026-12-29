@@ -137,7 +137,7 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
 - [x] **Google Business Profile**: ficha creada (dic. 2026), https://maps.app.goo.gl/iqPRvy6upT3NCryE8. Falta verificarla y completar horario, descripción, servicios y fotos (ver [GOOGLE-MAPS.md](GOOGLE-MAPS.md)).
 - [ ] Poner la web en la biografía de **Facebook** e **Instagram**.
 - [ ] Pedir que actualicen el enlace: guía de asociaciones del Ayuntamiento de
-      Zaragoza (que además tiene la dirección antigua, «3º C»), FECMA,
+      Zaragoza (la asociación decidió dejar su dirección como está), FECMA,
       Gobierno de Aragón y los medios que han entrevistado a la asociación.
 - [ ] Imprimir el folleto nuevo (su QR ya lleva al dominio).
 - [x] Renovación del dominio y datos del titular resueltos con Arsys

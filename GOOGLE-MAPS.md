@@ -38,11 +38,11 @@ marcados con ⚠ (están en el cuestionario para la junta).
 | Categoría principal | `Organización sin ánimo de lucro` (si no sale, `Organización benéfica`) |
 | Categorías secundarias | `Grupo de apoyo` · `Asociación u organización` (elegir solo las que salgan en el desplegable y describan lo que se hace) |
 | ¿Recibes visitas en una ubicación? | Sí |
-| Dirección | Plaza del Pilar, 14, 1º izquierda, 50003 Zaragoza (confirmado en dic. 2026; la guía del Ayuntamiento aún dice «3º C», la sede antigua, y hay que pedir que la corrijan) |
+| Dirección | Plaza del Pilar, 14, 1º izquierda, 50003 Zaragoza (confirmado en dic. 2026; el registro del Ayuntamiento aún dice «3º C»; la asociación decidió en dic. 2026 dejarlo así) |
 | Zona de servicio | Provincia de Zaragoza, Provincia de Huesca, Provincia de Teruel |
 | Teléfono | 976 29 77 64 |
 | Sitio web | `https://mujerycancer.org/?utm_source=google-maps`. El final `?utm_source=…` permite saber en las estadísticas cuánta gente llega desde Maps |
-| Horario | Lunes a jueves 9:00-13:30 y 16:00-20:00; viernes 9:00-14:00 (confirmado por la asociación en dic. 2026). Añadir **horarios especiales** en festivos, agosto y Navidad: Google avisa si no coinciden |
+| Horario | Lunes a jueves 9:00-13:30 y 16:00-20:00; viernes 9:00-14:00 (confirmado por la asociación en dic. 2026). En agosto abre de 9:00 a 15:00 y los festivos no abre: añadirlo en **horarios especiales** de Google |
 | Fecha de apertura | 6 de junio de 1994 ⚠ (la web antigua decía noviembre de 1994) |
 | Correo | No hace falta: Google no lo muestra |
 
@@ -74,9 +74,10 @@ Uno por línea, con la frase corta de la web:
 
 ### Atributos
 
-Marcar solo lo que sea cierto ⚠ (preguntar en la sede): acceso en silla de
-ruedas a la entrada y al ascensor, aseo accesible, «Organización liderada
-por mujeres».
+Marcar solo lo que sea cierto: la asociación confirmó (dic. 2026) que la sede
+es accesible en silla de ruedas (portal, ascensor y aseo); marcar acceso en
+silla de ruedas a la entrada, al ascensor y aseo accesible. «Organización
+liderada por mujeres» solo si la junta lo confirma.
 
 ## Fotos
 

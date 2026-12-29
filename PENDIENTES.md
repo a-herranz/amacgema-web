@@ -116,10 +116,11 @@ ayudar y su submenú. No hay Bizum.
         paciente, pero no dice si es de AMAC-GEMA: no se ha usado.
 - [ ] **Fotos de la sede**: hacer fotos de los espacios para el bloque
       «La sede» de [Contacto](pages/contacto.html), preparado y oculto (antes
-      estaba en Sede social, que ahora redirige a Contacto): sala de acogida y atención, las dos salas polivalentes de la
-      ampliación de 2019, el espacio de apoyo biopsicosocial y la zona de
-      encuentro. De paso, confirmar el nombre y el uso de cada sala (hay notas
-      pendientes en el código de la página). Cada foto va en su hueco, marcado
+      estaba en Sede social, que ahora redirige a Contacto): recibidor, sala de acogida, salas de psicooncología,
+      fisioterapia y trabajo social, sala de juntas, polivalentes 1 y 2 y
+      aseos (lista confirmada por la asociación en dic. 2026; faltan el uso y
+      el aforo de cada sala, y actualizar los textos del bloque, que aún
+      hablan de «espacio de apoyo biopsicosocial» y «zona de encuentro»). Cada foto va en su hueco, marcado
       con un comentario «Foto pendiente», como
       `<img class="espacio-imagen" src="img/..." alt="...">`.
 - [ ] **Fotos de los regalos solidarios**: la sección «Detalles que hemos
@@ -189,11 +190,11 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
       (93.174.4.71); después, cambiar `SITE_URL` y poner el dominio en GitHub
       Pages.
       Plan completo, paso a paso: [PUBLICAR-EN-DOMINIO.md](PUBLICAR-EN-DOMINIO.md).
-- [ ] **Mismos datos en toda internet**: la guía del Ayuntamiento dice
+- [ ] **Mismos datos en toda internet**: el registro del Ayuntamiento dice
       «Plaza del Pilar, 14, 3º C»; la buena es «1º izquierda» (confirmado
-      en dic. 2026). Pedir que se
-      actualicen nombre, dirección, teléfono y web en la guía del
-      Ayuntamiento, FECMA, el Gobierno de Aragón (cartera de servicios),
+      en dic. 2026). La asociación decidió dejar el del Ayuntamiento como
+      está. Pedir que se
+      actualicen nombre, dirección, teléfono y web en FECMA, el Gobierno de Aragón (cartera de servicios),
       Facebook e Instagram (poner la web en la biografía).
 - [ ] **Enlaces hacia la web**: pedir a FECMA, el Ayuntamiento, los hospitales
       y los medios que han entrevistado a la asociación (COPE, Aragón

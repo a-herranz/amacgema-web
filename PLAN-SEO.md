@@ -81,8 +81,8 @@ Objetivo: que Google conozca la web y la asocie con la asociación.
       `amacgema@gmail.com`)**: ya
       cuenta las llamadas, los correos y las descargas del folleto.
 - [ ] **Mismos datos en todas partes** **(asociación)**: nombre, dirección,
-      teléfono y web idénticos en la guía del Ayuntamiento (hoy dice «3º C»),
-      FECMA, Gobierno de Aragón, Facebook, Instagram y Google Maps.
+      teléfono y web idénticos en FECMA, el Gobierno de Aragón, Facebook, Instagram y Google Maps (el
+      Ayuntamiento dice «3º C» y se deja así).
 - [ ] **Vigilar la web antigua** en Search Console: el informe de páginas no
       encontradas dirá qué direcciones antiguas siguen recibiendo visitas;
       añadir regla en `WEB_ANTIGUA` a las que falten.
@@ -213,7 +213,7 @@ Candidatas, por la experiencia de la asociación:
       (Facebook rechaza las comprobaciones automáticas, pero los enlaces
       funcionan); cada página indexable tiene un solo título principal y su dirección
       canónica (404, buscador y folleto imprimible llevan noindex); ninguna imagen pasa de 150 KB. Lo más pesado es el PDF de los
-      Estatutos (2,7 MB, escaneado).
+      Estatutos (2,7 MB, escaneado; es la única versión que hay y se deja así).
 
 ## Medir
 

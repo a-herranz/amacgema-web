@@ -5,7 +5,12 @@
 > clave (Jornadas, Marcha y poco más), por quien lleva la web. El editor, el
 > servidor (`editor-servidor/`) y los datos no se han borrado, por si se
 > retoma. Mientras tanto no se crean usuarios ni se conectan las redes, y
-> las preguntas sobre ello se quitaron del cuestionario.
+> las preguntas sobre ello se quitaron del cuestionario. La página Agenda se
+> quitó de la web (menú, pie, buscador y mapa del sitio): las fechas clave y las
+> actividades que se repiten están en «Qué hacemos > Durante el año»
+> (`pages/que-hacemos/que-hacemos.html`, texto fijo). `pages/agenda.html` queda
+> como página sin enlazar que remite ahí; `datos/agenda.json` no se lee. Para
+> recuperarla, ver el comentario en `build.py` (`agenda_visible`).
 
 Guía para quien, en la asociación, añade citas a la Agenda, noticias a
 Actualidad o fotos de los detalles de manualidades. Es un formulario con usuario y contraseña. No hace falta cuenta

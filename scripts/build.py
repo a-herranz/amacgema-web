@@ -1976,8 +1976,11 @@ def build():
     citas_futuras = [c for c in citas_con_fecha if c["fecha"] >= hoy]
     desde = hace_meses(hoy, MESES_ULTIMAS_FECHAS)
     citas_pasadas = [c for c in reversed(citas_con_fecha) if desde <= c["fecha"] < hoy]
-    agenda_visible = any(c["fecha"] >= hace_meses(hoy, AGENDA_VISIBLE_MESES)
-                         for c in citas_con_fecha)
+    # La Agenda queda fuera de la web (dic. 2026): nadie la mantiene. Las fechas
+    # clave y las actividades recurrentes están en «Qué hacemos > Durante el
+    # año». Para recuperarla, volver a la comprobación de citas recientes:
+    #   any(c["fecha"] >= hace_meses(hoy, AGENDA_VISIBLE_MESES) for c in citas_con_fecha)
+    agenda_visible = False
     navbar_tpl = solo_si(navbar_tpl, "AGENDA", agenda_visible)
     footer = solo_si(footer, "AGENDA", agenda_visible)
     sin_indexar = set(SIN_INDEXAR) | (set() if agenda_visible else {"agenda.html"})
@@ -1993,9 +1996,6 @@ def build():
         sin_indexar.add("actualidad.html")
         avisar("la Actualidad está oculta: no hay noticias de los últimos %d meses "
                "(datos/actualidad.json)." % ACTUALIDAD_VISIBLE_MESES)
-    if not agenda_visible:
-        avisar("la Agenda está oculta: no hay citas con fecha de los últimos %d "
-               "meses ni próximas (datos/agenda.json)." % AGENDA_VISIBLE_MESES)
 
     page_paths = []
     for dirpath, _dirnames, filenames in os.walk("pages"):

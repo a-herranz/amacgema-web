@@ -100,10 +100,11 @@ ayudar y su submenú. No hay Bizum.
       ([Historias](pages/que-hacemos/ayuda-testimonial/ayuda-testimonial-historias.html)),
       con la fundación, la historia de la presidenta y citas suyas en prensa
       (COPE 2026, Aragón Digital 2026, Aragón TV 2024). Falta:
-  - [ ] Que María José Rivas confirme que está de acuerdo con que su historia
-        personal (diagnóstico y tratamientos, tal como los contó en Aragón
-        Digital) aparezca en la web de la asociación.
-  - [ ] Recoger historias de socias, siempre con permiso por escrito.
+  - [x] María José Rivas está de acuerdo con que su historia (tal como la
+        contó en Aragón Digital) aparezca en la web (dic. 2026).
+  - [ ] Recoger historias de socias, siempre con permiso por escrito. De
+        momento la asociación no las recoge: la invitación «¿Quieres contar
+        tu historia?» está oculta (comentario) en la página Historias.
   - [ ] Entrevista de Karicia (20/10/2022,
         [enlace](https://karicia.com/maria-jose-aybar-presidenta-de-la-asociacion-amac-gema-de-apoyo-a-las-mujeres-con-cancer-de-mama-y-genital/)):
         tiene respuestas muy buenas sobre la fundación y el voluntariado,
@@ -135,8 +136,9 @@ ayudar y su submenú. No hay Bizum.
       banco de imágenes.
 - [ ] **Guías en PDF** de alimentación y ejercicio, si hay subvención para
       maquetarlas (como hace ASAMMA en Málaga).
-- [ ] **Entrevista del Heraldo** (19/10/2025): no se pudo leer automáticamente.
-      Si tiene una cita mejor para la portada, pegar el fragmento.
+- [ ] **Entrevista del Heraldo** (19/10/2025): no se pudo leer automáticamente
+      y la asociación no tiene el texto (dic. 2026). Si alguien lo consigue,
+      pegar el fragmento.
 
 ### Fase 3 del plan: cara humana (aplazada, nov. 2026)
 
@@ -148,7 +150,7 @@ cuestionario para la junta).
       Regalos solidarios de arriba).
 - [ ] **El equipo con nombre y cara**: psicooncóloga, fisioterapeuta,
       trabajadora social y alguna voluntaria, en Quiénes somos o en cada
-      servicio.
+      servicio. **Descartado en dic. 2026: no quieren aparecer con nombre y foto.**
 - [ ] **Campaña de historias de socias** (19 de octubre o las Jornadas) y
       **modelo de autorización** por escrito para usar nombre, palabras y foto.
 - [ ] **Fotos de la galería de la Agenda** (preparada en nov. 2026, oculta

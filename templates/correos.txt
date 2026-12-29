@@ -50,12 +50,28 @@ Un saludo.
 
 # ---------- Cómo ayudar ----------
 
+[certificado-donacion]
+asunto: Certificado de donación
+
+Hola:
+
+He hecho un donativo a AMAC-GEMA y me gustaría recibir el certificado para desgravarlo en la declaración de la renta.
+
+Fecha y cantidad del donativo:
+
+Os dejo mis datos fiscales:
+
+Nombre y apellidos:
+Teléfono:
+
+Muchas gracias. Un saludo.
+
 [hazte-socia]
 asunto: Quiero hacerme socia
 
 Hola:
 
-Me gustaría hacerme socia de AMAC-GEMA. ¿Podríais enviarme la información para darme de alta: las cuotas, las formas de pago y los pasos que tengo que seguir?
+Me gustaría hacerme socia de AMAC-GEMA. ¿Podríais darme cita en la sede para darme de alta?
 
 Os dejo mis datos para que podáis contactar conmigo:
 

@@ -27,15 +27,13 @@ servicios y habla de «talleres gratuitos».
 
 ### 2. Donaciones
 
-No hay ninguna forma de donar: todo pasa por «contacta».
+Hecho en dic. 2026: página «Dona» ([como-ayudar-dona.html](pages/como-ayudar/como-ayudar-dona.html)) con el IBAN de
+la asociación, el certificado de donación y la desgravación (Ley 49/2002), enlazada desde Cómo
+ayudar y su submenú. No hay Bizum.
 
-- [ ] IBAN de la asociación (se publicará visible, sin formulario previo).
-- [ ] ¿Hay Bizum solidario? Código ONG.
-- [ ] ¿Está la asociación acogida a la Ley 49/2002? Si lo está, las donaciones
-      desgravan en el IRPF (80 % de los primeros 250 €). Confirmarlo con la
-      gestoría antes de publicarlo.
-- [ ] Dos o tres ejemplos de impacto con costes reales («con X € pagamos…»).
-- [ ] Crear la página «Dona» y enlazarla desde Cómo ayudar y el pie.
+- [ ] Dos o tres ejemplos de impacto con costes reales («con X € pagamos…»);
+      pregunta 5.5 del cuestionario, sin responder.
+- [ ] Enlazar «Dona» desde el pie de página, si se quiere.
 
 ### 3. Horario unificado
 

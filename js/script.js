@@ -18,8 +18,17 @@ document.addEventListener('DOMContentLoaded', function () {
   // de la asociación de que se ha visto esta página. Solo manda la ruta, el
   // título y la sección; la primera página de la sesión cuenta como «visita».
   // Respeta «No rastrear» y no cuenta la página 404.
+  // Para que no cuenten las visitas de quien lleva la web: abrir cualquier
+  // página con ?no-contar la marca en ese navegador (se guarda solo ahí, no
+  // se envía a nadie) y ?si-contar la desmarca.
+  var noContar = false;
+  try {
+    if (/[?&]no-contar(&|$)/.test(window.location.search)) localStorage.setItem('amacgema-no-contar', '1');
+    if (/[?&]si-contar(&|$)/.test(window.location.search)) localStorage.removeItem('amacgema-no-contar');
+    noContar = localStorage.getItem('amacgema-no-contar') === '1';
+  } catch (e) { /* sin almacenamiento: se cuenta */ }
   var meta = document.querySelector('meta[name="estadisticas"]');
-  if (meta && navigator.sendBeacon && navigator.doNotTrack !== '1' &&
+  if (meta && !noContar && navigator.sendBeacon && navigator.doNotTrack !== '1' &&
       !/^(localhost|127\.)/.test(window.location.hostname) && !document.querySelector('meta[name="robots"][content*="noindex"]')) {
     var entrada = true;
     try {

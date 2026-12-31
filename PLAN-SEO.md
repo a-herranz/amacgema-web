@@ -72,7 +72,7 @@ Objetivo: que Google conozca la web y la asocie con la asociación.
       caché de 10 minutos (límite de GitHub Pages, ver
       [LIMITES-GITHUB-PAGES.md](LIMITES-GITHUB-PAGES.md)) y unos 10 KB de CSS
       sin minificar. Repetir si se añaden fotos grandes o scripts.
-- [ ] **Google Business Profile** **(asociación; no depende del dominio, se puede hacer ya: guía paso a paso en [GOOGLE-MAPS.md](GOOGLE-MAPS.md))**: categoría «Asociación
+- [x] **Google Business Profile** (verificada por llamada, dic. 2026; falta completar descripción, servicios y fotos) **(asociación; no depende del dominio, se puede hacer ya: guía paso a paso en [GOOGLE-MAPS.md](GOOGLE-MAPS.md))**: categoría «Asociación
       benéfica» o «Grupo de apoyo»; dirección exacta («1º izquierda»),
       horario, teléfono, web, servicios, 10 fotos reales de la sede y del
       equipo. Con la cuenta `amacgema@gmail.com`. Verificación por carta o vídeo:

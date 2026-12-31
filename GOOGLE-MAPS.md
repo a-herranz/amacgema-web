@@ -109,7 +109,7 @@ Google pedirá una de estas, según el caso:
   avisar a quien recoja el correo.
 - Llamada o correo, si Google lo ofrece.
 
-Mientras no esté verificada, la ficha no se ve o no se puede editar.
+La ficha de AMAC-GEMA se verificó por llamada con código en dic. 2026.
 
 ## Después de verificar
 

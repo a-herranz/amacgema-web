@@ -117,7 +117,7 @@ entidad es real y reconocida.
       común que enlaza la ficha con las páginas médicas y los eventos. Los
       datos salen de Historia y de Equipo y organización (`datos_estructurados`
       en `build.py`): si cambian allí, cambiarlos también ahí.
-- [ ] **Wikidata** (la asociación dio el visto bueno en dic. 2026; falta crearla con su cuenta, el texto para QuickStatements está en [ENLACES.md](ENLACES.md)): crear la ficha de AMAC-GEMA (fundación, sede, web, redes)
+- [x] **Wikidata** (creada en dic. 2026: Q143453559, ya enlazada en `sameAs`): crear la ficha de AMAC-GEMA (fundación, sede, web, redes)
       y enlazarla desde los datos de la asociación (`sameAs`). Ayuda a que
       Google la reconozca como entidad. Wikipedia solo si fuentes de prensa
       independientes lo justifican, y escrita por alguien ajeno a la

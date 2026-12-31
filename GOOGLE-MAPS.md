@@ -54,10 +54,12 @@ marcados con ⚠ (están en el cuestionario para la junta).
 > operadas en los hospitales de Zaragoza. Contamos con psicooncóloga,
 > fisioterapeuta especializada en linfedema y trabajadora social, que te
 > orienta en bajas, ayudas y préstamo de pelucas y prótesis. Organizamos
-> cafés de ayuda mutua, actividades de ejercicio y relajación, charlas en
-> institutos y las Jornadas Aragonesas de Cáncer de Mama y Ginecológico.
-> Los servicios son para socias: llámanos y te explicamos cómo hacerte
-> socia. Asociación de utilidad pública e Hija Predilecta de Zaragoza.
+> cafés de ayuda mutua, talleres de ejercicio, danza y relajación, charlas
+> en institutos y las Jornadas Aragonesas de Cáncer de Mama y Ginecológico.
+> Los servicios son para socias. La primera acogida es con cita previa:
+> llámanos. Asociación de utilidad pública e Hija Predilecta de Zaragoza.
+>
+> (715 caracteres de 750. Actualizada en dic. 2026.)
 
 ### Servicios (apartado «Servicios»)
 

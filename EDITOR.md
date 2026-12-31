@@ -11,6 +11,12 @@
 > (`pages/que-hacemos/que-hacemos.html`, texto fijo). `pages/agenda.html` queda
 > como página sin enlazar que remite ahí; `datos/agenda.json` no se lee. Para
 > recuperarla, ver el comentario en `build.py` (`agenda_visible`).
+>
+> Lo mismo con **Actualidad** (dic. 2026): fuera del menú, del pie, de la
+> portada («Lo último de la asociación»), del buscador y del mapa del sitio.
+> `pages/actualidad.html` queda sin enlazar y avisa de que ya no se actualiza;
+> `datos/actualidad.json` no se lee. Para recuperarla, `actualidad_visible` en
+> `build.py`.
 
 Guía para quien, en la asociación, añade citas a la Agenda, noticias a
 Actualidad o fotos de los detalles de manualidades. Es un formulario con usuario y contraseña. No hace falta cuenta

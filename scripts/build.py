@@ -1989,13 +1989,13 @@ def build():
     cronicas = {n["cita"]: n["id"] for n in noticias if n.get("cita")}
     for cita in citas_pasadas:
         cita["cronica"] = cronicas.get(clave_cita(cita["fecha"].isoformat(), cita["titulo"]))
-    actualidad_visible = any(n["fecha"] >= hace_meses(hoy, ACTUALIDAD_VISIBLE_MESES)
-                             for n in noticias)
+    # Actualidad queda fuera de la web (dic. 2026): nadie la mantiene. Para
+    # recuperarla, volver a la comprobación de noticias recientes:
+    #   any(n["fecha"] >= hace_meses(hoy, ACTUALIDAD_VISIBLE_MESES) for n in noticias)
+    actualidad_visible = False
     footer = solo_si(footer, "ACTUALIDAD", actualidad_visible)
     if not actualidad_visible:
         sin_indexar.add("actualidad.html")
-        avisar("la Actualidad está oculta: no hay noticias de los últimos %d meses "
-               "(datos/actualidad.json)." % ACTUALIDAD_VISIBLE_MESES)
 
     page_paths = []
     for dirpath, _dirnames, filenames in os.walk("pages"):

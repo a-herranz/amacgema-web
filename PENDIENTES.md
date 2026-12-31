@@ -195,10 +195,10 @@ Plan a largo plazo de buscadores y posicionamiento: [PLAN-SEO.md](PLAN-SEO.md).
 - [ ] **Mismos datos en toda internet**: el registro del Ayuntamiento dice
       «Plaza del Pilar, 14, 3º C»; la buena es «1º izquierda» (confirmado
       en dic. 2026). La asociación decidió dejar el del Ayuntamiento como
-      está. Pedir que se
-      actualicen nombre, dirección, teléfono y web en FECMA, el Gobierno de Aragón (cartera de servicios),
-      Facebook e Instagram (poner la web en la biografía).
-- [ ] **Enlaces hacia la web**: pedir a FECMA, el Ayuntamiento, los hospitales
+      está. Poner la web en la
+      biografía de Facebook e Instagram (ya transmitido). La asociación decidió
+      no escribir a FECMA ni al Gobierno de Aragón para que actualicen sus datos (dic. 2026).
+- [x] **Enlaces hacia la web**: **descartado en dic. 2026**: la asociación no enviará correos pidiendo enlaces. Antes se iba a pedir a FECMA, el Ayuntamiento, los hospitales
       y los medios que han entrevistado a la asociación (COPE, Aragón
       Digital, Aragón TV, Heraldo) que enlacen a la web nueva.
 - [ ] **«Revisado por» en el contenido de salud**: preparado (dic. 2026).

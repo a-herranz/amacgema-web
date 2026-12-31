@@ -127,8 +127,9 @@ entidad es real y reconocida.
 
 ### Enlaces (lo que más mueve el posicionamiento)
 
-Nunca comprar enlaces ni intercambiarlos en masa. Pedirlos donde ya hay
-relación **(asociación; lista, correos modelo y datos para Wikidata en [ENLACES.md](ENLACES.md))**. Las noticias y páginas que ya hablan de AMAC-GEMA están en [FUENTES-PRENSA.md](FUENTES-PRENSA.md):
+**Descartado en dic. 2026: la asociación no enviará correos pidiendo enlaces.** Solo
+quedan los enlaces que lleguen solos (prensa, Wikidata, redes). Nunca comprar enlaces ni intercambiarlos en masa. Donde ya había
+relación se podían pedir **(asociación; lista, correos modelo y datos para Wikidata en [ENLACES.md](ENLACES.md))**. Las noticias y páginas que ya hablan de AMAC-GEMA están en [FUENTES-PRENSA.md](FUENTES-PRENSA.md):
 
 | Quién | Qué pedir |
 |---|---|

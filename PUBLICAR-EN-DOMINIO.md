@@ -136,9 +136,8 @@ con la dirección nueva; ninguna referencia a la dirección provisional; las
       («Correo Básico») se deja sin uso. **amacgema.org**: no se va a comprar.
 - [x] **Google Business Profile**: ficha creada (dic. 2026), https://maps.app.goo.gl/iqPRvy6upT3NCryE8. Verificada por llamada con código (dic. 2026). Falta completar descripción, servicios y fotos (ver [GOOGLE-MAPS.md](GOOGLE-MAPS.md)).
 - [ ] Poner la web en la biografía de **Facebook** e **Instagram**.
-- [ ] Pedir que actualicen el enlace: guía de asociaciones del Ayuntamiento de
-      Zaragoza (la asociación decidió dejar su dirección como está), FECMA,
-      Gobierno de Aragón y los medios que han entrevistado a la asociación.
+- [x] Pedir que actualicen el enlace (Ayuntamiento, FECMA, Gobierno de Aragón,
+      medios): descartado por la asociación en dic. 2026.
 - [ ] Imprimir el folleto nuevo (su QR ya lleva al dominio).
 - [x] Renovación del dominio y datos del titular resueltos con Arsys
       (dic. 2026).
